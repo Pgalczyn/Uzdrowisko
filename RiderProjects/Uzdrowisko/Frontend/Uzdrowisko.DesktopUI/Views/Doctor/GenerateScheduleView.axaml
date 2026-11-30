@@ -85,12 +85,12 @@
                             FontSize="15" 
                             Cursor="Hand"/>
 
-                    <TextBlock Grid.Row = "4" Text="{Binding StatusMessage}"
-                               Foreground="#FF8A80"
-                               FontSize="13"
-                               TextWrapping="Wrap"
-                               HorizontalAlignment="Center"
-                               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    <!-- <TextBlock Grid.Row = "4" Text="{Binding StatusMessage}" -->
+                    <!--            Foreground="#FF8A80" -->
+                    <!--            FontSize="13" -->
+                    <!--            TextWrapping="Wrap" -->
+                    <!--            HorizontalAlignment="Center" -->
+                    <!--            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/> -->
                 </Grid>
             </Border>
         </Grid>
