@@ -38,7 +38,7 @@ public class Scheduler {
         int bufferTimeMinutes, // 1440 = 24*60 => 24h => different days
         int timeBlockLengthMinutes, // 30 => 30 minutes
         int startWorkHourMinutesOfDay, // 480 = 8*60 => 8 am
-        int endWorkMinutesOfDay,UzdrowiskoDbContext dbContext) // 960 = 16*60 => 4pm (16)
+        int endWorkMinutesOfDay) // 960 = 16*60 => 4pm (16)
     {
         if (bufferTimeMinutes < 0)
             throw new ArgumentOutOfRangeException(nameof(bufferTimeMinutes));
