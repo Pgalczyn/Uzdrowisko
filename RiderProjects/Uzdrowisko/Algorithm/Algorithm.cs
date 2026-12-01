@@ -1,4 +1,6 @@
-﻿namespace Algorithm;
+﻿using Uzdrowisko.Infrastructure.DataBase.Context;
+
+namespace Algorithm;
 
 using System;
 using System.Collections.Generic;
@@ -12,7 +14,10 @@ public class Scheduler {
     public readonly int timeBlockLength;
     public readonly int startWorkHour;
     public readonly int endWorkHour;
-
+    
+    
+    private readonly UzdrowiskoDbContext _dbContext;
+    
     public readonly int blocksPerDay;
     
     public String failureReason = "No failure"; // debugging only - remove it once everything works!
@@ -35,7 +40,7 @@ public class Scheduler {
         int bufferTimeMinutes, // 1440 = 24*60 => 24h => different days
         int timeBlockLengthMinutes, // 30 => 30 minutes
         int startWorkHourMinutesOfDay, // 480 = 8*60 => 8 am
-        int endWorkMinutesOfDay) // 960 = 16*60 => 4pm (16)
+        int endWorkMinutesOfDay,UzdrowiskoDbContext dbContext) // 960 = 16*60 => 4pm (16)
     {
         if (bufferTimeMinutes < 0)
             throw new ArgumentOutOfRangeException(nameof(bufferTimeMinutes));
@@ -52,6 +57,14 @@ public class Scheduler {
         timeBlockLength = timeBlockLengthMinutes;
         startWorkHour = startWorkHourMinutesOfDay;
         endWorkHour = endWorkMinutesOfDay;
+    }
+
+
+    public async Task<Appointment> GetAppointment(int id)
+    {
+        var app = await _dbContext.Appointments.FindAsync(id);
+        Console.WriteLine(app);
+        return app;
     }
 
     // ------------------------------------------------------------
