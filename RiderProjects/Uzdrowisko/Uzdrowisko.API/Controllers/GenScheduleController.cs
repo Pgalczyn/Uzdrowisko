@@ -23,7 +23,7 @@ public class GenScheduleController: ControllerBase
             return NotFound("Pacjent o takim id nie istnieje");
         }
         
-        var stay =await _dbContext.Stays.FirstOrDefaultAsync(s =>  s.PatientId == id);
+        var stay =await _dbContext.Stays.FirstOrDefaultAsync(s =>  s.PatientId == id&& s.Active == true);
 
         if (stay == null)
         {
@@ -35,6 +35,7 @@ public class GenScheduleController: ControllerBase
 
         var appointments = await _dbContext.Appointments
             .Include(a => a.Schedule)
+            .ThenInclude(s => s.Stay)
             .Include(a => a.Treatment)
             .Include(a => a.Employee)
             .Include(a => a.Room)
@@ -46,20 +47,21 @@ public class GenScheduleController: ControllerBase
 
         var scheduler = new Scheduler(15,20,480,960);
 
-        var employees = await _dbContext.Employees.AsNoTracking().ToListAsync();
-        var rooms = await _dbContext.Rooms.AsNoTracking().ToListAsync();
+        var employees = await _dbContext.Employees.ToListAsync();
+        var rooms = await _dbContext.Rooms.ToListAsync();
         var randomTreatmentsDb = await _dbContext.Treatments
-            .AsNoTracking()
             .OrderBy(t => EF.Functions.Random())
             .Take(10)
             .ToListAsync();
         var patientSchedule = await _dbContext.Schedules
+            .Include(s=> s.Stay)
+            .Include(sch => sch.Appointments)
             .Where(sch => sch.Stay.PatientId == id && sch.Stay.Active == true)
             .FirstOrDefaultAsync();
 
         if (patientSchedule == null)
         {
-            return NotFound("Brak schedule");
+            return NotFound("Brak Harmonogramu");
         }
         
         if (!employees.Any() || !rooms.Any() || !randomTreatmentsDb.Any())
@@ -69,26 +71,40 @@ public class GenScheduleController: ControllerBase
         
         var blocksTaken = new List<BlockedTime>();
         
-        var newAppointments =scheduler.schedule(appointments,rooms,employees,randomTreatmentsDb,patientSchedule,blocksTaken,null);
+        scheduler.GenSchedule(appointments,rooms,employees,randomTreatmentsDb,patientSchedule,blocksTaken,null);
         
-        await _dbContext.Appointments.AddRangeAsync(newAppointments);
-        await _dbContext.SaveChangesAsync();
-        
-        var response = newAppointments.Select(a => new
+        var existingAppointmentIds = patientSchedule.Appointments.Select(a => a.Id).ToHashSet();
+
+        if (scheduler.failureReason == "No failure")
         {
-            a.Id,
-            a.ScheduleId,
-            a.TreatmentId,
-            a.EmployeeId,
-            a.RoomId,
-            a.Date,
-            a.TimeFrom,
-            a.TimeTo,
-            a.Status,
-            a.Notes
-        }).ToList();
+            await _dbContext.SaveChangesAsync();
+            
+            var response = patientSchedule.Appointments
+                .Where(a => !existingAppointmentIds.Contains(a.Id)) // działa w RAM, zero zapytań do SQL
+                .Select(a => new
+                {
+                    a.Id,
+                    a.ScheduleId,
+                    a.TreatmentId,
+                    a.EmployeeId,
+                    a.RoomId,
+                    a.Date,
+                    a.TimeFrom,
+                    a.TimeTo,
+                    a.Status,
+                    a.Notes
+                }).ToList();
         
-        return Ok(response);
+            return Ok(response);
+        }
+        else
+        {
+            return UnprocessableEntity(new
+            {
+                error = "Nie udało się wygenerować harmonogramu.",
+                reason = scheduler.failureReason
+            });
+        }
     }
     
 }
