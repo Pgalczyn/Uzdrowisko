@@ -17,6 +17,8 @@ public class UzdrowiskoDbContext : DbContext
     public DbSet<Roles> Roles => Set<Roles>();
     
     public DbSet<Transactions>  Transactions => Set<Transactions>();
+    
+    public DbSet<PrescribedTreatment>  PrescribedTreatments => Set<PrescribedTreatment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
