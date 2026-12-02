@@ -67,7 +67,7 @@ public class GenScheduleController: ControllerBase
         
         var blocksTaken = new List<BlockedTime>();
         
-        var newAppointments =scheduler.schedule(appointments,rooms,employees,randomTreatmentsDb,patientSchedule,blocksTaken,null);
+        var newAppointments =scheduler.Schedule(appointments,rooms,employees,randomTreatmentsDb,patientSchedule,blocksTaken,null);
         
         await _dbContext.Appointments.AddRangeAsync(newAppointments);
         await _dbContext.SaveChangesAsync();

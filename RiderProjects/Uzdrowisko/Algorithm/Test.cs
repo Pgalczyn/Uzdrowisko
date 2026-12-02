@@ -16,7 +16,7 @@ public class Test {
 		room.Name = "R1";
 		room.Capacity = 2;
 		rooms.Add(room);
-		room = new Room() {Number="2"};
+		room = new Room {Number="2"};
 		room.Id = 2;
 		room.Name = "R2";
 		room.Capacity = 1;
@@ -61,7 +61,7 @@ public class Test {
 		
 		List<BlockedTime> blocksTaken = new List<BlockedTime>();
 		
-		appointments = sch.schedule(appointments,
+		appointments = sch.Schedule(appointments,
 			rooms,
 			employees,
 			treatments,
@@ -71,7 +71,7 @@ public class Test {
 
 		if (appointments == null || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
-			Console.WriteLine(sch.failureReason);
+			Console.WriteLine(sch.FailureReason);
 			return;
 		}
 
@@ -95,7 +95,7 @@ public class Test {
 		cSchedule.Stay.PatientId = oldcSchedule.Stay.PatientId;
 		cSchedule.StayId = 2;
 		
-		appointments = sch.schedule(appointments,
+		appointments = sch.Schedule(appointments,
 			rooms,
 			employees,
 			treatments,
@@ -105,7 +105,7 @@ public class Test {
 
 		if (appointments == null || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
-			Console.WriteLine(sch.failureReason);
+			Console.WriteLine(sch.FailureReason);
 			return;
 		}
 

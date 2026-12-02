@@ -4,7 +4,7 @@ using Uzdrowisko.Infrastructure.DataBase.Entities;
 
 public class DependencyGraph
 {
-    public Dictionary<Treatment, List<TreatmentDependency>> Graph { get; set; }
+    public Dictionary<Treatment, List<TreatmentDependency>> Graph { get; }
 
     public DependencyGraph(List<Treatment> treatmentList)
     {
