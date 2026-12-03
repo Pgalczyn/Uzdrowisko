@@ -31,7 +31,7 @@ public class GenScheduleService : IGenSchedule
                 TreatmentIds = treatmentIds
             };
 
-            var response = await _httpClient.PostAsJsonAsync("api/GenSchedule", requestData, ct);
+            var response = await _httpClient.GetAsync($"api/GenSchedule/{patientId}", ct);
 
             if (response.IsSuccessStatusCode)
             {

@@ -14,6 +14,7 @@ public class GenScheduleController: ControllerBase
     private readonly Scheduler _scheduler;
     public GenScheduleController(UzdrowiskoDbContext dbContext, Scheduler scheduler)
     {
+        
         _dbContext = dbContext;
         _scheduler = scheduler;
     }

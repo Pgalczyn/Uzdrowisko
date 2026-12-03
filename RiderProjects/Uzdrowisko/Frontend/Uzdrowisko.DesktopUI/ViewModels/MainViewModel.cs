@@ -18,7 +18,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly IMenuService _menuService;
     private readonly IGenSchedule _genScheduleService;
     private readonly IStayService _stayService;
-
+    private readonly IPrescribedTreatmentService _precribedTreatmentService;
     public MainViewModel(
         IAuthService authService, 
         IAppointmentService appointmentService, 
@@ -28,7 +28,8 @@ public partial class MainViewModel : ViewModelBase
         IWeatherService weatherService,
         IMenuService  menuService,
         IGenSchedule genScheduleService,
-        IStayService stayService)
+        IStayService stayService, 
+        IPrescribedTreatmentService precribedTreatmentService)
     {
         _authService = authService;
         _appointmentService = appointmentService;
@@ -40,12 +41,13 @@ public partial class MainViewModel : ViewModelBase
         _menuService = menuService;
         _genScheduleService =  genScheduleService;
         _stayService = stayService;
+        _precribedTreatmentService = precribedTreatmentService;
     }
 
     [RelayCommand]
     public void NavigateToHome()
     {
-        CurrentView = new HomeViewModel(NavigateToLogin,_weatherService,_menuService, _appointmentService, _treatmentService, _patientService,_employeeService,_genScheduleService, _stayService);
+        CurrentView = new HomeViewModel(NavigateToLogin,_weatherService,_menuService, _appointmentService, _treatmentService, _patientService,_employeeService,_genScheduleService, _stayService, _precribedTreatmentService);
     }
 
     [RelayCommand]

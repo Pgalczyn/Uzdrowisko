@@ -21,6 +21,10 @@ public partial class DashboardViewModel : ViewModelBase
     private readonly IAppointmentService _service;
     private readonly IWeatherService _weatherService;
     [ObservableProperty] private bool _isEmpty;
+    [ObservableProperty]
+    private DateTime _currentDateTime = DateTime.Now;
+
+    private readonly DispatcherTimer _clockTimer;
     
     private readonly IMenuService _menuService;
     [ObservableProperty] private MenuItem? _todayMenu;
@@ -34,22 +38,25 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty] private string _temperatureInTwoDays = "--C";
     [ObservableProperty] private string _weatherDescription = "Pobieranie.";
 
-    public DashboardViewModel(IAppointmentService service, IWeatherService weatherService,IMenuService menuService,
+    public DashboardViewModel(IAppointmentService service, IWeatherService weatherService, IMenuService menuService,
         Action<ViewModelBase> navigateTo)
     {
         _service = service;
         _weatherService = weatherService;
         _navigateTo = navigateTo;
         _menuService = menuService;
+
         _ = LoadTreatmentsForToday(Today);
         _ = LoadWeatherAsync();
-        _ =  LoadMenu();
+        _ = LoadMenu();
+
         _weatherTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(15) };
-        _weatherTimer.Tick += (sender, args) =>
-        {
-            _ = LoadWeatherAsync();
-        };
+        _weatherTimer.Tick += (_, _) => _ = LoadWeatherAsync();
         _weatherTimer.Start();
+
+        _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _clockTimer.Tick += (_, _) => CurrentDateTime = DateTime.Now;
+        _clockTimer.Start();
     }
 
     private async Task LoadTreatmentsForToday(DateTime today)
@@ -72,7 +79,8 @@ public partial class DashboardViewModel : ViewModelBase
     }
     [ObservableProperty] private Bitmap? _weatherIcon;
     [ObservableProperty] private string _weatherDetails = "";
-
+    [ObservableProperty] private string _weatherTomorrowDetails = "";
+    [ObservableProperty] private string _weatherInTwoDaysDetails = "";
     private async Task LoadWeatherAsync()
     {
         try
@@ -110,10 +118,12 @@ public partial class DashboardViewModel : ViewModelBase
                     if (forecastDays.Count > 1 && forecastDays[1]?.Day != null)
                     {
                         TemperatureTomorrow = $"{forecastDays[1].Day.MaxTempC}";
+                        WeatherTomorrowDetails = $"Min: {forecastDays[1].Day.MinTempC}°C | Max: {forecastDays[1].Day.MaxTempC}°C | 🌧 Opady: {forecastDays[1].Day.DailyChanceOfRain}%";
                     }
                     if (forecastDays.Count > 2 && forecastDays[2]?.Day != null)
                     {
                         TemperatureInTwoDays = $"{forecastDays[2].Day.MaxTempC}";
+                        WeatherInTwoDaysDetails = $"Min: {forecastDays[2].Day.MinTempC}°C | Max: {forecastDays[2].Day.MaxTempC}°C | 🌧 Opady: {forecastDays[2].Day.DailyChanceOfRain}%";
                     }
                 }
             }

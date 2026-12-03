@@ -28,6 +28,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
     [ObservableProperty] private AppointmentItem? _selectedAppointment;
     [ObservableProperty] private AppointmentItem? _selectedTime;
     private readonly Action _goBack;
+    private readonly IPrescribedTreatmentService _prescribedTreatmentService;
 
     public ObservableCollection<AppointmentItem> AllTreatments { get; } = new();
     public ObservableCollection<AppointmentItem> AvailableTimes { get; } = new();
@@ -37,6 +38,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         ITreatmentService treatmentService,
         IGenSchedule genScheduleService,
         Action<ViewModelBase> navigateTo,
+        IPrescribedTreatmentService prescribedTreatmentService,
         PatientItem? selectedPatient = null,
         Action? goBack = null)
     {
@@ -46,6 +48,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         _navigateTo = navigateTo;
         _selectedPatient = selectedPatient;
         _goBack = goBack;
+        _prescribedTreatmentService = prescribedTreatmentService;
         _ = LoadAllAsync();
     }
     [RelayCommand]
@@ -127,6 +130,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         var patient = _selectedPatient ?? new PatientItem { Id = UserSession.UserId };
         _navigateTo(new GenerateScheduleViewModel(
             _treatmentService,
+            _prescribedTreatmentService,
             _genScheduleService,
             patient,
             () =>

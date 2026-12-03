@@ -230,6 +230,38 @@ namespace Uzdrowisko.Infrastructure.DataBase.Migrations
                     b.ToTable("Patients");
                 });
 
+            modelBuilder.Entity("Uzdrowisko.Infrastructure.DataBase.Entities.PrescribedTreatment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StayId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TreatmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StayId");
+
+                    b.HasIndex("TreatmentId");
+
+                    b.ToTable("PrescribedTreatments");
+                });
+
             modelBuilder.Entity("Uzdrowisko.Infrastructure.DataBase.Entities.Roles", b =>
                 {
                     b.Property<int>("Id")
@@ -493,6 +525,25 @@ namespace Uzdrowisko.Infrastructure.DataBase.Migrations
                     b.Navigation("Treatment");
                 });
 
+            modelBuilder.Entity("Uzdrowisko.Infrastructure.DataBase.Entities.PrescribedTreatment", b =>
+                {
+                    b.HasOne("Uzdrowisko.Infrastructure.DataBase.Entities.Stay", "Stay")
+                        .WithMany("PrescriptedTreatmentsCollection")
+                        .HasForeignKey("StayId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Uzdrowisko.Infrastructure.DataBase.Entities.Treatment", "Treatment")
+                        .WithMany("PrescriptedTreatmentsCollection")
+                        .HasForeignKey("TreatmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Stay");
+
+                    b.Navigation("Treatment");
+                });
+
             modelBuilder.Entity("Uzdrowisko.Infrastructure.DataBase.Entities.Room", b =>
                 {
                     b.HasOne("Uzdrowisko.Infrastructure.DataBase.Entities.Treatment", "Treatment")
@@ -569,8 +620,15 @@ namespace Uzdrowisko.Infrastructure.DataBase.Migrations
                     b.Navigation("Appointments");
                 });
 
+            modelBuilder.Entity("Uzdrowisko.Infrastructure.DataBase.Entities.Stay", b =>
+                {
+                    b.Navigation("PrescriptedTreatmentsCollection");
+                });
+
             modelBuilder.Entity("Uzdrowisko.Infrastructure.DataBase.Entities.Treatment", b =>
                 {
+                    b.Navigation("PrescriptedTreatmentsCollection");
+
                     b.Navigation("Rooms");
 
                     b.Navigation("Transactions");

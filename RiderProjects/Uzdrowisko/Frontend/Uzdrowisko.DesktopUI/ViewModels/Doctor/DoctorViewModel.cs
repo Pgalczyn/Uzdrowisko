@@ -13,6 +13,7 @@ public partial class DoctorViewModel : ViewModelBase
     private readonly ITreatmentService _treatmentService;
     private readonly IAppointmentService _appointmentService;
     private readonly IStayService _stayService;
+    private readonly IPrescribedTreatmentService _prescribedTreatmentService;
 
     public DoctorViewModel(
         IPatientService patientService, 
@@ -21,7 +22,8 @@ public partial class DoctorViewModel : ViewModelBase
         ITreatmentService treatmentService,
         Action<ViewModelBase> navigateTo,
         IAppointmentService appointmentService,
-        IStayService stayService)
+        IStayService stayService,
+        IPrescribedTreatmentService prescribedTreatmentService)
     {
         _patientService = patientService;
         _employeeService = employeeService;
@@ -30,6 +32,7 @@ public partial class DoctorViewModel : ViewModelBase
         _navigateTo = navigateTo;
         _appointmentService = appointmentService;
         _stayService = stayService;
+        _prescribedTreatmentService = prescribedTreatmentService;
     }
     
     [RelayCommand] 
@@ -54,6 +57,7 @@ public partial class DoctorViewModel : ViewModelBase
             )),
             (selectedPatient) => _navigateTo(new GenerateScheduleViewModel(
                 _treatmentService,
+                _prescribedTreatmentService,
                 _genScheduleService,
                 selectedPatient,
                 () => OpenPatientView()
@@ -63,9 +67,9 @@ public partial class DoctorViewModel : ViewModelBase
                 _treatmentService,
                 _genScheduleService,
                 _navigateTo,
+                _prescribedTreatmentService, 
                 selectedPatient,
-                () => OpenPatientView()
-            ))
-        ));
+                () => OpenPatientView())
+        )));
     }
 }

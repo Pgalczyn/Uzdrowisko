@@ -26,7 +26,7 @@
                 <Grid RowDefinitions="Auto, Auto, *, Auto, Auto" RowSpacing="15">
                     <Expander Header="Wybierz zabiegi dla Pacjenta" 
                               HorizontalAlignment="Stretch"
-                              Background="#1f2c24" 
+                              Background="#25382D" 
                               Foreground="White"
                               Grid.Row="0">
 
@@ -34,7 +34,7 @@
                             <TextBox Watermark="Szukaj zabiegu..." 
                                      Text="{Binding SearchText, Mode=TwoWay}"
                                      Background="#FFFFFF"
-                                     Foreground="#152019"
+                                     Foreground="#25382D"
                                      CornerRadius="6"
                                      Padding="10,8"/>
 
@@ -61,10 +61,21 @@
                     <ScrollViewer Grid.Row="2" MaxHeight="400">
                         <ItemsControl ItemsSource="{Binding SelectedTreatments}">
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="models:TreatmentItem">
+                                <DataTemplate DataType="models:PrescribedTreatmentItem">
                                     <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="0,2">
-                                        <Grid ColumnDefinitions="*, Auto">
-                                            <TextBlock Text="{Binding Name}" Foreground="White" VerticalAlignment="Center"/>
+                                        <Grid ColumnDefinitions="*,*, Auto">
+                                            <TextBlock Text="{Binding TreatmentName}" Foreground="White" VerticalAlignment="Center"/>
+                                            
+                                            <NumericUpDown Grid.Column="1" Value="{Binding Quantity, Mode=TwoWay}"
+                                                           Minimum="1"
+                                                           Maximum="30"
+                                                           Increment="1"
+                                                           FormatString="0"
+                                                           Width="110" 
+                                                           HorizontalAlignment="Right"/>
+                                            <Button Grid.Column="2" Content="x" Foreground="DarkRed" HorizontalAlignment="Right"
+                                                    Command="{Binding $parent[UserControl].((vm:GenerateScheduleViewModel)DataContext).RemoveSelectedTreatmentCommand}"
+                                                    CommandParameter="{Binding}"  ></Button>
                                             
                                         </Grid>
                                     </Border>
@@ -85,12 +96,12 @@
                             FontSize="15" 
                             Cursor="Hand"/>
 
-                    <!-- <TextBlock Grid.Row = "4" Text="{Binding StatusMessage}" -->
-                    <!--            Foreground="#FF8A80" -->
-                    <!--            FontSize="13" -->
-                    <!--            TextWrapping="Wrap" -->
-                    <!--            HorizontalAlignment="Center" -->
-                    <!--            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/> -->
+                    <TextBlock Grid.Row = "4" Text="{Binding StatusMessage}"
+                               Foreground="#FF8A80"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 </Grid>
             </Border>
         </Grid>
@@ -99,7 +110,7 @@
                 HorizontalAlignment="Stretch"
                 CornerRadius="16"
                 VerticalAlignment="Stretch">
-            <Border Background="#34523F" 
+            <Border Background="#1f2c24" 
                     CornerRadius="15"
                     Padding="25"
                     Width="400"

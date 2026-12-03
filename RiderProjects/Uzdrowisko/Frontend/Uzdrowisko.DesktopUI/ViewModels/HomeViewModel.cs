@@ -20,7 +20,9 @@ public partial class HomeViewModel : ViewModelBase
     [ObservableProperty]
     private ViewModelBase _currentSubPage;
 
-    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService)
+    private IPrescribedTreatmentService _prescribedTreatmentService;
+
+    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService, IPrescribedTreatmentService prescribedTreatmentService)
     {
         _logout = logout;
         _appointmentService = appointmentService;
@@ -31,6 +33,7 @@ public partial class HomeViewModel : ViewModelBase
         _menuService = menuService;
         _genScheduleService = genScheduleService;
         _stayService = stayService;
+        _prescribedTreatmentService = prescribedTreatmentService;
         CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,targetViewModel => CurrentSubPage = targetViewModel);
     }
 
@@ -77,8 +80,8 @@ public partial class HomeViewModel : ViewModelBase
             _treatmentService,
             targetViewModel => CurrentSubPage = targetViewModel ,
             _appointmentService,
-            _stayService
-        );
+            _stayService,
+            _prescribedTreatmentService);
     }
     [RelayCommand]
     public void Logout()

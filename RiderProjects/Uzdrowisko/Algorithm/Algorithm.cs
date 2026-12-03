@@ -249,7 +249,7 @@ public class Scheduler {
                 if (a.Date != day)
                     continue;
 
-                if (a.Room.Id != room.Id)
+                if (a.RoomId != room.Id)
                     continue;
 
                 if (a.BlockFrom <= block && block < a.BlockTo)
@@ -262,11 +262,10 @@ public class Scheduler {
 
                 if (p.RoomId != room.Id)
                     continue;
-                
-                if (p.BlockFrom <= block && block < p.BlockFrom)
+    
+                if (p.BlockFrom <= block && block < p.BlockTo)
                     usage++;
             }
-
             if (room.Capacity!=null && usage >= room.Capacity)
                 return false;
         }
@@ -495,8 +494,13 @@ public class Scheduler {
 
         List<Appointment> bestPlacements = null;
         double bestScore = double.PositiveInfinity;
+        int validPlansFound = 0;
+        const int maxPlansToEvaluate = 2000; // time limit for planning
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
         void Search(int index) {
+            if (validPlansFound >= maxPlansToEvaluate || stopwatch.ElapsedMilliseconds > 2000)
+                return;
             // All treatments have been assigned.
             if (index == orderedTreatments.Count) {
                 List<Appointment> candidate = new();

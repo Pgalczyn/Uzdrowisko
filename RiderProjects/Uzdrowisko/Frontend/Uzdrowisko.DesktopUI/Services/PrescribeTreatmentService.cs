@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
@@ -19,20 +20,14 @@ public class PrescribeTreatmentService : IPrescribedTreatmentService
         _httpClient = httpClient;
     }
 
-    public async Task<bool> PrescribeTreatmentItemAsync(int id, CreatePrescribedTreatmentDto dto, CancellationToken ct)
+    public async Task<bool> PrescribeTreatmentItemsAsync(int patientId, List<CreatePrescribedTreatmentDto> dtos, CancellationToken ct = default)
     {
         _httpClient.EnsureAuthHeader();
-        
+    
         try
         {
-            var response = await _httpClient.PostAsJsonAsync($"api/PrescribedTreatments/{id}", dto, ct);
-            if (!response.IsSuccessStatusCode)
-            {
-                return false;
-            }
-            
+            var response = await _httpClient.PostAsJsonAsync($"api/PrescribedTreatments/{patientId}", dtos, ct);
             return response.IsSuccessStatusCode;
-
         }
         catch (OperationCanceledException)
         {

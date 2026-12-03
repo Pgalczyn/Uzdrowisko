@@ -72,6 +72,7 @@ public partial class App : Application
         services.AddTransient<IWeatherService, WeatherService>();
         services.AddTransient<IMenuService, MenuService>();
         services.AddTransient<IGenSchedule, GenScheduleService>();
+        services.AddTransient<IPrescribedTreatmentService, PrescribeTreatmentService>();
         services.AddTransient<MainViewModel>();
         services.AddTransient<HomeViewModel>();
 

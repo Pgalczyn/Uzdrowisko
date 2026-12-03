@@ -181,47 +181,47 @@ public class AppointmentController: ControllerBase
         return NoContent();
     }
 
-    [HttpGet("/Privatetreatments/{treatmentId:int}")]
-    [Authorize(Roles = "Sekretarka,Patient")]
-    public async Task<ActionResult<AppointmentResponseDto>> GetpatientPrivateTreatmentById(int treatmentId)
-    {
-        var userId = GetUserIdFromToken();
-        if (userId == null)
-        {
-            return Unauthorized();
-        }
-        
-        var currentDate = DateOnly.FromDateTime(DateTime.Now); 
-        
-        var rawAppointments =await _dbContext.Appointments
-            .Include(a => a.Schedule)
-            .ThenInclude(s => s.Stay)
-            .Where(a => a.Schedule.Stay.PatientId == userId &&
-                        a.Date >= currentDate && a.Date<= a.Schedule.Stay.DateTo)
-            .OrderBy(a => a.Date)
-            .ThenBy(a => a.TreatmentId)
-            .ToListAsync();
-        
-        List<List<Appointment>> groupedByDayAppointments = rawAppointments
-            .GroupBy(app => app.Date).Select(app => app.ToList())
-            .ToList();
-        
-        var scheduler = new Scheduler(15,20,480,960,_dbContext);
-        
-        var numberOfBlocksPerDay = (scheduler.endWorkHour -  scheduler.startWorkHour)/scheduler.timeBlockLength;
-
-        List<List<int>> availableBlocksPerDay = groupedByDayAppointments
-            .Select(_ => Enumerable.Range(1, numberOfBlocksPerDay).ToList()).ToList();
-        
-        
-    }
-
-    private int? GetUserIdFromToken()
-    {
-        var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ??
-                      User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        return int.TryParse(idClaim, out var userId) ? userId : null;
-    }
+    // [HttpGet("/Privatetreatments/{treatmentId:int}")]
+    // [Authorize(Roles = "Sekretarka,Patient")]
+    // public async Task<ActionResult<AppointmentResponseDto>> GetpatientPrivateTreatmentById(int treatmentId)
+    // {
+    //     var userId = GetUserIdFromToken();
+    //     if (userId == null)
+    //     {
+    //         return Unauthorized();
+    //     }
+    //     
+    //     var currentDate = DateOnly.FromDateTime(DateTime.Now); 
+    //     
+    //     var rawAppointments =await _dbContext.Appointments
+    //         .Include(a => a.Schedule)
+    //         .ThenInclude(s => s.Stay)
+    //         .Where(a => a.Schedule.Stay.PatientId == userId &&
+    //                     a.Date >= currentDate && a.Date<= a.Schedule.Stay.DateTo)
+    //         .OrderBy(a => a.Date)
+    //         .ThenBy(a => a.TreatmentId)
+    //         .ToListAsync();
+    //     
+    //     List<List<Appointment>> groupedByDayAppointments = rawAppointments
+    //         .GroupBy(app => app.Date).Select(app => app.ToList())
+    //         .ToList();
+    //     
+    //     var scheduler = new Scheduler(15,20,480,960);
+    //     
+    //     var numberOfBlocksPerDay = (scheduler.endWorkHour -  scheduler.startWorkHour)/scheduler.timeBlockLength;
+    //
+    //     List<List<int>> availableBlocksPerDay = groupedByDayAppointments
+    //         .Select(_ => Enumerable.Range(1, numberOfBlocksPerDay).ToList()).ToList();
+    //     
+    //     
+    // }
+    //
+    // private int? GetUserIdFromToken()
+    // {
+    //     var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+    //                   User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+    //     return int.TryParse(idClaim, out var userId) ? userId : null;
+    // }
 
     private DateTime? GetDateFromToken()
     {
