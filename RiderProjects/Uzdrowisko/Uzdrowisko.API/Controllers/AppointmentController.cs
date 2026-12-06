@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.JsonWebTokens;
 using SharedStructures.Dtos.Appointment;
+using SharedStructures.Dtos.PrescribedTreatments;
 using SharedStructures.Dtos.Treatment;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
@@ -16,10 +17,12 @@ namespace Uzdrowisko.API.Controllers;
 public class AppointmentController: ControllerBase
 {
     private readonly UzdrowiskoDbContext _dbContext;
+    private readonly Scheduler _scheduler;
     
-    public AppointmentController(UzdrowiskoDbContext dbContext)
+    public AppointmentController(UzdrowiskoDbContext dbContext,Scheduler scheduler)
         {
         _dbContext = dbContext;
+       _scheduler = scheduler;
         }
 
     [HttpGet]
@@ -181,38 +184,108 @@ public class AppointmentController: ControllerBase
         return NoContent();
     }
 
-    [HttpGet("/Privatetreatments/{treatmentId:int}")]
-    [Authorize(Roles = "Sekretarka,Patient")]
-    public async Task<ActionResult<AppointmentResponseDto>> GetpatientPrivateTreatmentById(int treatmentId)
+    [HttpGet("/PrivateTreatments/")]
+    [Authorize(Roles = "Patient")]
+    public async Task<ActionResult<AppointmentResponseDto>> GetPatientPrivateTreatmentById([FromBody] List<CreatePrescribedTreatmentDto> prescribedTreatmentsDtos)
     {
-        var userId = GetUserIdFromToken();
-        if (userId == null)
+        var patientId = GetUserIdFromToken();
+        if (patientId == null)
         {
             return Unauthorized();
         }
         
-        var currentDate = DateOnly.FromDateTime(DateTime.Now); 
+        var stay =await _dbContext.Stays.FirstOrDefaultAsync(s =>  s.PatientId == patientId && s.Active == true);
+
+        if (stay == null)
+        {
+            return NotFound($"Nie ma pobytu dla danego pacjenta");
+        }
         
-        var rawAppointments =await _dbContext.Appointments
+        var fromDate = DateOnly.FromDateTime(DateTime.Now); 
+        var toDate = stay.DateTo;
+        
+        var appointments = await _dbContext.Appointments
             .Include(a => a.Schedule)
             .ThenInclude(s => s.Stay)
-            .Where(a => a.Schedule.Stay.PatientId == userId &&
-                        a.Date >= currentDate && a.Date<= a.Schedule.Stay.DateTo)
+            .Include(a => a.Treatment)
+            .Include(a => a.Employee)
+            .Include(a => a.Room)
+            .Where(a => a.Date >= fromDate && a.Date <= toDate)
             .OrderBy(a => a.Date)
-            .ThenBy(a => a.TreatmentId)
+            .ThenBy(a => a.TimeFrom)
             .ToListAsync();
+
         
-        List<List<Appointment>> groupedByDayAppointments = rawAppointments
-            .GroupBy(app => app.Date).Select(app => app.ToList())
+        var employees = await _dbContext.Employees.ToListAsync();
+        var rooms = await _dbContext.Rooms.ToListAsync();
+        
+        var patientSchedule = await _dbContext.Schedules
+            .Include(s=> s.Stay)
+            .Include(sch => sch.Appointments)
+            .Where(sch => sch.Stay.PatientId == patientId && sch.Stay.Active == true)
+            .FirstOrDefaultAsync();
+
+        
+        var requestedTreatmentsIds = prescribedTreatmentsDtos
+            .Select(dto => dto.TreatmentId)
+            .Distinct()
             .ToList();
         
-        var scheduler = new Scheduler(15,20,480,960,_dbContext);
+        var treatmentsFromDb = await _dbContext.Treatments
+            .Where(t =>  requestedTreatmentsIds.Contains(t.Id))
+            .ToDictionaryAsync(t => t.Id);
         
-        var numberOfBlocksPerDay = (scheduler.endWorkHour -  scheduler.startWorkHour)/scheduler.timeBlockLength;
+        List<Treatment> prescribedTreatments = prescribedTreatmentsDtos
+            .Where(dto => treatmentsFromDb.ContainsKey(dto.TreatmentId))
+            .SelectMany(dto => Enumerable.Repeat(treatmentsFromDb[dto.TreatmentId], dto.Quantity))
+            .ToList();
+        
+        if (patientSchedule == null)
+        {
+            return NotFound("Brak Harmonogramu");
+        }
+        
+        if (!employees.Any() || !rooms.Any() || !prescribedTreatments.Any())
+        {
+            return BadRequest("Brak wystarczających danych w bazie (pracowników, gabinetów lub zabiegów) do wygenerowania planu.");
+        }
+        
+        var blocksTaken = new List<BlockedTime>();
+        var existingAppointmentIds = patientSchedule.Appointments.Select(a => a.Id).ToHashSet();
 
-        List<List<int>> availableBlocksPerDay = groupedByDayAppointments
-            .Select(_ => Enumerable.Range(1, numberOfBlocksPerDay).ToList()).ToList();
+        _scheduler.GenSchedule(appointments,rooms,employees,prescribedTreatments,patientSchedule,blocksTaken,null);
+    
         
+        if (_scheduler.failureReason == "No failure")
+        {
+            await _dbContext.SaveChangesAsync();
+            
+            var response = patientSchedule.Appointments
+                .Where(a => !existingAppointmentIds.Contains(a.Id))
+                .Select(a => new
+                {
+                    a.Id,
+                    a.ScheduleId,
+                    a.TreatmentId,
+                    a.EmployeeId,
+                    a.RoomId,
+                    a.Date,
+                    a.TimeFrom,
+                    a.TimeTo,
+                    a.Status,
+                    a.Notes
+                }).ToList();
+        
+            return Ok(response);
+        }
+        else
+        {
+            return UnprocessableEntity(new
+            {
+                error = "Nie udało się wygenerować harmonogramu.",
+                reason = _scheduler.failureReason
+            });
+        }
         
     }
 
@@ -222,17 +295,5 @@ public class AppointmentController: ControllerBase
                       User.FindFirstValue(JwtRegisteredClaimNames.Sub);
         return int.TryParse(idClaim, out var userId) ? userId : null;
     }
-
-    private DateTime? GetDateFromToken()
-    {
-        var expClaim = User.FindFirstValue(JwtRegisteredClaimNames.Exp);
-
-        if (long.TryParse(expClaim,out long unixTimestamp))
-        {
-            return DateTimeOffset.FromUnixTimeSeconds(unixTimestamp).LocalDateTime;
-
-        }
-        return null;
-
-    }
+    
 }
