@@ -83,16 +83,16 @@ public class GenScheduleController: ControllerBase
         
         var blocksTaken = new List<BlockedTime>();
         
-        _scheduler.GenSchedule(appointments,rooms,employees,prescribedTreatments,patientSchedule,blocksTaken,null);
-        
         var existingAppointmentIds = patientSchedule.Appointments.Select(a => a.Id).ToHashSet();
+
+        _scheduler.GenSchedule(appointments,rooms,employees,prescribedTreatments,patientSchedule,blocksTaken,null);
 
         if (_scheduler.failureReason == "No failure")
         {
             await _dbContext.SaveChangesAsync();
             
             var response = patientSchedule.Appointments
-                .Where(a => !existingAppointmentIds.Contains(a.Id)) // działa w RAM, zero zapytań do SQL
+                .Where(a => !existingAppointmentIds.Contains(a.Id))
                 .Select(a => new
                 {
                     a.Id,
