@@ -535,8 +535,7 @@ public class Scheduler {
                     p.BlockFrom, p.BlockTo, appointments, placed))
                     continue;
 
-                if (!RespectsTreatmentConstraints(
-                        treatment, p.Date, p.BlockFrom, p.BlockTo, customerAppointments.Concat(placed).ToList(), dependencyGraph))
+                if (!RespectsTreatmentConstraints(treatment, p.Date, p.BlockFrom, p.BlockTo, customerAppointments.Concat(placed).ToList(), dependencyGraph))
                     continue;
 
                 placed.Add(p);
@@ -572,4 +571,127 @@ public class Scheduler {
         }
         failureReason = "No failure";
     }
+
+    private bool EmployeeAvailable(Employee employee, List<Appointment> appointments) {
+        foreach (Appointment appointment in appointments) {
+            if (appointment.EmployeeId == employee.Id)
+                return false;
+        }
+        return true;
+    }
+    
+    public List<Appointment> PossibleAppointments(
+        List<Appointment> appointments, // All already existing appointments
+        List<Room> rooms, // available rooms
+        List<Employee> personel, // available employees
+        Schedule cSchedule, //
+        Treatment treatment, // treatment we look for 
+        DateOnly start, // do not look earlier than...
+        DateOnly end // do not look in or later ...
+    ) {
+        int length = (treatment.DurationMinutes + timeBlockLength -1)/timeBlockLength; // It's the same as Top(duration/timeBlockLenth)
+        
+        List<Appointment> output= new List<Appointment>();
+
+
+        List<Appointment> allCustomerAppointments =
+            appointments.Where(a => BelongsToCustomer(a, cSchedule.Stay.PatientId)).ToList();
+        List<Treatment> allCustomerTreatments =
+            allCustomerAppointments.Select(a => a.Treatment).ToList();
+        allCustomerTreatments.Add(treatment);
+        allCustomerTreatments = allCustomerTreatments.DistinctBy(a => a.Id).ToList();
+        
+        // TEMPORARY - remove this after adding support for custom groups in database
+        var electrotherapyTreatmentsNames = new[]
+        {
+            "Jonoforeza",
+            "Prądy diadynamiczne",
+            "Prądy galwaniczne",
+            "Prądy interferencyjne",
+            "Prądy Kotza",
+            "Prądy TENS",
+            "Prądy Traberta"
+        };
+        foreach (var treat in allCustomerTreatments)
+        {
+            if(electrotherapyTreatmentsNames.Contains(treat.Name))
+                treatmentGroups.AddTreatmentToCustomGroup(treat, -1);
+        }
+        // END OF TEMPORARY PART
+        
+        DependencyGraph dependencyGraph = new DependencyGraph(allCustomerTreatments);
+
+        rooms = CompatibleRooms(treatment,rooms);
+        personel = CompatiblePersonnel(treatment, personel);
+        
+        for (DateOnly date = start; date <= end; date = date.AddDays(1)) {
+            List<Appointment> todays = appointments.Where(a => a.Date == date).ToList();
+            //List<Appointment> customerTodays = todays.Where(a => BelongsToCustomer(a, cSchedule.Stay.PatientId)).ToList();
+            for (int block = 0; block < blocksPerDay; block++) {
+                List<Appointment> nows = todays.Where(a => a.BlockFrom == block && block+length>a.BlockFrom && block<a.BlockTo).ToList();
+                List<Appointment> customerNows = nows.Where(a => BelongsToCustomer(a, cSchedule.Stay.PatientId)).ToList();
+
+  
+                if (!RespectsTreatmentConstraints(
+                        treatment, date, block, block+length, allCustomerAppointments, dependencyGraph))
+                    continue;
+                
+                if (customerNows.Count > 0)
+                    continue; // Customer already has some treatment in that time
+
+                foreach (Room room in rooms) {
+                    int count = 0;
+                    
+                    Employee? leadEmployee=null;
+                    
+                    foreach (Appointment app in nows) {
+                        if (app.RoomId == room.Id) {
+                            count++;
+                        }
+
+                        if (app.BlockFrom == block) {
+                            leadEmployee = app.Employee;
+                        }
+                    }
+
+                    if (room.Capacity != null && room.Capacity <= count) continue;
+                    if (count == 0) {
+                        foreach (Employee employee in personel) {
+                            if (EmployeeAvailable(employee, nows)) {
+                                output.Add(new Appointment() {
+                                    Treatment = treatment,
+                                    TreatmentId = treatment.Id,
+                                    Date = date,
+                                    BlockFrom = block,
+                                    BlockTo  = block+length,
+                                    RoomId=room.Id,
+                                    Room=room,
+                                    Employee = employee,
+                                    EmployeeId = employee.Id,
+                                    Status = "Temprorary"
+                                });
+                            }
+                        }
+                    } else {
+                        if(leadEmployee != null)
+                            output.Add(new Appointment() {
+                                Treatment = treatment,
+                                TreatmentId = treatment.Id,
+                                Date = date,
+                                BlockFrom = block,
+                                BlockTo  = block+length,
+                                RoomId=room.Id,
+                                Room=room,
+                                Employee = leadEmployee,
+                                EmployeeId = leadEmployee.Id,
+                                Status = "Temprorary"
+                            });
+                    }
+                }
+            }
+        }
+
+        return output;
+    }
+    
 }
