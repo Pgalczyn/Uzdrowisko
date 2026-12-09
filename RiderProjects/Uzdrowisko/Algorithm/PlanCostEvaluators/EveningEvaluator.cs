@@ -9,5 +9,7 @@ public class EveningEvaluator : PlanCostEvaluator {
 			int length = appointment.BlockTo - appointment.BlockFrom;
 			value -= length*(appointment.BlockFrom + appointment.BlockTo - 1) / 2;
 		}
+
+		return value;
 	}
 }
