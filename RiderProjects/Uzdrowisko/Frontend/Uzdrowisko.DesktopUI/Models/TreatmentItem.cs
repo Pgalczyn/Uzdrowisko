@@ -12,9 +12,15 @@ public class TreatmentItem
 
     public int DurationMinutes { get; set; }
 
+    public decimal Price { get; set; }
+
+    public int RequiredRoleId { get; set; }
+
     public string? Type { get; set; }
 
     public bool Active { get; set; }
+
+    public string? Flag { get; set; }
 
 
     // Sformatowana nazwa do list rozwijanych (ComboBox)
@@ -40,8 +46,11 @@ public class TreatmentItem
             Name = dto.Name,
             Description = dto.Description,
             DurationMinutes = dto.DurationMinutes,
+            Price = dto.Price,
+            RequiredRoleId = dto.RequiredRoleId,
             Type = dto.Type,
-            Active = dto.Active
+            Active = dto.Active,
+            Flag = dto.Flag
         };
     }
 }

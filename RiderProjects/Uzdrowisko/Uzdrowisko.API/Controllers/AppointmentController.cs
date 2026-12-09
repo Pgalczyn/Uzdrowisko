@@ -1,7 +1,14 @@
+using System.Security.Claims;
+using Algorithm;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.JsonWebTokens;
 using SharedStructures.Dtos.Appointment;
+using SharedStructures.Dtos.PrescribedTreatments;
+using SharedStructures.Dtos.Treatment;
 using Uzdrowisko.Infrastructure.DataBase.Context;
+using Uzdrowisko.Infrastructure.DataBase.Entities;
 
 namespace Uzdrowisko.API.Controllers;
 
@@ -10,10 +17,12 @@ namespace Uzdrowisko.API.Controllers;
 public class AppointmentController: ControllerBase
 {
     private readonly UzdrowiskoDbContext _dbContext;
+    private readonly Scheduler _scheduler;
     
-    public AppointmentController(UzdrowiskoDbContext dbContext)
+    public AppointmentController(UzdrowiskoDbContext dbContext,Scheduler scheduler)
         {
         _dbContext = dbContext;
+       _scheduler = scheduler;
         }
 
     [HttpGet]
@@ -21,6 +30,7 @@ public class AppointmentController: ControllerBase
     {
         var appointments = await _dbContext.Appointments
             .AsNoTracking()
+            .Where(a => a.Status != "Usuniety")
             .Select(a => new AppointmentResponseDto()
             {
                 Id = a.Id,
@@ -78,6 +88,212 @@ public class AppointmentController: ControllerBase
         }
         return Ok(appointment);
     }
+    [HttpPost]
+    public async Task<ActionResult<AppointmentResponseDto>> CreateTreatment(
+        [FromBody] CreateAppointmentDto createAppointmentDto)
+    {
+        var newAppointment = new Appointment
+        {
+            ScheduleId = createAppointmentDto.ScheduleId,
+            TreatmentId = createAppointmentDto.TreatmentId,
+            EmployeeId = createAppointmentDto.EmployeeId,
+            RoomId = createAppointmentDto.RoomId,
+            Date = createAppointmentDto.Date,
+            TimeFrom = createAppointmentDto.TimeFrom,
+            TimeTo = createAppointmentDto.TimeTo,
+            Status = createAppointmentDto.Status ?? "Zaplanowano",
+            Notes = createAppointmentDto.Notes
+        };
+        
+        _dbContext.Appointments.Add(newAppointment);
+        await _dbContext.SaveChangesAsync();
 
+        var response = await _dbContext.Appointments
+            .AsNoTracking()
+            .Where(a => a.Id == newAppointment.Id)
+            .Select(a => new AppointmentResponseDto()
+            {
+                Id = a.Id,
+                ScheduleId = a.ScheduleId,
+                TreatmentId = a.TreatmentId,
+                TreatmentName = a.Treatment.Name,
+                TreatmentDurationMinutes = a.Treatment.DurationMinutes,
+                PatientId = a.Schedule.Stay.PatientId,
+                PatientFullName = a.Schedule.Stay.Patient.Name + " " + a.Schedule.Stay.Patient.Surname,
+                EmployeeId = a.EmployeeId,
+                EmployeeFullName = a.Employee != null ? (a.Employee.Name + " " + a.Employee.Surname) : string.Empty,
+                RoomId = a.RoomId,
+                RoomName = a.Room != null ? a.Room.Name : string.Empty,
+                RoomNumber = a.Room != null ? a.Room.Number : string.Empty,
+                Date = a.Date,
+                TimeFrom = a.TimeFrom,
+                TimeTo = a.TimeTo,
+                Status = a.Status,
+                Notes = a.Notes,
+            }).FirstOrDefaultAsync();
+        return CreatedAtAction(nameof(GetppointmentById), new { id = newAppointment.Id }, response);
+}
+    [HttpGet("{id}")]
+    public async Task<ActionResult<AppointmentResponseDto>> GetAppointmentById(int id)
+    {
+        var appointment = await _dbContext.Appointments
+            .AsNoTracking()
+            .Where(a => a.Id == id)
+            .Select(a => new AppointmentResponseDto
+            {
+                Id = a.Id,
+                ScheduleId = a.ScheduleId,
+                TreatmentId = a.TreatmentId,
+                TreatmentName = a.Treatment.Name,
+                TreatmentDurationMinutes = a.Treatment.DurationMinutes,
+                PatientId = a.Schedule.Stay.PatientId,
+                PatientFullName = a.Schedule.Stay.Patient.Name + " " + a.Schedule.Stay.Patient.Surname,
+                EmployeeId = a.EmployeeId,
+                EmployeeFullName = a.Employee != null ? (a.Employee.Name + " " + a.Employee.Surname) : string.Empty,
+                RoomId = a.RoomId,
+                RoomName = a.Room != null ? a.Room.Name : string.Empty,
+                RoomNumber = a.Room != null ? a.Room.Number : string.Empty,
+                Date = a.Date,
+                TimeFrom = a.TimeFrom,
+                TimeTo = a.TimeTo,
+                Status = a.Status,
+                Notes = a.Notes
+            })
+            .FirstOrDefaultAsync();
+        if (appointment == null)
+        {
+            return NotFound($"Termin o takim id: {id} nie istnieje");
+        }
+        return Ok(appointment);
 
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteAppointmentById(int id)
+    {
+        var appointment = await _dbContext.Appointments.FindAsync(id);
+        if (appointment == null)
+        {
+            return NotFound($"Nie ma takiego terminu o ID {id}.");
+        }
+        
+        appointment.Status = "Usuniety";
+        
+        await _dbContext.SaveChangesAsync();
+        
+        return NoContent();
+    }
+
+    [HttpGet("/PrivateTreatments/")]
+    [Authorize(Roles = "Patient")]
+    public async Task<ActionResult<AppointmentResponseDto>> GetPatientPrivateTreatmentById([FromBody] List<CreatePrescribedTreatmentDto> prescribedTreatmentsDtos)
+    {
+        var patientId = GetUserIdFromToken();
+        if (patientId == null)
+        {
+            return Unauthorized();
+        }
+        
+        var stay =await _dbContext.Stays.FirstOrDefaultAsync(s =>  s.PatientId == patientId && s.Active == true);
+
+        if (stay == null)
+        {
+            return NotFound($"Nie ma pobytu dla danego pacjenta");
+        }
+        
+        var fromDate = DateOnly.FromDateTime(DateTime.Now); 
+        var toDate = stay.DateTo;
+        
+        var appointments = await _dbContext.Appointments
+            .Include(a => a.Schedule)
+            .ThenInclude(s => s.Stay)
+            .Include(a => a.Treatment)
+            .Include(a => a.Employee)
+            .Include(a => a.Room)
+            .Where(a => a.Date >= fromDate && a.Date <= toDate)
+            .OrderBy(a => a.Date)
+            .ThenBy(a => a.TimeFrom)
+            .ToListAsync();
+
+        
+        var employees = await _dbContext.Employees.ToListAsync();
+        var rooms = await _dbContext.Rooms.ToListAsync();
+        
+        var patientSchedule = await _dbContext.Schedules
+            .Include(s=> s.Stay)
+            .Include(sch => sch.Appointments)
+            .Where(sch => sch.Stay.PatientId == patientId && sch.Stay.Active == true)
+            .FirstOrDefaultAsync();
+
+        
+        var requestedTreatmentsIds = prescribedTreatmentsDtos
+            .Select(dto => dto.TreatmentId)
+            .Distinct()
+            .ToList();
+        
+        var treatmentsFromDb = await _dbContext.Treatments
+            .Where(t =>  requestedTreatmentsIds.Contains(t.Id))
+            .ToDictionaryAsync(t => t.Id);
+        
+        List<Treatment> prescribedTreatments = prescribedTreatmentsDtos
+            .Where(dto => treatmentsFromDb.ContainsKey(dto.TreatmentId))
+            .SelectMany(dto => Enumerable.Repeat(treatmentsFromDb[dto.TreatmentId], dto.Quantity))
+            .ToList();
+        
+        if (patientSchedule == null)
+        {
+            return NotFound("Brak Harmonogramu");
+        }
+        
+        if (!employees.Any() || !rooms.Any() || !prescribedTreatments.Any())
+        {
+            return BadRequest("Brak wystarczających danych w bazie (pracowników, gabinetów lub zabiegów) do wygenerowania planu.");
+        }
+        
+        var blocksTaken = new List<BlockedTime>();
+        var existingAppointmentIds = patientSchedule.Appointments.Select(a => a.Id).ToHashSet();
+
+        _scheduler.GenSchedule(appointments,rooms,employees,prescribedTreatments,patientSchedule,blocksTaken,null);
+    
+        
+        if (_scheduler.failureReason == "No failure")
+        {
+            await _dbContext.SaveChangesAsync();
+            
+            var response = patientSchedule.Appointments
+                .Where(a => !existingAppointmentIds.Contains(a.Id))
+                .Select(a => new
+                {
+                    a.Id,
+                    a.ScheduleId,
+                    a.TreatmentId,
+                    a.EmployeeId,
+                    a.RoomId,
+                    a.Date,
+                    a.TimeFrom,
+                    a.TimeTo,
+                    a.Status,
+                    a.Notes
+                }).ToList();
+        
+            return Ok(response);
+        }
+        else
+        {
+            return UnprocessableEntity(new
+            {
+                error = "Nie udało się wygenerować harmonogramu.",
+                reason = _scheduler.failureReason
+            });
+        }
+        
+    }
+
+    private int? GetUserIdFromToken()
+    {
+        var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                      User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        return int.TryParse(idClaim, out var userId) ? userId : null;
+    }
+    
 }
