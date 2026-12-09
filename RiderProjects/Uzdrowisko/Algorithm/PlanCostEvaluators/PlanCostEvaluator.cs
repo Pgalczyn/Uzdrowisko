@@ -3,5 +3,5 @@
 namespace Algorithm.PlanCostEvaluators;
 
 public interface PlanCostEvaluator {
-	public int Evaluate(Schedule schedule, List<Appointment> newAppointments);
+	public int Evaluate(Schedule cschedule, List<Appointment> newAppointments);
 }
