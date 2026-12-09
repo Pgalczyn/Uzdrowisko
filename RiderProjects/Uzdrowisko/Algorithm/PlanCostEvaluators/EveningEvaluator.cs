@@ -7,9 +7,7 @@ public class EveningEvaluator : PlanCostEvaluator {
 		int value = 0;
 		foreach (Appointment appointment in newAppointments) {
 			int length = appointment.BlockTo - appointment.BlockFrom;
-			value += 1000 - length*(appointment.BlockFrom + appointment.BlockTo - 1) / 2; // The 1000 is just to keep the value above 0... hopefully
+			value -= length*(appointment.BlockFrom + appointment.BlockTo - 1) / 2;
 		}
-
-		return value;
 	}
 }

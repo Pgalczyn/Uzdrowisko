@@ -633,9 +633,6 @@ public class Scheduler {
                 if (!RespectsTreatmentConstraints(
                         treatment, date, block, block+length, allCustomerAppointments, dependencyGraph))
                     continue;
-                
-                if (customerNows.Count > 0)
-                    continue; // Customer already has some treatment in that time
 
                 foreach (Room room in rooms) {
                     int count = 0;
