@@ -587,7 +587,7 @@ public class Scheduler {
         DateOnly start, // do not look earlier than...
         DateOnly end // do not look in or later ...
     ) {
-        int length = (treatment.DurationMinutes + timeBlockLength -1)/timeBlockLength; // It's the same as Top(duration/timeBlockLenth)
+        int length = (treatment.DurationMinutes + TimeBlockLength -1)/TimeBlockLength; // It's the same as Top(duration/timeBlockLenth)
         
         List<Appointment> output= new List<Appointment>();
 
@@ -613,7 +613,7 @@ public class Scheduler {
         foreach (var treat in allCustomerTreatments)
         {
             if(electrotherapyTreatmentsNames.Contains(treat.Name))
-                treatmentGroups.AddTreatmentToCustomGroup(treat, -1);
+                TreatmentGroups.AddTreatmentToCustomGroup(treat, -1);
         }
         // END OF TEMPORARY PART
         
@@ -625,7 +625,7 @@ public class Scheduler {
         for (DateOnly date = start; date <= end; date = date.AddDays(1)) {
             List<Appointment> todays = appointments.Where(a => a.Date == date).ToList();
             //List<Appointment> customerTodays = todays.Where(a => BelongsToCustomer(a, cSchedule.Stay.PatientId)).ToList();
-            for (int block = 0; block < blocksPerDay; block++) {
+            for (int block = 0; block < BlocksPerDay; block++) {
                 List<Appointment> nows = todays.Where(a => a.BlockFrom == block && block+length>a.BlockFrom && block<a.BlockTo).ToList();
                 List<Appointment> customerNows = nows.Where(a => BelongsToCustomer(a, cSchedule.Stay.PatientId)).ToList();
 
