@@ -1,9 +1,9 @@
 ﻿using Uzdrowisko.Infrastructure.DataBase.Entities;
 
-namespace Algorithm;
+namespace Algorithm.PlanCostEvaluators;
 
 public class ClusteredEvaluator: PlanCostEvaluator {
-	public int evaluate(Schedule cschedule, List<Appointment> newAppointments) {
+	public int Evaluate(Schedule cschedule, List<Appointment> newAppointments) {
 		if (newAppointments.Count == 0)
 			return 0;
 

@@ -3,19 +3,21 @@ namespace Algorithm;
 using System.Linq;
 public class ComplexTreatmentDependency
 {
-    public string? DbFlag { get; set; }
-    public List<string> SingularDependenciesFlags { get; set; }
+    public string? DbFlag { get; }
+    public List<string> SingularDependenciesFlags { get; }
 
     public ComplexTreatmentDependency(string dbFlag)
     {
         DbFlag = dbFlag;
-        SingularDependenciesFlags = dbFlag == null
+        SingularDependenciesFlags = string.IsNullOrWhiteSpace(DbFlag)
             ? new List<string>()
-            : dbFlag.Split(';').ToList();
+            : dbFlag
+                .Split('&', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList();
     }
 
     public override string ToString()
     {
-        return DbFlag == null ? "" : DbFlag;
+        return string.IsNullOrWhiteSpace(DbFlag) ? "" : DbFlag;
     }
 }

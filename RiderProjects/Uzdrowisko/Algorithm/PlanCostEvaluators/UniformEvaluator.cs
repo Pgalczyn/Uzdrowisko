@@ -1,9 +1,9 @@
 ﻿using Uzdrowisko.Infrastructure.DataBase.Entities;
 
-namespace Algorithm;
+namespace Algorithm.PlanCostEvaluators;
 
 public class UniformEvaluator: PlanCostEvaluator {
-	public int evaluate(Schedule schedule, List<Appointment> newAppointments) {
+	public int Evaluate(Schedule cschedule, List<Appointment> newAppointments) {
 		if (newAppointments.Count == 0)
 			return 0;
 
