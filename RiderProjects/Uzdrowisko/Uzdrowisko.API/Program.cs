@@ -8,6 +8,7 @@ using Microsoft.OpenApi.Models;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities.Abstractions;
 using Uzdrowisko.Infrastructure.DataBase.Services;
+using Algorithm; 
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,7 @@ builder.Services.AddHttpClient("Translator", client =>
 builder.Services.AddDbContext<UzdrowiskoDbContext>(options => options.UseNpgsql(connectionString));
 
 builder.Services.AddScoped<IPasswordService, PasswordService>();
+builder.Services.AddScoped<Scheduler>(sp => new Scheduler(15,20,480,960));
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

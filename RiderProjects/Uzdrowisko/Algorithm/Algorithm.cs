@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 using Uzdrowisko.Infrastructure.DataBase.Entities;
+using PlanCostEvaluators;
 
 public class Scheduler {
     // Configuration
@@ -15,7 +16,7 @@ public class Scheduler {
 
     public readonly int BlocksPerDay;
     
-    public String FailureReason = "No failure"; // debugging only - remove it once everything works!
+    public String failureReason = "No failure"; // debugging only - remove it once everything works!
 
     // TEMPORARY - change this after adding categories and custom groups to database
     public static readonly TreatmentGroups TreatmentGroups = new();
@@ -53,7 +54,7 @@ public class Scheduler {
         StartWorkHour = startWorkHourMinutesOfDay;
         EndWorkHour = endWorkMinutesOfDay;
     }
-
+    
     // ------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------
@@ -351,7 +352,7 @@ public class Scheduler {
     // Main scheduling method
     // ------------------------------------------------------------
 
-    public List<Appointment> Schedule(
+    public void GenSchedule(
         /*  Returns list of Appointment objects, which represent scheduled
             appointments for a patient.
         */
@@ -366,7 +367,7 @@ public class Scheduler {
     {
         //blocksTaken ??= new List<BlockedTime>();
         //DependencyGraph dependencyGraph = new DependencyGraph(treatments); // I'm moving it to a different place so it includes pre-existing appointments as well
-
+        
         // --------------------------------------------------------
         // 1. Find dates
         // --------------------------------------------------------
@@ -378,8 +379,8 @@ public class Scheduler {
         }
 
         if (days.Count == 0) {
-            FailureReason = "No available days!";
-            return null;
+            failureReason = "No available days!";
+            return;
         }
 
         // --------------------------------------------------------
@@ -422,8 +423,8 @@ public class Scheduler {
             int length = (treatment.DurationMinutes + TimeBlockLength -1)/TimeBlockLength; // It's the same as Top(duration/timeBlockLenth)
             if (length <= 0 ||
                 length > BlocksPerDay) {
-                FailureReason = "Can't allocate enough time for user ("+length.ToString()+" blocks)!";
-                return null;
+                failureReason = "Can't allocate enough time for user ("+length.ToString()+" blocks)!";
+                return;
             }
 
             List<Room> availableRooms =
@@ -434,8 +435,8 @@ public class Scheduler {
 
             if (availableRooms.Count == 0 ||
                 availablePersonnel.Count == 0) {
-                FailureReason = "No available personel!";
-                return null;
+                failureReason = "No available personel!";
+                return;
             }
 
             List<Appointment> possible = new();
@@ -471,8 +472,8 @@ public class Scheduler {
             options[treatment.Id] = possible;
 
             if (possible.Count == 0) {
-                FailureReason = "No possible placement combinations!";
-                return null;
+                failureReason = "No possible placement combinations!";
+                return;
             }
         }
 
@@ -550,27 +551,23 @@ public class Scheduler {
         // 6. No valid complete schedule
         // --------------------------------------------------------
 
-        if (bestPlacements.Count == 0) {
-            FailureReason = "No possible placement combinations (null)!";
-            return null;
+        if (bestPlacements == null) {
+            failureReason = "No possible placement combinations (null)!";
+            return;
         }
 
         // --------------------------------------------------------
         // 7. Create final appointments
         // --------------------------------------------------------
-
-        List<Appointment> result = new();
+        
 
         foreach (var p in bestPlacements) {
             //p.Id=;
             p.Status = "Zaplanowane";
             p.ScheduleId = cSchedule.Id;
             p.Schedule = cSchedule;
-            result.Add(p);
             cSchedule.Appointments.Add(p);
         }
-
-        FailureReason = "No failure";
-        return result;
+        failureReason = "No failure";
     }
 }

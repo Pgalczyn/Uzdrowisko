@@ -87,6 +87,14 @@
         <DependentUpon>EditTreatmentsView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Views\Admin\AddTreatmentsView.axaml.cs">
+        <DependentUpon>AddTreatmentsView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Views\Admin\EditSelectedTreatmentView.axaml.cs">
+        <DependentUpon>EditSelectedTreatmentView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

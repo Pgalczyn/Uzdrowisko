@@ -25,6 +25,7 @@ public partial class EditTreatmentsViewModel : ViewModelBase
 
     [ObservableProperty] private bool _isDialogVisible;
     [ObservableProperty] private bool _isAddDialogVisible;
+    [ObservableProperty] private bool _isAddDialogOff = true;
     [ObservableProperty] private TreatmentItem? _selectedTreatment;
 
     [ObservableProperty] private string _newName = string.Empty;
@@ -34,7 +35,19 @@ public partial class EditTreatmentsViewModel : ViewModelBase
     [ObservableProperty] private string _newPrice = "50";
     [ObservableProperty] private int _newRequiredRoleId = 1;
     [ObservableProperty] private string _newFlag = "0_S_1";
+    [ObservableProperty] private string _searchText = string.Empty;
+    [ObservableProperty] private TreatmentItem? _pickedTreatment;
+    
 
+    public ObservableCollection<TreatmentItem> AvailableTreatments { get; } = new();
+    public ObservableCollection<RuleItem> SelectedRules { get; } = new();
+
+    public partial class RuleItem : ObservableObject
+    {
+        public int id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        [ObservableProperty] private int _relationId;
+    }
     public ObservableCollection<TreatmentItem> AllTreatments { get; } = new();
 
     public EditTreatmentsViewModel(
@@ -101,66 +114,47 @@ public partial class EditTreatmentsViewModel : ViewModelBase
         NewDurationMinutes = "15";
         NewType = string.Empty;
         NewPrice = "50";
-        IsAddDialogVisible = true;
         NewRequiredRoleId = 1;
-        NewFlag = "0_S_1";
+        NewFlag = string.Empty;
+        SearchText = string.Empty;
+        SelectedRules.Clear();
+        FilterTreatments();
+        IsAddDialogVisible = true;
+        IsAddDialogOff = false;
     }
 
     [RelayCommand]
     public void CloseAddDialog()
     {
         IsAddDialogVisible = false;
+        IsAddDialogOff = true;
     }
-
+    partial void OnSearchTextChanged(string value) => FilterTreatments();
     [RelayCommand]
-    public async Task AddTreatmentAsync()
+    private void RemoveRule(RuleItem? rule)
     {
-        if (string.IsNullOrWhiteSpace(NewName))
+        if (rule == null) return;
+        SelectedRules.Remove(rule);
+        FilterTreatments();
+    }
+
+    private void FilterTreatments()
+    {
+        var usedIds = SelectedRules.Select(r => r.id).ToHashSet();
+        var filtered = AllTreatments.Where(t => !usedIds.Contains(t.Id));
+
+        if (!string.IsNullOrWhiteSpace(SearchText))
         {
-            StatusMessage = "Podaj nazwę zabiegu.";
-            return;
+            filtered = filtered.Where(t => t.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
         }
 
-        if (!int.TryParse(NewDurationMinutes, out var duration) || duration <= 0)
+        AvailableTreatments.Clear();
+        foreach (var t in filtered)
         {
-            StatusMessage = "Podaj poprawny czas trwania w minutach.";
-            return;
-        }
-
-        int.TryParse(NewPrice, out var price);
-
-        try
-        {
-            IsLoading = true;
-            StatusMessage = null;
-            _cts?.Cancel();
-            _cts = new CancellationTokenSource();
-            var ct = _cts.Token;
-
-            var newTreatment = new CreateTreatmentDto
-            {
-                Name = NewName.Trim(),
-                Description = NewDescription.Trim(),
-                DurationMinutes = duration,
-                Type = NewType.Trim(),
-                Price = price,
-                RequiredRoleId = NewRequiredRoleId,
-                Flag = NewFlag.Trim()
-            };
-
-            await _treatmentService.CreateTreatmentItemAsync(newTreatment, ct);
-            IsAddDialogVisible = false;
-            await LoadAllAsync();
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Błąd dodawania zabiegu: {ex.Message}";
-        }
-        finally
-        {
-            IsLoading = false;
+            AvailableTreatments.Add(t);
         }
     }
+    
 
     [RelayCommand]
     public async Task DeleteTreatmentAsync(TreatmentItem? treatment)
@@ -193,4 +187,16 @@ public partial class EditTreatmentsViewModel : ViewModelBase
 
     [RelayCommand]
     private void GoBack() => _goBack?.Invoke();
+
+    [RelayCommand]
+    private void GoToAdd()
+    { 
+        _navigateTo(new AddTreatmentsViewModel(_treatmentService, _navigateTo, _goBack)); 
+    }
+
+    [RelayCommand]
+    private void GoToEditSelectedTreatment()
+    {
+        _navigateTo(new EditSelectedTreatmentViewModel(_treatmentService, _navigateTo, _selectedTreatment, _goBack));
+    }
 }
