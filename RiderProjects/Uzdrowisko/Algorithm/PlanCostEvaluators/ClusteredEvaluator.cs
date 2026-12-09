@@ -3,7 +3,7 @@
 namespace Algorithm.PlanCostEvaluators;
 
 public class ClusteredEvaluator: PlanCostEvaluator {
-	public int Evaluate(Schedule cschedule, List<Appointment> newAppointments) {
+	public int Evaluate(List<Appointment> newAppointments) {
 		if (newAppointments.Count == 0)
 			return 0;
 

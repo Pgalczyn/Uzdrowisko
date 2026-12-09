@@ -505,7 +505,7 @@ public class Scheduler {
                     p.TimeTo = GetTime(p.BlockTo);
                 }
 
-                double score = (evaluator == null) ? (0) : (evaluator.Evaluate(cSchedule, customerAppointments.Concat(candidate).ToList()));
+                double score = (evaluator == null) ? (0) : (evaluator.Evaluate(customerAppointments.Concat(candidate).ToList()));
 
                 if (score < bestScore) {
                     bestScore = score;

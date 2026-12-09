@@ -3,11 +3,11 @@
 namespace Algorithm.PlanCostEvaluators;
 
 public class UniformEvaluator: PlanCostEvaluator {
-	public int Evaluate(Schedule cschedule, List<Appointment> newAppointments) {
-		if (newAppointments.Count == 0)
+	public int Evaluate(List<Appointment> appointments) {
+		if (appointments.Count == 0)
 			return 0;
 
-		var dailyLoad = newAppointments
+		var dailyLoad = appointments
 			.GroupBy(a => a.Date)
 			.Select(g => g.Sum(a => a.BlockTo - a.BlockFrom))
 			.ToList();
