@@ -1,4 +1,6 @@
-﻿namespace Algorithm;
+﻿using Uzdrowisko.Infrastructure.DataBase.Context;
+
+namespace Algorithm;
 
 using System;
 using System.Collections.Generic;
@@ -12,6 +14,7 @@ public class Scheduler {
     public readonly int timeBlockLength;
     public readonly int startWorkHour;
     public readonly int endWorkHour;
+    
 
     public readonly int blocksPerDay;
     
@@ -53,7 +56,7 @@ public class Scheduler {
         startWorkHour = startWorkHourMinutesOfDay;
         endWorkHour = endWorkMinutesOfDay;
     }
-
+    
     // ------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------
@@ -351,7 +354,7 @@ public class Scheduler {
     // Main scheduling method
     // ------------------------------------------------------------
 
-    public List<Appointment> schedule(
+    public void GenSchedule(
         /*  Returns list of Appointment objects, which represent scheduled
             appointments for a patient.
         */
@@ -379,7 +382,7 @@ public class Scheduler {
 
         if (days.Count == 0) {
             failureReason = "No available days!";
-            return null;
+            return;
         }
 
         // --------------------------------------------------------
@@ -423,7 +426,7 @@ public class Scheduler {
             if (length <= 0 ||
                 length > blocksPerDay) {
                 failureReason = "Can't allocate enough time for user ("+length.ToString()+" blocks)!";
-                return null;
+                return;
             }
 
             List<Room> availableRooms =
@@ -435,7 +438,7 @@ public class Scheduler {
             if (availableRooms.Count == 0 ||
                 availablePersonnel.Count == 0) {
                 failureReason = "No available personel!";
-                return null;
+                return;
             }
 
             List<Appointment> possible = new();
@@ -472,7 +475,7 @@ public class Scheduler {
 
             if (possible.Count == 0) {
                 failureReason = "No possible placement combinations!";
-                return null;
+                return;
             }
         }
 
@@ -552,25 +555,21 @@ public class Scheduler {
 
         if (bestPlacements == null) {
             failureReason = "No possible placement combinations (null)!";
-            return null;
+            return;
         }
 
         // --------------------------------------------------------
         // 7. Create final appointments
         // --------------------------------------------------------
-
-        List<Appointment> result = new();
+        
 
         foreach (var p in bestPlacements) {
             //p.Id=;
             p.Status = "Zaplanowane";
             p.ScheduleId = cSchedule.Id;
             p.Schedule = cSchedule;
-            result.Add(p);
             cSchedule.Appointments.Add(p);
         }
-
         failureReason = "No failure";
-        return result;
     }
 }

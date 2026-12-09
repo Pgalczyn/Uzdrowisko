@@ -61,7 +61,7 @@ public class Test {
 		
 		List<BlockedTime> blocksTaken = new List<BlockedTime>();
 		
-		appointments = sch.schedule(appointments,
+		appointments = sch.GenSchedule(appointments,
 			rooms,
 			employees,
 			treatments,
@@ -95,7 +95,7 @@ public class Test {
 		cSchedule.Stay.PatientId = oldcSchedule.Stay.PatientId;
 		cSchedule.StayId = 2;
 		
-		appointments = sch.schedule(appointments,
+		appointments = sch.GenSchedule(appointments,
 			rooms,
 			employees,
 			treatments,

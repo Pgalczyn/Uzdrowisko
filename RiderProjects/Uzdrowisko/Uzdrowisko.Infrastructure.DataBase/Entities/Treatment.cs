@@ -33,6 +33,9 @@ public class Treatment
     public Roles RequiredRole { get; set; }
 
     public ICollection<Transactions> Transactions { get; set; } = new List<Transactions>();
+    
+    public ICollection<PrescribedTreatment> PrescriptedTreatmentsCollection { get; set; } = new List<PrescribedTreatment>();
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     
     public DateTime? UpdatedAt { get; set; }
