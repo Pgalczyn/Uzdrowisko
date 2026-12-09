@@ -626,7 +626,7 @@ public class Scheduler {
             List<Appointment> todays = appointments.Where(a => a.Date == date).ToList();
             //List<Appointment> customerTodays = todays.Where(a => BelongsToCustomer(a, cSchedule.Stay.PatientId)).ToList();
             for (int block = 0; block < BlocksPerDay; block++) {
-                List<Appointment> nows = todays.Where(a => a.BlockFrom == block && block+length>a.BlockFrom && block<a.BlockTo).ToList();
+                List<Appointment> nows = todays.Where(a => block+length>a.BlockFrom && block<a.BlockTo).ToList();
                 List<Appointment> customerNows = nows.Where(a => BelongsToCustomer(a, cSchedule.Stay.PatientId)).ToList();
 
   
