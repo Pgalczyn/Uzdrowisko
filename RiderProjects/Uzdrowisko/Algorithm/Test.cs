@@ -70,8 +70,18 @@ public class Test {
 			blocksTaken,
 			null);
 			*/
+		
+		sch.GenSchedule(appointments,
+			rooms,
+			employees,
+			treatments,
+			cSchedule,
+			blocksTaken,
+			null);
 
-		if (appointments == null || appointments[0] == null) {
+		appointments = cSchedule.Appointments.ToList();
+		
+		if (appointments == null || appointments.Count==0 || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
 			Console.WriteLine(sch.failureReason);
 			return;
@@ -97,8 +107,8 @@ public class Test {
 		cSchedule.Stay.PatientId = oldcSchedule.Stay.PatientId;
 		cSchedule.StayId = 2;
 		
-		/*
-		appointments = sch.GenSchedule(appointments,
+		
+		sch.GenSchedule(appointments,
 			rooms,
 			employees,
 			treatments,
@@ -106,8 +116,10 @@ public class Test {
 			blocksTaken,
 			null);
 
-*/
-		if (appointments == null || appointments[0] == null) {
+		appointments = cSchedule.Appointments.ToList();
+
+
+		if (appointments == null || appointments.Count==0 || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
 			Console.WriteLine(sch.failureReason);
 			return;
@@ -120,5 +132,16 @@ public class Test {
 		Console.WriteLine("Appointment date:"+appointments[0].Date);
 		Console.WriteLine("Start at time block:"+appointments[0].TimeFrom);
 		Console.WriteLine("End at time block:"+appointments[0].TimeTo);
+
+		foreach (Appointment app in sch.PossibleAppointments(appointments, rooms, employees, cSchedule, treatment,
+					 cSchedule.Stay.DateFrom, cSchedule.Stay.DateTo)) {
+			Console.WriteLine("Room: " + app.Room.Name);
+			Console.WriteLine("Employee:" + app.Employee.Name);
+			Console.WriteLine("Appointment date:" + app.Date);
+			Console.WriteLine("Start at time block:" + app.BlockFrom);
+			Console.WriteLine("End at time block:" + app.BlockTo);
+			Console.WriteLine("Start at time block:"+app.TimeFrom);
+			Console.WriteLine("End at time block:"+app.TimeTo);
+		}
 	}
 }
