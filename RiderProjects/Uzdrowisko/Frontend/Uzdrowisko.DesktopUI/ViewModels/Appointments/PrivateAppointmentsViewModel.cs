@@ -18,20 +18,22 @@ public partial class PrivateAppointmentsViewModel : ViewModelBase
     [ObservableProperty] private int _remainingBalance = 0;
     [ObservableProperty] private string _pendingPayments;
     [ObservableProperty] private bool _isEmpty = true;
+    private IGenSchedule _genScheduleService;
     public ObservableCollection<AppointmentItem> PrivateTreatments { get; } = new();
     
 
-    public PrivateAppointmentsViewModel(ITreatmentService treatmentService ,IAppointmentService appointmentService, Action<ViewModelBase> navigateTo)
+    public PrivateAppointmentsViewModel(ITreatmentService treatmentService ,IAppointmentService appointmentService,IGenSchedule genScheduleService, Action<ViewModelBase> navigateTo)
     {
         _treatmentService = treatmentService;
         _appointmentService = appointmentService;
+        _genScheduleService=genScheduleService;
         _navigateTo = navigateTo; 
     }
     
     [RelayCommand]
     public void GoToTreatments()
     {
-        _navigateTo(new TreatmentsViewModel(_treatmentService, _appointmentService, _navigateTo));
+        _navigateTo(new TreatmentsViewModel(_treatmentService, _appointmentService, _genScheduleService, _navigateTo));
     }
 
 }

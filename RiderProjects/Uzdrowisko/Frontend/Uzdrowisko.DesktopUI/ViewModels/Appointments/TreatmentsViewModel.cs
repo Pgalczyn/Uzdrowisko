@@ -27,6 +27,7 @@ public partial class TreatmentsViewModel : ViewModelBase
     [ObservableProperty] private string _searchText = string.Empty;
     [ObservableProperty] private bool _isCustomDateSelected;
     [ObservableProperty] private bool _isDialogVisible;
+    private IGenSchedule _genScheduleService;
 
     [RelayCommand]
     private void CloseDialog()
@@ -34,10 +35,11 @@ public partial class TreatmentsViewModel : ViewModelBase
         IsDialogVisible = false;
     }
 
-    public TreatmentsViewModel(ITreatmentService treatmentService ,IAppointmentService appointmentService, Action<ViewModelBase> navigateTo)
+    public TreatmentsViewModel(ITreatmentService treatmentService ,IAppointmentService appointmentService, IGenSchedule genScheduleService,Action<ViewModelBase> navigateTo)
     {
         _treatmentService = treatmentService;
         _appointmentService = appointmentService;
+        _genScheduleService = genScheduleService;
         _navigateTo = navigateTo; 
         _ = LoadTreatmentsAsync();
     }
@@ -132,7 +134,7 @@ public partial class TreatmentsViewModel : ViewModelBase
     [RelayCommand]
     public void OpenForm()
     {
-        if (IsCustomDateSelected) _navigateTo(new ChooseAppointmentDateViewModel(_treatmentService, _appointmentService, _navigateTo, SelectedTreatments));
+        if (IsCustomDateSelected) _navigateTo(new ChooseAppointmentDateViewModel(_treatmentService, _appointmentService,_genScheduleService, _navigateTo, SelectedTreatments));
         else
         { IsDialogVisible = true;
         }
@@ -143,7 +145,7 @@ public partial class TreatmentsViewModel : ViewModelBase
     public void GoBack()
     {
         
-        _navigateTo(new PrivateAppointmentsViewModel(_treatmentService, _appointmentService, _navigateTo));
+        _navigateTo(new PrivateAppointmentsViewModel(_treatmentService, _appointmentService,_genScheduleService, _navigateTo));
         
     }
 }

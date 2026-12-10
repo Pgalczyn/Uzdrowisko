@@ -54,7 +54,7 @@ public partial class HomeViewModel : ViewModelBase
     [RelayCommand]
     public void NavigateToPrivateAppointments()
     {
-        CurrentSubPage = new PrivateAppointmentsViewModel(_treatmentService,_appointmentService,targetViewModel => CurrentSubPage = targetViewModel
+        CurrentSubPage = new PrivateAppointmentsViewModel(_treatmentService,_appointmentService,_genScheduleService,targetViewModel => CurrentSubPage = targetViewModel
         );
     }
 

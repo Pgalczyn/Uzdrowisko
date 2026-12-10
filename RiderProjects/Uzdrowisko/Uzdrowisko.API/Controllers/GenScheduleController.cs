@@ -118,5 +118,63 @@ public class GenScheduleController: ControllerBase
             });
         }
     }
+    [HttpGet("possible")]
+    public async Task<IActionResult> GetPossibleAppointments(
+        [FromQuery] int patientId,
+        [FromQuery] int treatmentId,
+        [FromQuery] DateOnly date)
+    {
+        var treatment = await _dbContext.Treatments.FindAsync(treatmentId);
+        if (treatment == null)
+        {
+            return NotFound("Zabieg nie istnieje");
+        }
+
+        var patientSchedule = await _dbContext.Schedules
+            .Include(s => s.Stay)
+            .Include(s => s.Appointments)
+            .FirstOrDefaultAsync(s => s.Stay.PatientId == patientId && s.Stay.Active == true);
+
+        if (patientSchedule == null)
+        {
+            return NotFound("Brak aktywnego harmonogramu dla pacjenta");
+        }
+
+        var appointments = await _dbContext.Appointments
+            .Include(a => a.Schedule)
+            .ThenInclude(s => s.Stay)
+            .Include(a => a.Treatment)
+            .Where(a => a.Date == date)
+            .ToListAsync();
+
+        var rooms = await _dbContext.Rooms.ToListAsync();
+        var employees = await _dbContext.Employees.ToListAsync();
+
+        var possibleSlots = _scheduler.PossibleAppointments(
+            appointments,
+            rooms,
+            employees,
+            patientSchedule,
+            treatment,
+            date,
+            date.AddDays(1)
+        );
+
+        var response = possibleSlots.Select(a => new
+        {
+            a.Id,
+            a.ScheduleId,
+            a.TreatmentId,
+            a.EmployeeId,
+            a.RoomId,
+            a.Date,
+            a.TimeFrom,
+            a.TimeTo,
+            a.Status,
+            a.Notes
+        }).ToList();
+
+        return Ok(response);
+    }
     
 }

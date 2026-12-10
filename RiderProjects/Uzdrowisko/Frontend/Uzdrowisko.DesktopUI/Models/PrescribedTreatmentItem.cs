@@ -21,8 +21,11 @@ public class PrescribedTreatmentItem
 
     public DateTime CreatedAt { get; set; }
     
+    public decimal Price { get; set; }
+    
     public string DurationDisplay => $"{DurationMinutes} min";
 
     public string CreatedAtDisplay => $"{CreatedAt:dd.MM.yyyy HH:mm}";
+    
 
 }

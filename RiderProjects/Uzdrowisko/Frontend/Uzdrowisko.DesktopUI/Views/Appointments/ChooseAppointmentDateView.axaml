@@ -25,18 +25,19 @@
                     Padding="24">
                 <StackPanel>
                 <ScrollViewer>
-                        <ListBox ItemsSource="{Binding SelectedTreatments}"
+                        <ListBox ItemsSource="{Binding SelectedPrescribedTreatments}"
                                  SelectedItem="{Binding SelectedTreatment}"
                                  Background="Transparent">
                             <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="models:TreatmentItem">
+                                <DataTemplate x:DataType="vm:TreatmentSlotViewModel">
                                     <Border Classes="treatmentCard" Padding="15" CornerRadius="8" Margin="0,0,0,10">
                                         <Grid ColumnDefinitions="*,Auto, Auto"
                                               ColumnSpacing="12">
                                             <StackPanel Spacing="3">
-                                                <TextBlock Text="{Binding Name}" FontSize="16"
+                                                <TextBlock Text="{Binding TreatmentName}" FontSize="16"
                                                            Foreground="white" />
-                                                
+                                                <TextBlock Text="{Binding AppointmentDisplay}" FontSize="12"
+                                                           Foreground="#D0E3D7" />
                                             </StackPanel>
 
                                             <Border Grid.Column="1"
@@ -75,7 +76,6 @@
                     </ScrollViewer>
                 <Button Content="Zarezerwuj"
                         Command="{Binding BookAppointmentsCommand}"
-                        CommandParameter="{Binding SelectedTreatments}"
                         Height="50"
                         CornerRadius="12"
                         Background="#34523F"
@@ -147,25 +147,60 @@
                     Classes="glassCard"
                     Padding="24">
                 <ScrollViewer MaxHeight="400">
-                    <ItemsControl ItemsSource="{Binding SelectedTreatments}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="models:TreatmentItem">
-                                <Border Background="#25382D" CornerRadius="6" Padding="10,8" Margin="0,3">
-                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
+                    <ListBox ItemsSource="{Binding TreatmentTimes}"
+                             SelectedItem="{Binding SelectedTime}"
+                             Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:AppointmentItem">
+                                <Border Classes="treatmentCard" Background="#25382D" CornerRadius="6" Padding="10,8" Margin="0,3">
+                                    <Grid ColumnDefinitions="Auto, 110, *" ColumnSpacing="16">
                                         <RadioButton Grid.Column="0"
-                                                     IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                     IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Mode=OneWay}"
                                                      IsHitTestVisible="False"
                                                      VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding Name}"
-                                                   Foreground="White"
-                                                   VerticalAlignment="Center" />
 
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <TextBlock Text="{Binding TimeRangeDisplay}"
+                                                       FontWeight="Bold"
+                                                       FontSize="14"
+                                                       Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center" />
+                                            <Border Background="#25FFFFFF"
+                                                    CornerRadius="8"
+                                                    Padding="6,2"
+                                                    Margin="0,4,0,0"
+                                                    HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding DurationDisplay}"
+                                                           FontSize="11"
+                                                           Foreground="#D0E3D7"
+                                                           HorizontalAlignment="Center" />
+                                            </Border>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4">
+                                            <TextBlock Text="{Binding TreatmentName}"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="15"
+                                                       Foreground="#FFFFFF" />
+                                            <TextBlock Text="{Binding RoomDisplay}"
+                                                       FontSize="11"
+                                                       Foreground="{StaticResource SpaTextMuted}" />
+                                        </StackPanel>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                        </ListBox.ItemTemplate>
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                                <Setter Property="Background" Value="Transparent" />
+                            </Style>
+                            <Style Selector="ListBoxItem:selected Border.treatmentCard">
+                                <Setter Property="Background" Value="#402D5A43" />
+                                <Setter Property="BorderBrush" Value="{StaticResource SpaAccent}" />
+                                <Setter Property="BorderThickness" Value="1.5" />
+                            </Style>
+                        </ListBox.Styles>
+                    </ListBox>
                 </ScrollViewer>
                 
             </Border>

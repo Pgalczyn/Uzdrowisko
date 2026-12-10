@@ -1,10 +1,12 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Uzdrowisko.DesktopUI.Models;
+using Uzdrowisko.DesktopUI.Services;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
 
 namespace Uzdrowisko.DesktopUI.ViewModels;
@@ -23,22 +25,24 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
     [ObservableProperty] private decimal _price;
     [ObservableProperty] private string? _statusMessage;
     [ObservableProperty] private bool _isDialogVisible;
-    [ObservableProperty] private PrescribedTreatmentItem? _selectedTreatment;
+    [ObservableProperty] private TreatmentSlotViewModel? _selectedTreatment;
+    private readonly IGenSchedule _genScheduleService;
+    private CancellationTokenSource? _cts;
 
     public ObservableCollection<AppointmentItem> TreatmentTimes { get; } = new();
-    public ObservableCollection<PrescribedTreatmentItem> SelectedPrescribedTreatments { get; } = new();
-    public ObservableCollection<TreatmentItem> SelectedTreatments { get; } = new();
+    public ObservableCollection<TreatmentSlotViewModel> SelectedPrescribedTreatments { get; } = new();
 
     public ChooseAppointmentDateViewModel(
         ITreatmentService treatmentService,
         IAppointmentService service,
+        IGenSchedule genScheduleService,
         Action<ViewModelBase> navigateTo,
         ObservableCollection<PrescribedTreatmentItem> selectedAppointments)
     {
         _treatmentService = treatmentService;
         _appointmentService = service;
+        _genScheduleService = genScheduleService;
         _navigateTo = navigateTo;
-
         _ = InitializeDataAsync(selectedAppointments);
     }
 
@@ -49,24 +53,19 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
         foreach (var item in selectedAppointments)
         {
             var fullTreatment = await _treatmentService.GetTreatmentItemAsync(item.TreatmentId);
-            if (fullTreatment != null)
-            {
-                SelectedTreatments.Add(fullTreatment);
-            }
+            if (fullTreatment == null) continue;
 
             for (int i = 0; i < item.Quantity; i++)
             {
-                SelectedPrescribedTreatments.Add(new PrescribedTreatmentItem
+                SelectedPrescribedTreatments.Add(new TreatmentSlotViewModel
                 {
                     TreatmentId = item.TreatmentId,
                     TreatmentName = $"{item.TreatmentName} ({i + 1}/{item.Quantity})",
-                    Quantity = 1
+                    Price = fullTreatment.Price,
+                    DurationMinutes = fullTreatment.DurationMinutes
                 });
 
-                if (fullTreatment != null)
-                {
-                    FullPrice += fullTreatment.Price;
-                }
+                FullPrice += fullTreatment.Price;
             }
         }
 
@@ -74,17 +73,13 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
         {
             SelectedTreatment = SelectedPrescribedTreatments[0];
         }
-
-        LoadAvailableAppointments();
     }
 
-    partial void OnSelectedTreatmentChanged(PrescribedTreatmentItem? value)
+    partial void OnSelectedTreatmentChanged(TreatmentSlotViewModel? value)
     {
         if (value is null) return;
 
-        var matchingTreatment = SelectedTreatments.FirstOrDefault(t => t.Id == value.TreatmentId);
-        Price = matchingTreatment?.Price ?? 0;
-
+        Price = value.Price;
         LoadAvailableAppointments();
     }
 
@@ -94,41 +89,60 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
         LoadAvailableAppointments();
     }
 
-    [RelayCommand]
-    private void RemoveTreatment(PrescribedTreatmentItem? item)
+    partial void OnSelectedTimeChanged(AppointmentItem? value)
     {
-        if (item is null) return;
+        if (value is null || SelectedTreatment is null) return;
 
-        SelectedPrescribedTreatments.Remove(item);
-
-        var matchingTreatment = SelectedTreatments.FirstOrDefault(t => t.Id == item.TreatmentId);
-        if (matchingTreatment != null)
-        {
-            SelectedTreatments.Remove(matchingTreatment);
-        }
-
-        FullPrice = SelectedPrescribedTreatments.Sum(p =>
-        {
-            var t = SelectedTreatments.FirstOrDefault(x => x.Id == p.TreatmentId);
-            return (t?.Price ?? 0) * p.Quantity;
-        });
-
-        if (SelectedTreatment == item)
-        {
-            SelectedTreatment = SelectedPrescribedTreatments.FirstOrDefault();
-        }
+        SelectedTreatment.ChosenAppointment = value;
+        SelectedTreatment.ChosenDate = SelectedDate;
     }
 
-    private void LoadAvailableAppointments()
+    private async void LoadAvailableAppointments()
     {
+        SelectedTime = null;
         TreatmentTimes.Clear();
         if (SelectedTreatment is null || SelectedDate is null) return;
+
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+
+        try
+        {
+            var patientId = UserSession.UserId;
+            var treatmentId = SelectedTreatment.TreatmentId;
+            var dateOnly = DateOnly.FromDateTime(SelectedDate.Value);
+
+            var availableSlots = await _genScheduleService.GetPossibleAppointmentsAsync(
+                patientId, treatmentId, dateOnly, ct);
+
+            if (ct.IsCancellationRequested) return;
+
+            foreach (var slot in availableSlots)
+            {
+                TreatmentTimes.Add(slot);
+            }
+
+            var chosen = SelectedTreatment.ChosenAppointment;
+            if (chosen is not null && SelectedTreatment.ChosenDate?.Date == SelectedDate.Value.Date)
+            {
+                SelectedTime = TreatmentTimes.FirstOrDefault(t => t.TimeRangeDisplay == chosen.TimeRangeDisplay);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Nie udało się pobrać terminów: {ex.Message}";
+        }
     }
 
     [RelayCommand]
     public void CloseAppointmentDateView()
     {
-        _navigateTo(new TreatmentsViewModel(_treatmentService, _appointmentService, _navigateTo));
+        _navigateTo(new TreatmentsViewModel(_treatmentService, _appointmentService, _genScheduleService, _navigateTo));
     }
 
     [RelayCommand]
@@ -140,7 +154,7 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
     [RelayCommand]
     public void GoBack()
     {
-        _navigateTo(new PrivateAppointmentsViewModel(_treatmentService, _appointmentService, _navigateTo));
+        _navigateTo(new PrivateAppointmentsViewModel(_treatmentService, _appointmentService, _genScheduleService, _navigateTo));
     }
 
     [RelayCommand]

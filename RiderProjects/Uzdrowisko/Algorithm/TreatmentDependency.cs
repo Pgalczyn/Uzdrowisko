@@ -29,7 +29,7 @@ public class TreatmentDependency
             return;
         }
 
-        if (SingleFlagRegex.IsMatch(rawFlag))
+        if (!SingleFlagRegex.IsMatch(rawFlag))
         {
             throw new ArgumentException("Flag is invalid");
         }

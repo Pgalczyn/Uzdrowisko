@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using SharedStructures.Dtos.Appointment;
+using Uzdrowisko.DesktopUI.Models;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
 using Uzdrowisko.DesktopUI.Services.Common;
 
@@ -60,5 +63,20 @@ public class GenScheduleService : IGenSchedule
         {
             return (false, $"Wystąpił nieoczekiwany błąd po stronie aplikacji: {ex.Message}");
         }
+    }
+    public async Task<List<AppointmentItem>> GetPossibleAppointmentsAsync(int patientId, int treatmentId, DateOnly date, CancellationToken ct = default)
+    {
+        _httpClient.EnsureAuthHeader();
+
+        var dateStr = date.ToString("yyyy-MM-dd");
+        var response = await _httpClient.GetAsync(
+            $"api/GenSchedule/possible?patientId={patientId}&treatmentId={treatmentId}&date={dateStr}", ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            return new List<AppointmentItem>();
+        }
+        var dtos = await response.Content.ReadFromJsonAsync<List<AppointmentResponseDto>>(cancellationToken: ct);
+        return dtos?.Select(AppointmentItem.FromDto).ToList() ?? new List<AppointmentItem>();
+
     }
 }
