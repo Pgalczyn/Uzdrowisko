@@ -23,7 +23,7 @@ public class GenScheduleService : IGenSchedule
 
     public async Task<(bool IsSuccess, string? ErrorMessage)> GenScheduleResultAsync(int patientId, List<int> treatmentIds, CancellationToken ct = default)
     {
-        _httpClient.EnsureAuthHeader();
+        // _httpClient.EnsureAuthHeader();
 
         try
         {
@@ -78,5 +78,25 @@ public class GenScheduleService : IGenSchedule
         var dtos = await response.Content.ReadFromJsonAsync<List<AppointmentResponseDto>>(cancellationToken: ct);
         return dtos?.Select(AppointmentItem.FromDto).ToList() ?? new List<AppointmentItem>();
 
+    }
+    public async Task<(bool IsSuccess, string? ErrorMessage)> BookSelectedAppointmentsAsync(
+        int patientId,
+        List<AppointmentItem> appointments,
+        CancellationToken ct = default)
+    {
+        _httpClient.EnsureAuthHeader();
+
+        var response = await _httpClient.PostAsJsonAsync(
+            $"api/GenSchedule/book-selected/{patientId}",
+            appointments,
+            ct);
+
+        if (response.IsSuccessStatusCode)
+        {
+            return (true, null);
+        }
+
+        var error = await response.Content.ReadAsStringAsync(ct);
+        return (false, string.IsNullOrWhiteSpace(error) ? response.ReasonPhrase : error);
     }
 }

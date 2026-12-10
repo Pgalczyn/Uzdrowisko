@@ -137,9 +137,9 @@
                                FontWeight="SemiBold"
                                Foreground="{StaticResource SpaTextMuted}"
                                LetterSpacing="1" />
-                    <ItemsControl>
+                    <ItemsControl ItemsSource="{Binding PendingTransactions}">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="models:AppointmentItem">
+                                    <DataTemplate x:DataType="models:TransactionItem">
                                         <Border Classes="treatmentCard" Margin="0,0,0,12">
                                             <Grid ColumnDefinitions="110, *,Auto" ColumnSpacing="16">
 
@@ -149,9 +149,9 @@
                                                                FontWeight="SemiBold"
                                                                FontSize="15"
                                                                Foreground="#FFFFFF" />
-                                                    <!-- <TextBlock Text="{Binding Price}" -->
-                                                    <!--            FontSize="11" -->
-                                                    <!--            Foreground="{StaticResource SpaTextMuted}" /> -->
+                                                    <TextBlock Text="{Binding Price}"
+                                                               FontSize="11"
+                                                               Foreground="{StaticResource SpaTextMuted}" />
                                                 </StackPanel>
 
                                             </Grid>

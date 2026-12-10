@@ -45,7 +45,7 @@ public class PrescribeTreatmentService : IPrescribedTreatmentService
 
         try
         {
-            var response = await _httpClient.PostAsJsonAsync($"api/PrivateTreatments", dto, ct);
+            var response = await _httpClient.PostAsJsonAsync($"api/PrescribedTreatments", dto, ct);
             if (!response.IsSuccessStatusCode)
             {
                 return false;

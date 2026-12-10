@@ -2,10 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SharedStructures.Dtos.PrescribedTreatments;
+using SharedStructures.Dtos.Transaction;
 using Uzdrowisko.DesktopUI.Models;
+using Uzdrowisko.DesktopUI.Services;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
 
 namespace Uzdrowisko.DesktopUI.ViewModels;
@@ -15,6 +19,10 @@ public partial class TreatmentsViewModel : ViewModelBase
     private readonly ITreatmentService _treatmentService;
     [ObservableProperty] private TreatmentItem _selectedTreatment;
     private readonly IAppointmentService _appointmentService;
+    private readonly ITransactionsService _transactionsService;
+    private CancellationTokenSource? _cts;
+    
+    [ObservableProperty] private string? _statusMessage;
     public ObservableCollection<TreatmentItem> Treatments { get; } = new();
     [ObservableProperty] private bool _isLoading;
     private readonly Action<ViewModelBase> _navigateTo;
@@ -28,6 +36,7 @@ public partial class TreatmentsViewModel : ViewModelBase
     [ObservableProperty] private bool _isCustomDateSelected;
     [ObservableProperty] private bool _isDialogVisible;
     private IGenSchedule _genScheduleService;
+    private IPrescribedTreatmentService _prescribedTreatmentService;
 
     [RelayCommand]
     private void CloseDialog()
@@ -35,11 +44,13 @@ public partial class TreatmentsViewModel : ViewModelBase
         IsDialogVisible = false;
     }
 
-    public TreatmentsViewModel(ITreatmentService treatmentService ,IAppointmentService appointmentService, IGenSchedule genScheduleService,Action<ViewModelBase> navigateTo)
+    public TreatmentsViewModel(ITreatmentService treatmentService ,IAppointmentService appointmentService, IGenSchedule genScheduleService,IPrescribedTreatmentService prescribedTreatmentService,ITransactionsService transactionsService,Action<ViewModelBase> navigateTo)
     {
         _treatmentService = treatmentService;
         _appointmentService = appointmentService;
         _genScheduleService = genScheduleService;
+        _prescribedTreatmentService = prescribedTreatmentService;
+        _transactionsService = transactionsService;
         _navigateTo = navigateTo; 
         _ = LoadTreatmentsAsync();
     }
@@ -132,11 +143,97 @@ public partial class TreatmentsViewModel : ViewModelBase
         }
     }
     [RelayCommand]
-    public void OpenForm()
+    public async void OpenForm()
     {
-        if (IsCustomDateSelected) _navigateTo(new ChooseAppointmentDateViewModel(_treatmentService, _appointmentService,_genScheduleService, _navigateTo, SelectedTreatments));
+        if (IsCustomDateSelected) _navigateTo(new ChooseAppointmentDateViewModel(_treatmentService, _appointmentService,_genScheduleService, _prescribedTreatmentService,_transactionsService,_navigateTo, SelectedTreatments));
         else
-        { IsDialogVisible = true;
+        { 
+            await GenerateScheduleAsync();
+            IsDialogVisible = true;
+            
+        }
+    }
+    [RelayCommand]
+    private async Task GenerateScheduleAsync()
+    {
+        if (!SelectedTreatments.Any())
+        {
+            StatusMessage = "Wybierz przynajmniej jeden zabieg!";
+            return;
+        }
+
+        try
+        {
+            IsLoading = true;
+            var patientId = UserSession.UserId;
+            Console.WriteLine(patientId);
+
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = new CancellationTokenSource();
+            var ct = _cts.Token;
+
+            StatusMessage = "Zapisywanie przepisanych zabiegów...";
+
+            var dtoList = SelectedTreatments.Select(item => new CreatePrescribedTreatmentDto
+            {
+                TreatmentId = item.TreatmentId,
+                Quantity = item.Quantity
+            }).ToList();
+
+            bool isPrescribed = await _prescribedTreatmentService.PrescribeTreatmentItemAsync(patientId, dtoList, ct);
+            if (!isPrescribed)
+            {
+                StatusMessage = "Błąd podczas zapisywania przepisanych zabiegów.";
+                return;
+            }
+
+            StatusMessage = "Generowanie planu...";
+            var selectedIds = SelectedTreatments
+                .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
+                .ToList();
+
+            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds);
+            var now = DateTime.Now;
+
+            var transactionDtos = SelectedTreatments
+                .Select(t => new CreateTransactionDto
+                {
+                    Date = now,
+                    StartOfTreatment = now,
+                    EndOfTreatment = now,
+                    IsPaid = false,
+                    PatientId = patientId,
+                    Price = (int)(t.Price * t.Quantity),
+                    TreatmentId = t.TreatmentId
+                })
+                .ToList();
+            foreach (var dto in transactionDtos)
+            {
+                await _transactionsService.CreateTransaction(dto, ct);
+            }
+
+            if (isSuccess)
+            {
+                StatusMessage = null;
+                IsDialogVisible = true;
+            }
+            else
+            {
+                StatusMessage = $"Błąd: {errorMessage}";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = "Operacja została anulowana.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Wystąpił nieoczekiwany błąd: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
         }
     }
 
@@ -145,7 +242,7 @@ public partial class TreatmentsViewModel : ViewModelBase
     public void GoBack()
     {
         
-        _navigateTo(new PrivateAppointmentsViewModel(_treatmentService, _appointmentService,_genScheduleService, _navigateTo));
+        _navigateTo(new PrivateAppointmentsViewModel(_treatmentService, _appointmentService,_genScheduleService,_prescribedTreatmentService,_transactionsService,_navigateTo));
         
     }
 }

@@ -13,6 +13,7 @@ public partial class TreatmentSlotViewModel : ObservableObject
     public decimal Price { get; init; }
     public int DurationMinutes { get; init; }
     public string DurationDisplay => $"{DurationMinutes} min";
+    public int Quantity { get; init; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AppointmentDisplay))]

@@ -1,6 +1,7 @@
 using Algorithm;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SharedStructures.Dtos.Appointment;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
 
@@ -176,5 +177,41 @@ public class GenScheduleController: ControllerBase
 
         return Ok(response);
     }
-    
+    [HttpPost("book-selected/{patientId:int}")]
+    public async Task<IActionResult> BookSelectedAppointments(
+        int patientId,
+        [FromBody] List<CreateAppointmentDto> selectedAppointments)
+    {
+        if (selectedAppointments == null || !selectedAppointments.Any())
+        {
+            return BadRequest("Brak wybranych terminów.");
+        }
+
+        var patientSchedule = await _dbContext.Schedules
+            .Include(s => s.Stay)
+            .FirstOrDefaultAsync(s => s.Stay.PatientId == patientId && s.Stay.Active == true);
+
+        if (patientSchedule == null)
+        {
+            return NotFound("Brak aktywnego harmonogramu dla pacjenta.");
+        }
+
+        var appointmentsToInsert = selectedAppointments.Select(slot => new Appointment
+        {
+            ScheduleId = patientSchedule.Id,
+            TreatmentId = slot.TreatmentId,
+            EmployeeId = slot.EmployeeId,
+            RoomId = slot.RoomId,
+            Date = slot.Date,
+            TimeFrom = slot.TimeFrom,
+            TimeTo = slot.TimeTo,
+            Status = "Zaplanowana",
+            Notes = slot.Notes
+        }).ToList();
+
+        _dbContext.Appointments.AddRange(appointmentsToInsert);
+        await _dbContext.SaveChangesAsync();
+
+        return Ok();
+    }
 }

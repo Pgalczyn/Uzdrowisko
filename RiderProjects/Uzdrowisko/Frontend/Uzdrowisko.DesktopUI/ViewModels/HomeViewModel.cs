@@ -21,8 +21,9 @@ public partial class HomeViewModel : ViewModelBase
     private ViewModelBase _currentSubPage;
 
     private IPrescribedTreatmentService _prescribedTreatmentService;
+    private ITransactionsService _transactionsService;
 
-    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService, IPrescribedTreatmentService prescribedTreatmentService)
+    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService, IPrescribedTreatmentService prescribedTreatmentService, ITransactionsService transactionsService)
     {
         _logout = logout;
         _appointmentService = appointmentService;
@@ -34,6 +35,7 @@ public partial class HomeViewModel : ViewModelBase
         _genScheduleService = genScheduleService;
         _stayService = stayService;
         _prescribedTreatmentService = prescribedTreatmentService;
+        _transactionsService = transactionsService;
         CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,targetViewModel => CurrentSubPage = targetViewModel);
     }
 
@@ -54,7 +56,7 @@ public partial class HomeViewModel : ViewModelBase
     [RelayCommand]
     public void NavigateToPrivateAppointments()
     {
-        CurrentSubPage = new PrivateAppointmentsViewModel(_treatmentService,_appointmentService,_genScheduleService,targetViewModel => CurrentSubPage = targetViewModel
+        CurrentSubPage = new PrivateAppointmentsViewModel(_treatmentService,_appointmentService,_genScheduleService,_prescribedTreatmentService,_transactionsService,targetViewModel => CurrentSubPage = targetViewModel
         );
     }
 

@@ -73,6 +73,7 @@ public partial class App : Application
         services.AddTransient<IMenuService, MenuService>();
         services.AddTransient<IGenSchedule, GenScheduleService>();
         services.AddTransient<IPrescribedTreatmentService, PrescribeTreatmentService>();
+        services.AddTransient<ITransactionsService, TransactionService>();
         services.AddTransient<MainViewModel>();
         services.AddTransient<HomeViewModel>();
 

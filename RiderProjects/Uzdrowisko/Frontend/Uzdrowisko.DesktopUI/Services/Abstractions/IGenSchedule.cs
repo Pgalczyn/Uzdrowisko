@@ -12,4 +12,8 @@ public interface IGenSchedule
 
     Task<List<AppointmentItem>> GetPossibleAppointmentsAsync(int patientId, int treatmentId, DateOnly date,
         CancellationToken ct = default);
+    Task<(bool IsSuccess, string? ErrorMessage)> BookSelectedAppointmentsAsync(
+        int patientId,
+        List<AppointmentItem> appointments,
+        CancellationToken ct = default);
 }
