@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Uzdrowisko.DesktopUI.ViewModels"
+             xmlns:models="clr-namespace:Uzdrowisko.DesktopUI.Models"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Uzdrowisko.Views.EditSelectedTreatmentView"
+             x:DataType="vm:EditSelectedTreatmentViewModel"
+             x:Name="RootControl">
+    
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid RowSpacing="15" RowDefinitions="Auto, *" Margin="30" HorizontalAlignment="Stretch">
+            <Button
+                CornerRadius="12" 
+                Background="#34523F" 
+                Content="Wyjdź"
+                Foreground="White"
+                Command="{Binding GoBackCommand}"></Button>
+            <TextBlock Text="Dodaj nowy zabieg" 
+                       Classes="pageHeader"
+                       HorizontalAlignment="Center"
+                       Grid.Row="0"
+                       Margin="0,0,0,10"/>
+            <StackPanel Grid.Row="1" 
+                        VerticalAlignment="Top" 
+                        HorizontalAlignment="Stretch"
+                        MaxWidth="600"
+                        Spacing="12">
+                    
+                    <StackPanel.Resources>
+                        <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#99D0DDD5" />
+                        <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#CCD0DDD5" />
+                        <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#CCD0DDD5" />
+                        <SolidColorBrush x:Key="TextControlBackground" Color="#4018261E" />
+                        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#5518261E" />
+                        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#5018261E" />
+
+                        <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFFF" />
+                    </StackPanel.Resources>
+                    
+        
+                    <TextBox Watermark="Nazwa zabiegu" Text="{Binding Name}" 
+                             Classes="formElement"/>
+                    <TextBox Watermark="Opis" Text="{Binding Description}" Classes="formElement" />
+                    <TextBox Watermark="Czas trwania (minuty)" Text="{Binding DurationMinutes}" Classes="formElement"/>
+                    <TextBox Watermark="Typ (np. Balneoterapia, Masaże)" Text="{Binding Type}" Classes="formElement"/>
+                    <TextBox Watermark="Cena" Text="{Binding Price}" Classes="formElement"/>
+                    <Expander Header="Dodaj zależność z innym zabiegiem"
+                          HorizontalAlignment="Stretch"
+                          Background="#4018261E"
+                          Foreground="White"
+                          CornerRadius="8">
+                    <StackPanel Spacing="8" Margin="0,8,0,0">
+                        <TextBox Watermark="Szukaj zabiegu..."
+                                 Text="{Binding SearchText, Mode=TwoWay}"
+                                 Classes="formElement"
+                                 CornerRadius="6"
+                                 Padding="10,6" />
+
+                        <ListBox ItemsSource="{Binding AvailableTreatments}"
+                                 SelectedItem="{Binding SelectedTreatment, Mode=TwoWay}"
+                                 MaxHeight="140"
+                                 Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:TreatmentItem">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="2">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="White" />
+                                        <TextBlock Text="{Binding DurationMinutes, StringFormat='({0} min)'}"
+                                                   FontSize="12"
+                                                   Foreground="#A0B8A8"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Expander>
+
+                <ItemsControl ItemsSource="{Binding SelectedRules}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EditSelectedTreatmentViewModel+RuleItem">
+                            <Border Background="#34523F" CornerRadius="8" Padding="10,6" Margin="0,3">
+                                <Grid ColumnDefinitions="175, *, Auto" ColumnSpacing="8">
+                                    <ComboBox Grid.Column="0"
+                                              SelectedIndex="{Binding RelationId, Mode=TwoWay}"
+                                              HorizontalAlignment="Stretch"
+                                              FontSize="12">
+                                        <ComboBoxItem Content="Innego dnia" />
+                                        <ComboBoxItem Content="Przed zabiegiem" />
+                                        <ComboBoxItem Content="Po zabiegu" />
+                                    </ComboBox>
+
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               Foreground="White"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+
+                                    <Button Grid.Column="2"
+                                            Content="✕"
+                                            Command="{Binding #RootControl.((vm:EditSelectedTreatmentViewModel)DataContext).RemoveRuleCommand}"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent"
+                                            Foreground="#FF8A80"
+                                            Cursor="Hand" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                    <TextBlock Text="{Binding StatusMessage}"
+                               Foreground="DarkRed"
+                               FontWeight="SemiBold"
+                               FontSize="13"
+                               HorizontalAlignment="Center" />
+                    <Button Content="Zapisz zmiany"
+                            Command="{Binding  SaveChangesCommand}"
+                            Height="40"
+                            CornerRadius="8"
+                            Background="#223B2A"
+                            Foreground="#FFFFFF"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            FontSize="14"
+                            Margin="0,8,0,0"
+                            Cursor="Hand" />
+        
+                    
+                </StackPanel>
+           </Grid>
+        </ScrollViewer>
+</UserControl>
