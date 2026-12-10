@@ -16,17 +16,30 @@ public class TreatmentGroups
     public TreatmentGroups()
     {
         // TEMPORARY - change initialization after adding support for custom groups in database
+        // CategoryBasedGroups = new Dictionary<int, string>
+        // {
+        //     { 0, "all" },
+        //     { 1, "kinezytherapy" },
+        //     { 2, "thermotherapy" },
+        //     { 3, "gymnastics" },
+        //     { 4, "massage" },
+        //     { 5, "balneotherapy" },
+        //     { 6, "physicotherapy" },
+        //     { 7, "hydrotherapy" },
+        //     { 8, "other" }
+        // }
+        
         CategoryBasedGroups = new Dictionary<int, string>
         {
             { 0, "all" },
-            { 1, "kinezytherapy" },
-            { 2, "thermotherapy" },
-            { 3, "gymnastics" },
-            { 4, "massage" },
-            { 5, "balneotherapy" },
-            { 6, "physicotherapy" },
-            { 7, "hydrotherapy" },
-            { 8, "other" }
+            { 1, "Kinezyterapia" },
+            { 2, "Termoterapia" },
+            { 3, "Gimnastyka" },
+            { 4, "Masaże" },
+            { 5, "Balneoterapia" },
+            { 6, "Fizykoterapia" },
+            { 7, "Hydroterapia" },
+            { 8, "Inne" }
         };
 
         NewCategoryIndex = CategoryBasedGroups.Keys.Max() + 1;
@@ -55,7 +68,7 @@ public class TreatmentGroups
 
     public void AddTreatmentToCustomGroup(Treatment treatment, int groupId)
     {
-        if (groupId <= NewCustomGroupIndex || !CustomGroups.ContainsKey(groupId))
+        if (groupId < NewCustomGroupIndex || !CustomGroups.ContainsKey(groupId))
         {
             throw new ArgumentException("No group with given id");
         }

@@ -1,6 +1,7 @@
 using Algorithm;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SharedStructures.Dtos.Appointment;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
 
@@ -14,6 +15,7 @@ public class GenScheduleController: ControllerBase
     private readonly Scheduler _scheduler;
     public GenScheduleController(UzdrowiskoDbContext dbContext, Scheduler scheduler)
     {
+        
         _dbContext = dbContext;
         _scheduler = scheduler;
     }
@@ -117,5 +119,99 @@ public class GenScheduleController: ControllerBase
             });
         }
     }
-    
+    [HttpGet("possible")]
+    public async Task<IActionResult> GetPossibleAppointments(
+        [FromQuery] int patientId,
+        [FromQuery] int treatmentId,
+        [FromQuery] DateOnly date)
+    {
+        var treatment = await _dbContext.Treatments.FindAsync(treatmentId);
+        if (treatment == null)
+        {
+            return NotFound("Zabieg nie istnieje");
+        }
+
+        var patientSchedule = await _dbContext.Schedules
+            .Include(s => s.Stay)
+            .Include(s => s.Appointments)
+            .FirstOrDefaultAsync(s => s.Stay.PatientId == patientId && s.Stay.Active == true);
+
+        if (patientSchedule == null)
+        {
+            return NotFound("Brak aktywnego harmonogramu dla pacjenta");
+        }
+
+        var appointments = await _dbContext.Appointments
+            .Include(a => a.Schedule)
+            .ThenInclude(s => s.Stay)
+            .Include(a => a.Treatment)
+            .Where(a => a.Date == date)
+            .ToListAsync();
+
+        var rooms = await _dbContext.Rooms.ToListAsync();
+        var employees = await _dbContext.Employees.ToListAsync();
+
+        var possibleSlots = _scheduler.PossibleAppointments(
+            appointments,
+            rooms,
+            employees,
+            patientSchedule,
+            treatment,
+            date,
+            date.AddDays(1)
+        );
+
+        var response = possibleSlots.Select(a => new
+        {
+            a.Id,
+            a.ScheduleId,
+            a.TreatmentId,
+            a.EmployeeId,
+            a.RoomId,
+            a.Date,
+            a.TimeFrom,
+            a.TimeTo,
+            a.Status,
+            a.Notes
+        }).ToList();
+
+        return Ok(response);
+    }
+    [HttpPost("book-selected/{patientId:int}")]
+    public async Task<IActionResult> BookSelectedAppointments(
+        int patientId,
+        [FromBody] List<CreateAppointmentDto> selectedAppointments)
+    {
+        if (selectedAppointments == null || !selectedAppointments.Any())
+        {
+            return BadRequest("Brak wybranych terminów.");
+        }
+
+        var patientSchedule = await _dbContext.Schedules
+            .Include(s => s.Stay)
+            .FirstOrDefaultAsync(s => s.Stay.PatientId == patientId && s.Stay.Active == true);
+
+        if (patientSchedule == null)
+        {
+            return NotFound("Brak aktywnego harmonogramu dla pacjenta.");
+        }
+
+        var appointmentsToInsert = selectedAppointments.Select(slot => new Appointment
+        {
+            ScheduleId = patientSchedule.Id,
+            TreatmentId = slot.TreatmentId,
+            EmployeeId = slot.EmployeeId,
+            RoomId = slot.RoomId,
+            Date = slot.Date,
+            TimeFrom = slot.TimeFrom,
+            TimeTo = slot.TimeTo,
+            Status = "Zaplanowana",
+            Notes = slot.Notes
+        }).ToList();
+
+        _dbContext.Appointments.AddRange(appointmentsToInsert);
+        await _dbContext.SaveChangesAsync();
+
+        return Ok();
+    }
 }

@@ -11,7 +11,7 @@ Kinezyterapia indywidualna,Indywidualne ćwiczenia lecznicze z fizjoterapeutą.,
 Kinezyterapia grupowa,Grupowe ćwiczenia usprawniające pod okiem fizjoterapeuty.,30,Kinezyterapia,,35,Fizjoterapeuta
 UGUL,Ćwiczenia w podwieszeniu w kabinie UGUL.,12,Kinezyterapia,,36,Fizjoterapeuta
 Metoda McKenzie,Terapia mechaniczna zespołów bólowych kręgosłupa.,25,Kinezyterapia,,100,Fizjoterapeuta
-Terapia manualna,Specjalistyczna diagnostyka i leczenie narządu ruchu.,60,Kinezyterapia,0_G_3;0_G_4,200,Fizjoterapeuta
+Terapia manualna,Specjalistyczna diagnostyka i leczenie narządu ruchu.,60,Kinezyterapia,0_G_3&0_G_4,200,Fizjoterapeuta
 Jonoforeza,Wprowadzanie cząstek leku za pomocą prądu stałego.,15,Fizykoterapia,0_G_-1,36,Technik Fizjoterapii / Pielęgniarka uzdrowiskowa
 Magnetronik,Terapia pulsującym polem magnetycznym niskiej częstotliwości.,15,Fizykoterapia,,36,Technik Fizjoterapii / Pielęgniarka uzdrowiskowa
 Laseroterapia,Biostymulacja punktowa promieniowaniem laserowym.,12,Fizykoterapia,,36,Technik Fizjoterapii / Pielęgniarka uzdrowiskowa
@@ -25,29 +25,29 @@ Prądy interferencyjne,Stymulacja prądami Nemeca o średniej częstotliwości.,
 Prądy Kotza,Stymulacja wysokonapięciowa do odbudowy napięcia mięśniowego.,15,Fizykoterapia,0_G_-1,36,Fizjoterapeuta
 Prądy TENS,Przezskórna elektryczna stymulacja przeciwbólowa.,15,Fizykoterapia,0_G_-1,36,Technik Fizjoterapii / Pielęgniarka uzdrowiskowa
 Prądy Traberta,Prąd impulsowy zmniejszający napięcie mięśniowe.,15,Fizykoterapia,0_G_-1,36,Technik Fizjoterapii / Pielęgniarka uzdrowiskowa
-Fala uderzeniowa,Terapia pozaustrojową skupioną falą uderzeniową (ESWT).,20,Fizykoterapia,0_S_13;0_G_3;0_G_4,70,Fizjoterapeuta
-Drenaż limfatyczny całościowy,Masaż uciskowy usprawniający odpływ chłonki na całym ciele.,50,Masaże,0_G_3;0_G_4,100,Technik Masażysta
-Drenaż limfatyczny częściowy,Masaż przeciwobrzękowy wybranej partii ciała.,35,Masaże,0_G_3;0_G_4,75,Technik Masażysta
-Fotel masujący,Mechaniczny masaż wibracyjno-rolkowy całego ciała.,15,Masaże,0_G_3;0_G_4,36,Pracownik SPA / Obsługa
-Masaż klasyczny całościowy,Leczniczy masaż całego ciała technikami klasycznymi.,30,Masaże,0_G_3;0_G_4,100,Technik Masażysta
-Masaż klasyczny częściowy,Leczniczy masaż wybranego odcinka (np. kręgosłupa).,15,Masaże,0_G_3;0_G_4,60,Technik Masażysta
-Masaż podwodny,Masaż strumieniem wody prowadzonym przez terapeutę w wannie.,15,Masaże,0_G_3;0_G_4,50,Balneotechnik / Pracownik Hydroterapii
-Masaż SPA (30 min),Relaksacyjny masaż aromaterapeutyczny 30 minut.,30,Masaże,0_G_3;0_G_4,90,Pracownik SPA / Obsługa
-Masaż SPA (50 min),Pełny relaksacyjny masaż aromaterapeutyczny 50 minut.,50,Masaże,0_G_3;0_G_4,120,Pracownik SPA / Obsługa
-Masaż wibracyjny,Masaż miejscowy aparatem wibracyjnym Aquavibron.,7,Masaże,0_G_3;0_G_4,40,Technik Masażysta
-Masaż wirowy całościowy,Kąpiel wirowa całego ciała rozluźniająca mięśnie.,15,Masaże,0_G_3;0_G_4,60,Balneotechnik / Pracownik Hydroterapii
-Masaż wirowy kończyn,Masaż wirowy rąk lub nóg w dedykowanej wanience.,15,Masaże,0_G_3;0_G_4,50,Balneotechnik / Pracownik Hydroterapii
-Krioterapia miejscowa,Miejscowy nadmuch oparami ciekłego azotu (-160°C).,5,Termoterapia,1_G_1;1_G_3,25,Technik Fizjoterapii / Pielęgniarka uzdrowiskowa
-Kriosauna ogólnoustrojowa,Ekspozycja całego ciała na skrajnie niskie temperatury.,3,Termoterapia,1_G_1;1_G_3,45,Fizjoterapeuta
+Fala uderzeniowa,Terapia pozaustrojową skupioną falą uderzeniową (ESWT).,20,Fizykoterapia,0_S_13&0_G_3&0_G_4,70,Fizjoterapeuta
+Drenaż limfatyczny całościowy,Masaż uciskowy usprawniający odpływ chłonki na całym ciele.,50,Masaże,0_G_3&0_G_4,100,Technik Masażysta
+Drenaż limfatyczny częściowy,Masaż przeciwobrzękowy wybranej partii ciała.,35,Masaże,0_G_3&0_G_4,75,Technik Masażysta
+Fotel masujący,Mechaniczny masaż wibracyjno-rolkowy całego ciała.,15,Masaże,0_G_3&0_G_4,36,Pracownik SPA / Obsługa
+Masaż klasyczny całościowy,Leczniczy masaż całego ciała technikami klasycznymi.,30,Masaże,0_G_3&0_G_4,100,Technik Masażysta
+Masaż klasyczny częściowy,Leczniczy masaż wybranego odcinka (np. kręgosłupa).,15,Masaże,0_G_3&0_G_4,60,Technik Masażysta
+Masaż podwodny,Masaż strumieniem wody prowadzonym przez terapeutę w wannie.,15,Masaże,0_G_3&0_G_4,50,Balneotechnik / Pracownik Hydroterapii
+Masaż SPA (30 min),Relaksacyjny masaż aromaterapeutyczny 30 minut.,30,Masaże,0_G_3&0_G_4,90,Pracownik SPA / Obsługa
+Masaż SPA (50 min),Pełny relaksacyjny masaż aromaterapeutyczny 50 minut.,50,Masaże,0_G_3&0_G_4,120,Pracownik SPA / Obsługa
+Masaż wibracyjny,Masaż miejscowy aparatem wibracyjnym Aquavibron.,7,Masaże,0_G_3&0_G_4,40,Technik Masażysta
+Masaż wirowy całościowy,Kąpiel wirowa całego ciała rozluźniająca mięśnie.,15,Masaże,0_G_3&0_G_4,60,Balneotechnik / Pracownik Hydroterapii
+Masaż wirowy kończyn,Masaż wirowy rąk lub nóg w dedykowanej wanience.,15,Masaże,0_G_3&0_G_4,50,Balneotechnik / Pracownik Hydroterapii
+Krioterapia miejscowa,Miejscowy nadmuch oparami ciekłego azotu (-160°C).,5,Termoterapia,1_G_1&1_G_3,25,Technik Fizjoterapii / Pielęgniarka uzdrowiskowa
+Kriosauna ogólnoustrojowa,Ekspozycja całego ciała na skrajnie niskie temperatury.,3,Termoterapia,1_G_1&1_G_3,45,Fizjoterapeuta
 Inhalacje solankowe,Wziewne podawanie aerozolu z solanki mineralnej.,12,Inne,,30,Technik Fizjoterapii / Pielęgniarka uzdrowiskowa
 Suchy hydromasaż,Masaż membranowy ciepłą wodą na suchym łóżku wodnym.,15,Inne,,50,Pracownik SPA / Obsługa
-Gimnastyka indywidualna,Indywidualne ćwiczenia ogólnorozwojowe z fizjoterapeutą.,30,Gimnastyka,0_G_3;0_G_4,80,Fizjoterapeuta
-Gimnastyka indywidualna - barki,Ćwiczenia celowane na staw ramienny i obręcz barkową.,30,Gimnastyka,0_G_3;0_G_4,26,Fizjoterapeuta
-Gimnastyka indywidualna - ręce,Ćwiczenia manualne i usprawniające dłonie oraz ramiona.,30,Gimnastyka,0_G_3;0_G_4,26,Fizjoterapeuta
-Gimnastyka indywidualna - stopy,Ćwiczenia korekcyjne i wzmacniające mięśnie stóp.,30,Gimnastyka,0_G_3;0_G_4,26,Fizjoterapeuta
-Gimnastyka indywidualna w kabinie UGUL,Ćwiczenia w odciążeniu w kabinie UGUL z oporem.,30,Gimnastyka,0_G_3;0_G_4,26,Fizjoterapeuta
-Gimnastyka przyrządowa,Ćwiczenia wzmacniające z użyciem sprzętu rehabilitacyjnego.,30,Gimnastyka,0_G_3;0_G_4,26,Fizjoterapeuta
-Gimnastyka przyrządowa - bieżnia,Trening chodu i reedukacja wzorca chodu na bieżni.,30,Gimnastyka,0_G_3;0_G_4,26,Fizjoterapeuta
-Gimnastyka przyrządowa - ergometr,Trening cardio i wydolnościowy na ergometrze rowerowym.,30,Gimnastyka,0_G_3;0_G_4,26,Fizjoterapeuta
-Gimnastyka zbiorowa dyskopatyczna,Ćwiczenia grupowe odciążające kręgosłup i wzmacniające mięśnie głębokie.,30,Gimnastyka,0_G_3;0_G_4,26,Fizjoterapeuta
-Gimnastyka zbiorowa ogólna,Ogólnokondycyjne ćwiczenia gimnastyczne w grupie.,30,Gimnastyka,0_G_3;0_G_4,26,Fizjoterapeuta
+Gimnastyka indywidualna,Indywidualne ćwiczenia ogólnorozwojowe z fizjoterapeutą.,30,Gimnastyka,0_G_3&0_G_4,80,Fizjoterapeuta
+Gimnastyka indywidualna - barki,Ćwiczenia celowane na staw ramienny i obręcz barkową.,30,Gimnastyka,0_G_3&0_G_4,26,Fizjoterapeuta
+Gimnastyka indywidualna - ręce,Ćwiczenia manualne i usprawniające dłonie oraz ramiona.,30,Gimnastyka,0_G_3&0_G_4,26,Fizjoterapeuta
+Gimnastyka indywidualna - stopy,Ćwiczenia korekcyjne i wzmacniające mięśnie stóp.,30,Gimnastyka,0_G_3&0_G_4,26,Fizjoterapeuta
+Gimnastyka indywidualna w kabinie UGUL,Ćwiczenia w odciążeniu w kabinie UGUL z oporem.,30,Gimnastyka,0_G_3&0_G_4,26,Fizjoterapeuta
+Gimnastyka przyrządowa,Ćwiczenia wzmacniające z użyciem sprzętu rehabilitacyjnego.,30,Gimnastyka,0_G_3&0_G_4,26,Fizjoterapeuta
+Gimnastyka przyrządowa - bieżnia,Trening chodu i reedukacja wzorca chodu na bieżni.,30,Gimnastyka,0_G_3&0_G_4,26,Fizjoterapeuta
+Gimnastyka przyrządowa - ergometr,Trening cardio i wydolnościowy na ergometrze rowerowym.,30,Gimnastyka,0_G_3&0_G_4,26,Fizjoterapeuta
+Gimnastyka zbiorowa dyskopatyczna,Ćwiczenia grupowe odciążające kręgosłup i wzmacniające mięśnie głębokie.,30,Gimnastyka,0_G_3&0_G_4,26,Fizjoterapeuta
+Gimnastyka zbiorowa ogólna,Ogólnokondycyjne ćwiczenia gimnastyczne w grupie.,30,Gimnastyka,0_G_3&0_G_4,26,Fizjoterapeuta

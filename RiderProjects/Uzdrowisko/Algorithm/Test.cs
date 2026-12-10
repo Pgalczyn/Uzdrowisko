@@ -6,7 +6,7 @@ namespace Algorithm;
 using System;
 
 public class Test {
-	void Main() { // make static to run
+	static void Main() { // make static to run
 		Scheduler sch = new Scheduler(24*60,30,8*60,16*60);
 		List<Appointment> appointments= new List<Appointment>();
 		
@@ -61,6 +61,7 @@ public class Test {
 		
 		List<BlockedTime> blocksTaken = new List<BlockedTime>();
 		
+		/*
 		appointments = sch.GenSchedule(appointments,
 			rooms,
 			employees,
@@ -68,6 +69,7 @@ public class Test {
 			cSchedule,
 			blocksTaken,
 			null);
+			*/
 
 		if (appointments == null || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
@@ -95,6 +97,7 @@ public class Test {
 		cSchedule.Stay.PatientId = oldcSchedule.Stay.PatientId;
 		cSchedule.StayId = 2;
 		
+		/*
 		appointments = sch.GenSchedule(appointments,
 			rooms,
 			employees,
@@ -103,6 +106,7 @@ public class Test {
 			blocksTaken,
 			null);
 
+*/
 		if (appointments == null || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
 			Console.WriteLine(sch.failureReason);

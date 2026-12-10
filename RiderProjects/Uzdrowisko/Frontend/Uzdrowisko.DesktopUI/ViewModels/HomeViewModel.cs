@@ -20,7 +20,10 @@ public partial class HomeViewModel : ViewModelBase
     [ObservableProperty]
     private ViewModelBase _currentSubPage;
 
-    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService)
+    private IPrescribedTreatmentService _prescribedTreatmentService;
+    private ITransactionsService _transactionsService;
+
+    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService, IPrescribedTreatmentService prescribedTreatmentService, ITransactionsService transactionsService)
     {
         _logout = logout;
         _appointmentService = appointmentService;
@@ -31,10 +34,13 @@ public partial class HomeViewModel : ViewModelBase
         _menuService = menuService;
         _genScheduleService = genScheduleService;
         _stayService = stayService;
+        _prescribedTreatmentService = prescribedTreatmentService;
+        _transactionsService = transactionsService;
         CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,targetViewModel => CurrentSubPage = targetViewModel);
     }
 
     public bool IsAdmin => UserSession.IsEmployee;
+
     [RelayCommand]
     public void NavigateToDashboard()
     {
@@ -48,9 +54,9 @@ public partial class HomeViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void NavigateToTreatments()
+    public void NavigateToPrivateAppointments()
     {
-        CurrentSubPage = new TreatmentsViewModel(_treatmentService,_appointmentService,targetViewModel => CurrentSubPage = targetViewModel
+        CurrentSubPage = new PrivateAppointmentsViewModel(_treatmentService,_appointmentService,_genScheduleService,_prescribedTreatmentService,_transactionsService,targetViewModel => CurrentSubPage = targetViewModel
         );
     }
 
@@ -77,8 +83,8 @@ public partial class HomeViewModel : ViewModelBase
             _treatmentService,
             targetViewModel => CurrentSubPage = targetViewModel ,
             _appointmentService,
-            _stayService
-        );
+            _stayService,
+            _prescribedTreatmentService);
     }
     [RelayCommand]
     public void Logout()

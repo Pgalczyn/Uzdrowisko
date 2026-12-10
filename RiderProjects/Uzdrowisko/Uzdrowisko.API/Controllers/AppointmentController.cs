@@ -9,22 +9,22 @@ using SharedStructures.Dtos.PrescribedTreatments;
 using SharedStructures.Dtos.Treatment;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
+using SharedStructures.Dtos.PrescribedTreatments;
 
 namespace Uzdrowisko.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AppointmentController: ControllerBase
+public class AppointmentController : ControllerBase
 {
     private readonly UzdrowiskoDbContext _dbContext;
     private readonly Scheduler _scheduler;
-    
-    public AppointmentController(UzdrowiskoDbContext dbContext,Scheduler scheduler)
-        {
-        _dbContext = dbContext;
-       _scheduler = scheduler;
-        }
 
+    public AppointmentController(UzdrowiskoDbContext dbContext, Scheduler scheduler)
+    {
+        _dbContext = dbContext;
+        _scheduler = scheduler;
+    }
     [HttpGet]
     public async Task<ActionResult<List<AppointmentResponseDto>>> GetAllAppointments()
     {

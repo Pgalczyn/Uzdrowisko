@@ -15,7 +15,7 @@ public static class TreatmentSeeder
         await SeedTreatmentsFromCsv(dbContext, logger);
     }
 
-    private static string NormalizeFlag(string? rawFlag, string fallbackFlag = "0_S_0")
+    private static string NormalizeFlag(string? rawFlag, string fallbackFlag = "")
     {
         if (string.IsNullOrWhiteSpace(rawFlag))
         {
@@ -23,7 +23,7 @@ public static class TreatmentSeeder
         }
 
         var parts = rawFlag
-            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            .Split('&', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         if (parts.Length == 0)
         {
@@ -32,7 +32,7 @@ public static class TreatmentSeeder
 
         var validFlags = parts.Where(p => SingleFlagRegex.IsMatch(p)).ToList();
 
-        return validFlags.Count > 0 ? string.Join(";", validFlags) : fallbackFlag;
+        return validFlags.Count > 0 ? string.Join("&", validFlags) : fallbackFlag;
     }
 
     private static async Task SeedTreatmentsFromCsv(UzdrowiskoDbContext dbContext, ILogger logger)

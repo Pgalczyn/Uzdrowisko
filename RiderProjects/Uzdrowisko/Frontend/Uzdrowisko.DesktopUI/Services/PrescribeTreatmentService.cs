@@ -20,20 +20,14 @@ public class PrescribeTreatmentService : IPrescribedTreatmentService
         _httpClient = httpClient;
     }
 
-    public async Task<bool> PrescribeTreatmentItemAsync(int id, CreatePrescribedTreatmentDto dto, CancellationToken ct)
+    public async Task<bool> PrescribeTreatmentItemAsync(int id, List<CreatePrescribedTreatmentDto> dto, CancellationToken ct)
     {
         _httpClient.EnsureAuthHeader();
-        
+
         try
         {
             var response = await _httpClient.PostAsJsonAsync($"api/PrescribedTreatments/{id}", dto, ct);
-            if (!response.IsSuccessStatusCode)
-            {
-                return false;
-            }
-            
             return response.IsSuccessStatusCode;
-
         }
         catch (OperationCanceledException)
         {
@@ -51,7 +45,7 @@ public class PrescribeTreatmentService : IPrescribedTreatmentService
 
         try
         {
-            var response = await _httpClient.PostAsJsonAsync($"api/PrivateTreatments", dto, ct);
+            var response = await _httpClient.PostAsJsonAsync($"api/PrescribedTreatments", dto, ct);
             if (!response.IsSuccessStatusCode)
             {
                 return false;

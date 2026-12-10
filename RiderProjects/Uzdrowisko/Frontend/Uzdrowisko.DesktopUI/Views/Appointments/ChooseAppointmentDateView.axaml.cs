@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace Uzdrowisko.Views;
 
-public partial class ChooseAppointmentView: UserControl
+public partial class ChooseAppointmentDateView: UserControl
 {
-    public ChooseAppointmentView()
+    public ChooseAppointmentDateView()
     {
         InitializeComponent();
     }

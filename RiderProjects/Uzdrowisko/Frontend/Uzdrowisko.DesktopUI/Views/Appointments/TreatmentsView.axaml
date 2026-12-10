@@ -1,0 +1,222 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Uzdrowisko.DesktopUI.ViewModels"
+             xmlns:models="clr-namespace:Uzdrowisko.DesktopUI.Models"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Uzdrowisko.Views.TreatmentsView"
+             x:DataType="vm:TreatmentsViewModel">
+
+    <Grid>
+        <TextBlock Classes="pageHeader"
+                   DockPanel.Dock="Top"
+                   Text="Oferowane zabiegi" />
+        
+
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+              ColumnSpacing="20" RowSpacing="20" Classes="glassCard" Margin="0,40,0,0">
+            <Button Grid.Row = "0"
+                    CornerRadius="12" 
+                    Background="#34523F" 
+                    Content="Wyjdź"
+                    Foreground="White"
+                    Command="{Binding GoBackCommand}"></Button>
+            <Border Grid.Row="1" Classes="glassCard"
+                    Padding="24"
+                    MaxWidth="650"
+                    HorizontalAlignment="Stretch">
+            
+                <Grid RowDefinitions="Auto, *">
+                    <TextBox Grid.Row="0"
+                             Classes="searchBox"
+                             Text="{Binding SearchText}"
+                             PlaceholderText="Szukaj zabiegu..."
+                             Margin="0,0,0,16"
+                             Padding="12,10"
+                             CornerRadius="8"
+                             Background="#25FFFFFF"
+                             Foreground="#7AE5A6"
+                             CaretBrush="#7AE5A6"
+                             BorderBrush="#4D6B5D">
+                        <TextBox.Styles>
+                            <Style Selector="TextBox.searchBox:focus /template/ Border#PART_BorderElement">
+                                <Setter Property="Background" Value="#3018261F" />
+                                <Setter Property="BorderBrush" Value="{StaticResource SpaAccent}" />
+                                <Setter Property="BorderThickness" Value="1.5" />
+                            </Style>
+                            <Style Selector="TextBox.searchBox:focus">
+                                <Setter Property="Foreground" Value="#7AE5A6" />
+                            </Style>
+                            <Style Selector="TextBox.searchBox:pointerover">
+                                <Setter Property="Foreground" Value="#7AE5A6" />
+                            </Style>
+                            <Style Selector="TextBox.searchBox /template/ TextBlock#PART_Watermark">
+                                <Setter Property="Foreground" Value="#88B8C7BF" />
+                            </Style>
+                        </TextBox.Styles>
+                    </TextBox>
+                    <ScrollViewer Grid.Row="1">
+                        <ListBox ItemsSource="{Binding Treatments}"
+                                 SelectedItem="{Binding SelectedTreatment}"
+                                 Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:TreatmentItem">
+                                    <Border Classes="treatmentCard" Padding="15" CornerRadius="8" Margin="0,0,0,10">
+                                        <Grid ColumnDefinitions="*,Auto, Auto"
+                                              ColumnSpacing="12">
+                                            <StackPanel Spacing="3">
+                                                <TextBlock Text="{Binding Name}" FontSize="16"
+                                                           Foreground="white" />
+                                                
+
+                                                <TextBlock Text="{Binding Description}"
+                                                           Foreground="{StaticResource SpaTextMuted}"
+                                                           FontSize="12"
+                                                           HorizontalAlignment="Center"
+                                                           Margin="0,28,0,0"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+
+                                            <Border Grid.Column="1"
+                                                    Background="#25FFFFFF"
+                                                    CornerRadius="8"
+                                                    Padding="10,5"
+                                                    VerticalAlignment="Center"
+                                                    HorizontalAlignment="Right">
+                                                <StackPanel Orientation="Vertical">
+                                                    <TextBlock Text="{Binding Price, StringFormat='Cena: {0:0.00} zł'}"
+                                                               FontSize="12"
+                                                               FontWeight="Medium"
+                                                               Foreground="#D0E3D7" />
+                                                    <TextBlock Text="{Binding DurationDisplay}"
+                                                               FontSize="12"
+                                                               FontWeight="Medium"
+                                                               Foreground="#D0E3D7" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                            <ListBox.Styles>
+                                <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                                    <Setter Property="Background" Value="Transparent" />
+                                </Style>
+
+                                <Style Selector="ListBoxItem:selected Border.treatmentCard">
+                                    <Setter Property="Background" Value="#402D5A43" />
+                                    <Setter Property="BorderBrush" Value="{StaticResource SpaAccent}" />
+                                    <Setter Property="BorderThickness" Value="1.5" />
+                                </Style>
+                            </ListBox.Styles>
+                        </ListBox>
+                    </ScrollViewer>
+
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Classes="glassCard"
+                    Padding="24"
+                    MaxWidth="650"
+                    VerticalAlignment="Top"
+                    HorizontalAlignment="Stretch"
+                    Grid.Column="1"
+                    IsVisible="{Binding SelectedTreatment, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <StackPanel Spacing="12">
+                    <TextBlock  Text="Wybrane zabiegi:" FontWeight="Bold" Foreground="White" FontSize="14" Margin="0,5,0,0"/>
+                    
+                    <ScrollViewer  MaxHeight="400">
+                        <ItemsControl ItemsSource="{Binding SelectedTreatments}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="models:PrescribedTreatmentItem">
+                                    <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="0,2">
+                                        <Grid ColumnDefinitions="*,*, Auto">
+                                            <TextBlock Text="{Binding TreatmentName}" Foreground="White" VerticalAlignment="Center"/>
+                                            
+                                            <NumericUpDown Grid.Column="1" Value="{Binding Quantity, Mode=TwoWay}"
+                                                           Minimum="1"
+                                                           Maximum="30"
+                                                           Increment="1"
+                                                           FormatString="0"
+                                                           Width="110" 
+                                                           HorizontalAlignment="Right"/>
+                                            <Button Grid.Column="2" Content="x" Foreground="DarkRed" HorizontalAlignment="Right"
+                                                    Command="{Binding $parent[UserControl].((vm:TreatmentsViewModel)DataContext).RemoveSelectedTreatmentCommand}"
+                                                    CommandParameter="{Binding}"  ></Button>
+                                            
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <CheckBox Content="Wybierz terminy"
+                              IsThreeState="False"
+                              IsChecked="{Binding IsCustomDateSelected, Mode=TwoWay}"
+                              Foreground="White" />
+
+                    <Button Content="Zarezerwuj"
+                            Command="{Binding OpenFormCommand}"
+                            Height="50"
+                            CornerRadius="12"
+                            Background="#34523F"
+                            Foreground="#FFFFFF"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            FontSize="15"
+                            Margin="0,8,0,0"
+                            Cursor="Hand" />
+                    <TextBlock Text="{Binding StatusMessage}"
+                               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               Foreground="#FFB4A2"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+        <Border 
+            IsVisible="{Binding IsDialogVisible}"
+            HorizontalAlignment="Stretch"
+            CornerRadius="16"
+            VerticalAlignment="Stretch">
+            <Border Background="#1f2c24" 
+                    CornerRadius="15"
+                    Padding="25"
+                    Width="400"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel Spacing="15" HorizontalAlignment="Stretch">
+                    <TextBlock Text="Zabiegi zostały dodane"
+                               FontWeight="Bold"
+                               FontSize="16"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock  Text = "Zapłać za zabiegi w recepcji"
+                                FontWeight="SemiBold"
+                                FontSize="10"
+                                Foreground="White"
+                                HorizontalAlignment="Center"
+                    ></TextBlock>
+
+                    
+                    <Button Content="Wyjdź"
+                            Command="{Binding CloseDialogCommand}"
+                            Height="40" 
+                            CornerRadius="8" 
+                            Background="Transparent"
+                            Foreground="#D0E3D7"
+                            HorizontalAlignment="Stretch" 
+                            HorizontalContentAlignment="Center" 
+                            VerticalContentAlignment="Center"
+                            FontSize="14" 
+                            Cursor="Hand"/>
+                </StackPanel>
+            </Border>
+        </Border>
+
+    </Grid>
+</UserControl>
