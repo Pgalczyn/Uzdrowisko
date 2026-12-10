@@ -38,6 +38,7 @@ public partial class HomeViewModel : ViewModelBase
     }
 
     public bool IsAdmin => UserSession.IsEmployee;
+
     [RelayCommand]
     public void NavigateToDashboard()
     {
@@ -51,9 +52,9 @@ public partial class HomeViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void NavigateToTreatments()
+    public void NavigateToPrivateAppointments()
     {
-        CurrentSubPage = new TreatmentsViewModel(_treatmentService,_appointmentService,targetViewModel => CurrentSubPage = targetViewModel
+        CurrentSubPage = new PrivateAppointmentsViewModel(_treatmentService,_appointmentService,targetViewModel => CurrentSubPage = targetViewModel
         );
     }
 

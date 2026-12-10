@@ -126,7 +126,7 @@
 
                     
                     <Button Content="Wyjdź"
-                            Command="{Binding CLoseDialogCommand}"
+                            Command="{Binding CloseDialogCommand}"
                             Height="40" 
                             CornerRadius="8" 
                             Background="Transparent"

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -18,23 +19,21 @@ public partial class GenerateScheduleViewModel : ViewModelBase
     private readonly IPrescribedTreatmentService _prescribedTreatmentService;
     private readonly PatientItem _selectedPatient;
     private readonly Action _goBack;
+    private CancellationTokenSource? _cts;
 
-    private List<TreatmentItem> _allTreatments = new();
+    private readonly List<TreatmentItem> _allTreatments = new();
 
-    [ObservableProperty] private bool _isLoading;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(GenerateScheduleCommand))]
+    private bool _isLoading;
+
     [ObservableProperty] private string? _statusMessage;
     [ObservableProperty] private bool _isDialogVisible;
-    
-    [ObservableProperty] 
-    private string _searchText = string.Empty;
-
-    private int _itemsQuantity;
+    [ObservableProperty] private string _searchText = string.Empty;
 
     public ObservableCollection<TreatmentItem> AvailableTreatments { get; } = new();
-
     public ObservableCollection<PrescribedTreatmentItem> SelectedTreatments { get; } = new();
 
-    private int quantity;
     private TreatmentItem? _pickedTreatment;
     public TreatmentItem? PickedTreatment
     {
@@ -83,7 +82,7 @@ public partial class GenerateScheduleViewModel : ViewModelBase
     private void FilterTreatments()
     {
         AvailableTreatments.Clear();
-        
+
         var filtered = string.IsNullOrWhiteSpace(SearchText)
             ? _allTreatments
             : _allTreatments.Where(t => t.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
@@ -100,18 +99,18 @@ public partial class GenerateScheduleViewModel : ViewModelBase
         {
             IsLoading = true;
             var treatments = await _treatmentService.GetAllTreatmentsItemsAsync();
-            
+
             _allTreatments.Clear();
             if (treatments != null)
             {
                 _allTreatments.AddRange(treatments);
             }
-            
+
             FilterTreatments();
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Błąd: {ex.Message}";
+            StatusMessage = $"Błąd podczas pobierania zabiegów: {ex.Message}";
         }
         finally
         {
@@ -128,7 +127,9 @@ public partial class GenerateScheduleViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    private bool CanGenerateSchedule() => !IsLoading;
+
+    [RelayCommand(CanExecute = nameof(CanGenerateSchedule))]
     private async Task GenerateScheduleAsync()
     {
         if (!SelectedTreatments.Any())
@@ -142,16 +143,20 @@ public partial class GenerateScheduleViewModel : ViewModelBase
             IsLoading = true;
             int patientId = _selectedPatient.Id;
 
-            StatusMessage = "Zapisywanie przepisanych zabiegów...";
-            var dtos = SelectedTreatments
-                .Select(t => new CreatePrescribedTreatmentDto
-                {
-                    TreatmentId = t.TreatmentId,
-                    Quantity = t.Quantity > 0 ? t.Quantity : 1
-                })
-                .ToList();
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = new CancellationTokenSource();
+            var ct = _cts.Token;
 
-            bool isPrescribed = await _prescribedTreatmentService.PrescribeTreatmentItemsAsync(patientId, dtos);
+            StatusMessage = "Zapisywanie przepisanych zabiegów...";
+
+            var dtoList = SelectedTreatments.Select(item => new CreatePrescribedTreatmentDto
+            {
+                TreatmentId = item.TreatmentId,
+                Quantity = item.Quantity
+            }).ToList();
+
+            bool isPrescribed = await _prescribedTreatmentService.PrescribeTreatmentItemAsync(patientId, dtoList, ct);
             if (!isPrescribed)
             {
                 StatusMessage = "Błąd podczas zapisywania przepisanych zabiegów.";
@@ -159,7 +164,10 @@ public partial class GenerateScheduleViewModel : ViewModelBase
             }
 
             StatusMessage = "Generowanie planu...";
-            var selectedIds = SelectedTreatments.Select(t => t.TreatmentId).ToList();
+            var selectedIds = SelectedTreatments
+                .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
+                .ToList();
+
             var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds);
 
             if (isSuccess)
@@ -172,6 +180,14 @@ public partial class GenerateScheduleViewModel : ViewModelBase
                 StatusMessage = $"Błąd: {errorMessage}";
             }
         }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = "Operacja została anulowana.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Wystąpił nieoczekiwany błąd: {ex.Message}";
+        }
         finally
         {
             IsLoading = false;
@@ -182,8 +198,8 @@ public partial class GenerateScheduleViewModel : ViewModelBase
     private void GoBack() => _goBack();
 
     [RelayCommand]
-    private void CLoseDialog()
+    private void CloseDialog()
     {
-        IsDialogVisible= false;
+        IsDialogVisible = false;
     }
 }

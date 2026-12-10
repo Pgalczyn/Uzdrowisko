@@ -20,13 +20,13 @@ public class PrescribeTreatmentService : IPrescribedTreatmentService
         _httpClient = httpClient;
     }
 
-    public async Task<bool> PrescribeTreatmentItemsAsync(int patientId, List<CreatePrescribedTreatmentDto> dtos, CancellationToken ct = default)
+    public async Task<bool> PrescribeTreatmentItemAsync(int id, List<CreatePrescribedTreatmentDto> dto, CancellationToken ct)
     {
         _httpClient.EnsureAuthHeader();
-    
+
         try
         {
-            var response = await _httpClient.PostAsJsonAsync($"api/PrescribedTreatments/{patientId}", dtos, ct);
+            var response = await _httpClient.PostAsJsonAsync($"api/PrescribedTreatments/{id}", dto, ct);
             return response.IsSuccessStatusCode;
         }
         catch (OperationCanceledException)

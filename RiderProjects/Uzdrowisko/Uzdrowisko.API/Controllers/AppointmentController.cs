@@ -5,23 +5,26 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.JsonWebTokens;
 using SharedStructures.Dtos.Appointment;
+using SharedStructures.Dtos.PrescribedTreatments;
 using SharedStructures.Dtos.Treatment;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
+using SharedStructures.Dtos.PrescribedTreatments;
 
 namespace Uzdrowisko.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AppointmentController: ControllerBase
+public class AppointmentController : ControllerBase
 {
     private readonly UzdrowiskoDbContext _dbContext;
-    
-    public AppointmentController(UzdrowiskoDbContext dbContext)
-        {
-        _dbContext = dbContext;
-        }
+    private readonly Scheduler _scheduler;
 
+    public AppointmentController(UzdrowiskoDbContext dbContext, Scheduler scheduler)
+    {
+        _dbContext = dbContext;
+        _scheduler = scheduler;
+    }
     [HttpGet]
     public async Task<ActionResult<List<AppointmentResponseDto>>> GetAllAppointments()
     {
