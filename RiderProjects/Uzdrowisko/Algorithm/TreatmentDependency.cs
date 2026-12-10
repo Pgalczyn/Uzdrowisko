@@ -1,26 +1,44 @@
+using System.Text.RegularExpressions;
+
 namespace Algorithm;
 
 public class TreatmentDependency
 {
-    public string DbFlag { get; set; }
-    public DependencyType Type { get; set; }
-    public string Target { get; set; }
-    public int Id { get; set; }
+    private static readonly Regex SingleFlagRegex = new(@"^\d+_(G|S)_\d+$", RegexOptions.Compiled);
+    public string DbFlag { get; }
+    public DependencyType DependencyType { get; }
+    public string TargetType { get; }
+    public int TargetId { get; }
 
     public TreatmentDependency(string dbFlag)
     {
         DbFlag = dbFlag;
 
-        (Type, Target, Id) = ParseDependencyParameters(dbFlag);
+        (DependencyType, TargetType, TargetId) = ParseDependencyParameters(dbFlag);
     }
 
     public override string ToString()
     {
         return DbFlag;
     }
-
-    public static (DependencyType type, string target, int id) ParseDependencyParameters(string dbFlag)
+    
+    private static void ValidateFlag(string? rawFlag)
     {
+        if (string.IsNullOrWhiteSpace(rawFlag))
+        {
+            return;
+        }
+
+        if (SingleFlagRegex.IsMatch(rawFlag))
+        {
+            throw new ArgumentException("Flag is invalid");
+        }
+    }
+
+    public static (DependencyType dependencyType, string targetType, int targetId) ParseDependencyParameters(string dbFlag)
+    {
+        ValidateFlag(dbFlag);
+        
         string[] parameters = dbFlag.Split('_');
 
         if (!int.TryParse(parameters[0], out int typeValue) ||
@@ -29,17 +47,12 @@ public class TreatmentDependency
             throw new ArgumentException("Invalid dependency type");
         }
 
-        DependencyType type = (DependencyType)typeValue;
+        DependencyType dependencyType = (DependencyType)typeValue;
 
-        string target = parameters[1];
+        string targetType = parameters[1];
 
-        if (target != "S" && target != "G")
-        {
-            throw new ArgumentException("Invalid Flag: second flag parameter must be 'S' or 'G'");
-        }
+        int targetId = int.Parse(parameters[2]);
 
-        int id = int.Parse(parameters[2]);
-
-        return (type, target, id);
+        return (dependencyType, targetType, targetId);
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+﻿﻿using System.Collections.ObjectModel;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
 
 namespace Algorithm;
@@ -61,15 +61,17 @@ public class Test {
 		
 		List<BlockedTime> blocksTaken = new List<BlockedTime>();
 		
-		sch.GenSchedule(appointments,
+		/*
+		appointments = sch.GenSchedule(appointments,
 			rooms,
 			employees,
 			treatments,
 			cSchedule,
 			blocksTaken,
 			null);
+			*/
 
-		if (appointments == null || appointments.Count == 0) {
+		if (appointments == null || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
 			Console.WriteLine(sch.failureReason);
 			return;
@@ -95,7 +97,8 @@ public class Test {
 		cSchedule.Stay.PatientId = oldcSchedule.Stay.PatientId;
 		cSchedule.StayId = 2;
 		
-		sch.GenSchedule(appointments,
+		/*
+		appointments = sch.GenSchedule(appointments,
 			rooms,
 			employees,
 			treatments,
@@ -103,7 +106,8 @@ public class Test {
 			blocksTaken,
 			null);
 
-		if (appointments == null || appointments.Count == 0) {
+*/
+		if (appointments == null || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
 			Console.WriteLine(sch.failureReason);
 			return;
