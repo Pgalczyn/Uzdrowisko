@@ -6,6 +6,8 @@ using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SharedStructures.Dtos.Appointment;
+using SharedStructures.Dtos.Schedule;
+using SharedStructures.Enums;
 using Uzdrowisko.DesktopUI.Models;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
 using Uzdrowisko.DesktopUI.Services.Common;
@@ -21,20 +23,17 @@ public class GenScheduleService : IGenSchedule
         _httpClient = httpClient;
     }
 
-    public async Task<(bool IsSuccess, string? ErrorMessage)> GenScheduleResultAsync(int patientId, List<int> treatmentIds, CancellationToken ct = default)
+    public async Task<(bool IsSuccess, string? ErrorMessage)> GenScheduleResultAsync(int patientId, List<int> treatmentIds,CostEvaluator costEvaluator, CancellationToken ct = default)
     {
-        // _httpClient.EnsureAuthHeader();
+        _httpClient.EnsureAuthHeader();
 
+        var requestDto = new CostFunctionDto
+        {
+            Evaluator = costEvaluator
+        };
         try
         {
-            // Tworzymy prosty obiekt (payload), który wyślemy w ciele żądania do API
-            var requestData = new
-            {
-                PatientId = patientId,
-                TreatmentIds = treatmentIds
-            };
-
-            var response = await _httpClient.GetAsync($"api/GenSchedule/{patientId}", ct);
+            var response = await _httpClient.PostAsJsonAsync($"api/GenSchedule/{patientId}",requestDto, ct);
 
             if (response.IsSuccessStatusCode)
             {

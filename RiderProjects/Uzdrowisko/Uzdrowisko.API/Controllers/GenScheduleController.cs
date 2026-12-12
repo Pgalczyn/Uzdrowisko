@@ -1,7 +1,10 @@
 using Algorithm;
+using Algorithm.PlanCostEvaluators;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SharedStructures.Dtos.Appointment;
+using SharedStructures.Dtos.Schedule;
+using SharedStructures.Enums;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
 
@@ -21,7 +24,7 @@ public class GenScheduleController: ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetScheduleByEmployeeId(int id)
+    public async Task<IActionResult> GetScheduleByEmployeeId([FromBody] CostFunctionDto costEvaluator ,int id)
     {
         var patient =await _dbContext.Patients.FindAsync(id);
         if (patient == null)
@@ -86,7 +89,17 @@ public class GenScheduleController: ControllerBase
         
         var existingAppointmentIds = patientSchedule.Appointments.Select(a => a.Id).ToHashSet();
 
-        _scheduler.GenSchedule(appointments,rooms,employees,prescribedTreatments,patientSchedule,blocksTaken,null);
+        PlanCostEvaluator evaluator = costEvaluator.Evaluator switch
+        {
+            CostEvaluator.Clustered => new ClusteredEvaluator(),
+            CostEvaluator.ClusteredWithUniformDays => new ClusteredWithUniformDaysEvaluator(),
+            CostEvaluator.Evening => new EveningEvaluator(),
+            CostEvaluator.Morning => new MorningEvaluator(),
+            _ => new UniformEvaluator()
+        };
+        
+
+        _scheduler.GenSchedule(appointments,rooms,employees,prescribedTreatments,patientSchedule,blocksTaken,evaluator);
 
         if (_scheduler.failureReason == "No failure")
         {
@@ -94,18 +107,18 @@ public class GenScheduleController: ControllerBase
             
             var response = patientSchedule.Appointments
                 .Where(a => !existingAppointmentIds.Contains(a.Id))
-                .Select(a => new
+                .Select(a => new AppointmentResponseDto
                 {
-                    a.Id,
-                    a.ScheduleId,
-                    a.TreatmentId,
-                    a.EmployeeId,
-                    a.RoomId,
-                    a.Date,
-                    a.TimeFrom,
-                    a.TimeTo,
-                    a.Status,
-                    a.Notes
+                    Id = a.Id,
+                    ScheduleId = a.ScheduleId,
+                    TreatmentId = a.TreatmentId,
+                    EmployeeId = a.EmployeeId,
+                    RoomId = a.RoomId,
+                    Date = a.Date,
+                    TimeFrom = a.TimeFrom,
+                    TimeTo = a.TimeTo,
+                    Status = a.Status,
+                    Notes = a.Notes
                 }).ToList();
         
             return Ok(response);
@@ -161,26 +174,24 @@ public class GenScheduleController: ControllerBase
             date.AddDays(1)
         );
 
-        var response = possibleSlots.Select(a => new
+        var response = possibleSlots.Select(a => new AppointmentResponseDto
         {
-            a.Id,
-            a.ScheduleId,
-            a.TreatmentId,
-            a.EmployeeId,
-            a.RoomId,
-            a.Date,
-            a.TimeFrom,
-            a.TimeTo,
-            a.Status,
-            a.Notes
+            Id = a.Id,
+            ScheduleId = a.ScheduleId,
+            TreatmentId = a.TreatmentId,
+            EmployeeId = a.EmployeeId,
+            RoomId = a.RoomId,
+            Date = a.Date,
+            TimeFrom = a.TimeFrom,
+            TimeTo = a.TimeTo,
+            Status = a.Status,
+            Notes = a.Notes
         }).ToList();
 
         return Ok(response);
     }
     [HttpPost("book-selected/{patientId:int}")]
-    public async Task<IActionResult> BookSelectedAppointments(
-        int patientId,
-        [FromBody] List<CreateAppointmentDto> selectedAppointments)
+    public async Task<IActionResult> BookSelectedAppointments(int patientId, [FromBody] List<CreateAppointmentDto> selectedAppointments)
     {
         if (selectedAppointments == null || !selectedAppointments.Any())
         {
