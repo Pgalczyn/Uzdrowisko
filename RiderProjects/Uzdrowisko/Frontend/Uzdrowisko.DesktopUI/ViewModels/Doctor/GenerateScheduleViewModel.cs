@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SharedStructures.Dtos.PrescribedTreatments;
+using SharedStructures.Enums;
 using Uzdrowisko.DesktopUI.Models;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
 
@@ -168,8 +169,9 @@ public partial class GenerateScheduleViewModel : ViewModelBase
                 .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
                 .ToList();
 
-            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds);
-
+            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,CostEvaluator.Clustered,ct);
+            Console.WriteLine(errorMessage);
+            Console.WriteLine(isSuccess);
             if (isSuccess)
             {
                 StatusMessage = null;

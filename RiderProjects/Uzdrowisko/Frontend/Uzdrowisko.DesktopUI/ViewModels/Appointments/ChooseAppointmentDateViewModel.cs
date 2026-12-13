@@ -124,7 +124,7 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
             var dateOnly = DateOnly.FromDateTime(SelectedDate.Value);
 
             var availableSlots = await _genScheduleService.GetPossibleAppointmentsAsync(
-                patientId, treatmentId, dateOnly, ct);
+                treatmentId, dateOnly, ct);
 
             if (ct.IsCancellationRequested) return;
 
@@ -158,6 +158,7 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
     public void CloseDialog()
     {
         IsDialogVisible = false;
+        GoBack();
     }
 
     [RelayCommand]
@@ -193,6 +194,7 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
             var ct = _cts.Token;
 
             StatusMessage = "Rezerwowanie wybranych terminów...";
+            
 
             var chosenAppointments = SelectedPrescribedTreatments
                 .Select(t => t.ChosenAppointment!)
@@ -204,7 +206,7 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
             }
 
             var (isSuccess, errorMessage) = await _genScheduleService.BookSelectedAppointmentsAsync(
-                patientId, chosenAppointments, ct);
+                chosenAppointments, ct);
             var now = DateTime.Now;
             var transactionDtos = chosenAppointments
                 .Select(t => new CreateTransactionDto
@@ -213,7 +215,6 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
                     StartOfTreatment = now,
                     EndOfTreatment = now,
                     IsPaid = false,
-                    PatientId = patientId,
                     // Price = (int)(t.Price * t.Quantity),
                     TreatmentId = t.TreatmentId
                 })

@@ -61,7 +61,7 @@ public class TreatmentController: ControllerBase
 
 
     [HttpGet("{id}")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<TreatmentResponseDto>> GetTreatmentById(int id)
     {
         var treatment = await _dbContext.Treatments
@@ -104,7 +104,7 @@ public class TreatmentController: ControllerBase
         return NoContent();
     }
     [HttpGet]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<List<TreatmentResponseDto>>> GetAllTreatments()
     {
         var treatments = await _dbContext.Treatments

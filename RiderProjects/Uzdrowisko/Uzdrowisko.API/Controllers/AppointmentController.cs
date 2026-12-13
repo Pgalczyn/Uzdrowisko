@@ -28,7 +28,7 @@ public class AppointmentController : ControllerBase
         _scheduler = scheduler;
     }
     [HttpGet]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<List<AppointmentResponseDto>>> GetAllAppointments()
     {
         var appointments = await _dbContext.Appointments
@@ -104,7 +104,7 @@ public class AppointmentController : ControllerBase
         return CreatedAtAction(nameof(GetAppointmentById), new { id = newAppointment.Id }, response);
 }
     [HttpGet("{id}")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<AppointmentResponseDto>> GetAppointmentById(int id)
     {
         var appointment = await _dbContext.Appointments

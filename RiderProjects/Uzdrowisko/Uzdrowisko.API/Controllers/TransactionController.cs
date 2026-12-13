@@ -47,7 +47,7 @@ public class TransactionController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Pacjent")]
+    // [Authorize(Roles = "Pacjent")]
     public async Task<ActionResult<TransactionResponseDto>> CreateTransaction(
         [FromBody] CreateTransactionDto createTransactionDto)
     {   

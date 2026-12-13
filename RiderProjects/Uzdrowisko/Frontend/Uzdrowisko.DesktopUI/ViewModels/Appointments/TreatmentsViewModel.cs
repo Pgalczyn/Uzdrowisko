@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SharedStructures.Dtos.PrescribedTreatments;
 using SharedStructures.Dtos.Transaction;
+using SharedStructures.Enums;
 using Uzdrowisko.DesktopUI.Models;
 using Uzdrowisko.DesktopUI.Services;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
@@ -42,6 +43,7 @@ public partial class TreatmentsViewModel : ViewModelBase
     private void CloseDialog()
     {
         IsDialogVisible = false;
+        GoBack();
     }
 
     public TreatmentsViewModel(ITreatmentService treatmentService ,IAppointmentService appointmentService, IGenSchedule genScheduleService,IPrescribedTreatmentService prescribedTreatmentService,ITransactionsService transactionsService,Action<ViewModelBase> navigateTo)
@@ -193,7 +195,9 @@ public partial class TreatmentsViewModel : ViewModelBase
                 .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
                 .ToList();
 
-            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds);
+            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,CostEvaluator.Clustered,ct);
+            Console.WriteLine(errorMessage);
+            Console.WriteLine(isSuccess);
             var now = DateTime.Now;
 
             var transactionDtos = SelectedTreatments
@@ -203,7 +207,6 @@ public partial class TreatmentsViewModel : ViewModelBase
                     StartOfTreatment = now,
                     EndOfTreatment = now,
                     IsPaid = false,
-                    PatientId = patientId,
                     Price = (int)(t.Price * t.Quantity),
                     TreatmentId = t.TreatmentId
                 })

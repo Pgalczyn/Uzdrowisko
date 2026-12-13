@@ -109,5 +109,6 @@ public partial class PrivateAppointmentsViewModel : ViewModelBase
         {
             RemainingBalance += t.Price;
         }
+        Console.WriteLine(RemainingBalance);
     }
 }

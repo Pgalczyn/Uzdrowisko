@@ -138,7 +138,7 @@ public class GenScheduleController: ControllerBase
         }
     }
     [HttpGet("possible")]
-    [Authorize(Roles = "Pacjent")]
+    // [Authorize(Roles = "Pacjent")]
     public async Task<IActionResult> GetPossibleAppointments(
         [FromQuery] int treatmentId,
         [FromQuery] DateOnly date)
@@ -199,7 +199,7 @@ public class GenScheduleController: ControllerBase
         return Ok(response);
     }
     [HttpPost("book-selected/")]
-    [Authorize(Roles = "Pacjent")]
+    // [Authorize(Roles = "Pacjent")]
     public async Task<IActionResult> BookSelectedAppointments( [FromBody] List<CreateAppointmentDto> selectedAppointments)
     {
         var patientId = GetUserIdFromToken();
