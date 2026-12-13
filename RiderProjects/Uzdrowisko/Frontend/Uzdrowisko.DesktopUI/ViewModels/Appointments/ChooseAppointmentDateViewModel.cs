@@ -119,22 +119,33 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
 
         try
         {
-            var patientId = UserSession.UserId;
             var treatmentId = SelectedTreatment.TreatmentId;
             var dateOnly = DateOnly.FromDateTime(SelectedDate.Value);
+            var current = SelectedTreatment;
 
-            var availableSlots = await _genScheduleService.GetPossibleAppointmentsAsync(
+            var available = await _genScheduleService.GetPossibleAppointmentsAsync(
                 treatmentId, dateOnly, ct);
 
             if (ct.IsCancellationRequested) return;
+
+            var busy = SelectedPrescribedTreatments
+                .Where(t => t != current
+                            && t.ChosenAppointment is not null
+                            && t.ChosenDate?.Date == SelectedDate.Value.Date)
+                .Select(t => t.ChosenAppointment!)
+                .ToList();
+
+            var availableSlots = available
+                .Where(s => !busy.Any(b => s.TimeFrom < b.TimeTo && b.TimeFrom < s.TimeTo))
+                .ToList();
 
             foreach (var slot in availableSlots)
             {
                 TreatmentTimes.Add(slot);
             }
 
-            var chosen = SelectedTreatment.ChosenAppointment;
-            if (chosen is not null && SelectedTreatment.ChosenDate?.Date == SelectedDate.Value.Date)
+            var chosen = current.ChosenAppointment;
+            if (chosen is not null && current.ChosenDate?.Date == SelectedDate.Value.Date)
             {
                 SelectedTime = TreatmentTimes.FirstOrDefault(t => t.TimeRangeDisplay == chosen.TimeRangeDisplay);
             }
@@ -197,13 +208,9 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
             
 
             var chosenAppointments = SelectedPrescribedTreatments
-                .Select(t => t.ChosenAppointment!)
+                .Select(t => t.ChosenAppointment)
                 .ToList();
-            foreach (var slot in chosenAppointments)
-            {
-                if (slot.ScheduleId <= 0)
-                    slot.ScheduleId = 1;
-            }
+            
 
             var (isSuccess, errorMessage) = await _genScheduleService.BookSelectedAppointmentsAsync(
                 chosenAppointments, ct);
