@@ -20,7 +20,7 @@ public class PrescribedTreatmentsController: ControllerBase
     }
 
     [HttpPost("{patientId:int}")]
-    // [Authorize(Roles = "Lekarz")]
+    [Authorize(Roles = "Lekarz")]
     public async Task<IActionResult> PrescribeTreatments([FromBody] List<CreatePrescribedTreatmentDto> prescribedTreatmentDtoList,int patientId)
     {
         if (prescribedTreatmentDtoList == null || !prescribedTreatmentDtoList.Any())

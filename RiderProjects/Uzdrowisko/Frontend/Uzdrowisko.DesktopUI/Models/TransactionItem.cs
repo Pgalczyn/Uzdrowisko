@@ -25,7 +25,7 @@ public class TransactionItem
 
     public string PriceDisplay => $"{Price:F2} zł";
 
-    public string DateDisplay => Date.ToString("dd.MM.yyyy HH:mm");
+    public string DateDisplay => Date.ToString("dd.MM.yyyy");
 
     public string TreatmentTimeDisplay => $"{StartOfTreatment:HH:mm} - {EndOfTreatment:HH:mm}";
 

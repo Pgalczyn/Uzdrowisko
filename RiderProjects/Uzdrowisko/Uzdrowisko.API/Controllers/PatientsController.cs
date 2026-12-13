@@ -74,7 +74,7 @@ public class PatientsController : ControllerBase
         return CreatedAtAction(nameof(GetPatientById), new { id = newPatient.Id }, responseDto);
     }
     [HttpGet]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz,Admin")]
     public async Task<ActionResult<List<PatientResponseDto>>> GetAllPatients()
     {
         var patient = await _dbContext.Patients

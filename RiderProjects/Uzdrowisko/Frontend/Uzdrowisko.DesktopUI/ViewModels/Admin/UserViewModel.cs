@@ -21,15 +21,17 @@ public partial class UserViewModel : ViewModelBase
     [ObservableProperty] private bool _isDialogVisible;
     [ObservableProperty] private PatientItem? _selectedPatient;
     private Action<PatientItem> _goToEdit;
+    private Action<PatientItem> _goToPendingPayments;
 
     public ObservableCollection<PatientItem> PatientListItemDtos { get; } = new();
 
-    public UserViewModel(IPatientService service, Action goBack, Action goToRegister, Action<PatientItem> goToEdit)
+    public UserViewModel(IPatientService service, Action goBack, Action goToRegister, Action<PatientItem> goToPendingPayments,Action<PatientItem> goToEdit)
     {
         _patientService = service;
         _goBack = goBack;
         _goToRegister = goToRegister;
         _goToEdit = goToEdit;
+        _goToPendingPayments = goToPendingPayments;
         _ = LoadAllUsersAsync();
     }
 
@@ -106,4 +108,7 @@ public partial class UserViewModel : ViewModelBase
 
     [RelayCommand]
     private void GoToRegister() => _goToRegister();
+
+    [RelayCommand]
+    private void GoToPendingPayments(PatientItem patientItem) => _goToPendingPayments(patientItem);
 }

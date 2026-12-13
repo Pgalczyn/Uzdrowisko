@@ -14,18 +14,30 @@ public partial class AdminViewModel : ViewModelBase
     private readonly Action<ViewModelBase> _navigateTo;
     private readonly ITreatmentService  _treatmentService;
     private readonly IStayService _stayService;
+    private ITransactionsService _transactionService;
+    private IAppointmentService _appointmentService;
+    private IGenSchedule _genScheduleService;
+    private IPrescribedTreatmentService _prescribedTreatmentService;
 
     public AdminViewModel(
         IPatientService patientService, 
         IEmployeeService employeeService,
         ITreatmentService treatmentService,
         IStayService stayService,
+        ITransactionsService transactionsService,
+        IAppointmentService appointmentService,
+        IGenSchedule genScheduleService,
+        IPrescribedTreatmentService prescribedTreatmentService,
         Action<ViewModelBase> navigateTo)
     {
         _patientService = patientService;
         _employeeService = employeeService;
         _treatmentService = treatmentService;
         _stayService = stayService;
+        _transactionService = transactionsService;
+        _appointmentService = appointmentService;
+        _genScheduleService = genScheduleService;
+        _prescribedTreatmentService = prescribedTreatmentService;
         _navigateTo = navigateTo;
         
     }
@@ -41,7 +53,7 @@ public partial class AdminViewModel : ViewModelBase
     [RelayCommand] 
     private void OpenUserView() 
     {
-        _navigateTo(new UserViewModel(
+        _navigateTo?.Invoke(new UserViewModel(
             _patientService, 
             () => _navigateTo(this), 
         
@@ -50,6 +62,14 @@ public partial class AdminViewModel : ViewModelBase
                 _stayService,
                 () => OpenUserView() 
             )),
+            (selectedPatient) => _navigateTo(new PendingPaymentsViewModel(
+                    selectedPatient,
+                    _treatmentService,
+                    _appointmentService,
+                    _genScheduleService,
+                    _prescribedTreatmentService,
+                    _transactionService,
+                    ()=>OpenUserView())),
             (selectedPatient) => _navigateTo(new UpdateUserViewModel(
                 selectedPatient,
                 _patientService, 
@@ -76,16 +96,19 @@ public partial class AdminViewModel : ViewModelBase
             ))
         ));
     }
-    [RelayCommand] 
-    private void OpenEditTreatmentsView() 
+
+    [RelayCommand]
+    private void OpenEditTreatmentsView()
     {
         _navigateTo(new EditTreatmentsViewModel(
-            _treatmentService, 
+            _treatmentService,
             _navigateTo,
-        
+
             () => _navigateTo(this)
-            
+
         ));
     }
+    
+    
     
 }

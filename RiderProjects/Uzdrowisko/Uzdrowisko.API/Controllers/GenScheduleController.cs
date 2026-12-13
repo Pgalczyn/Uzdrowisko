@@ -148,7 +148,7 @@ public class GenScheduleController: ControllerBase
         }
     }
     [HttpGet("possible")]
-    // [Authorize(Roles = "Pacjent")]
+    [Authorize(Roles = "Pacjent")]
     public async Task<IActionResult> GetPossibleAppointments(
         [FromQuery] int treatmentId,
         [FromQuery] DateOnly date)

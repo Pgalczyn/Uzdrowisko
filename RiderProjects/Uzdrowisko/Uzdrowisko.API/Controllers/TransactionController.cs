@@ -46,9 +46,43 @@ public class TransactionController : ControllerBase
         
         return Ok(transactions);
     }
+    [HttpPatch("{id:int}/paid")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa, Admin")]
+    public async Task<ActionResult<TransactionResponseDto>> MarkTransactionAsPaidOff(int id)
+    {
+        var transaction = await _dbContext.Transactions
+            .Include(t => t.Treatment)
+            .FirstOrDefaultAsync(t => t.Id == id);
+
+        if (transaction is null)
+        {
+            return NotFound($"Transakcja o Id {id} nie istnieje");
+        }
+
+        if (!transaction.IsPaid)
+        {
+            transaction.IsPaid = true;
+            await _dbContext.SaveChangesAsync();
+        }
+
+        return Ok(new TransactionResponseDto
+        {
+            Id = transaction.Id,
+            TreatmentId = transaction.TreatmentId,
+            TreatmentName = transaction.Treatment.Name,
+            PatientId = transaction.PatientId,
+            Price = transaction.Price,
+            Date = transaction.Date,
+            StartOfTreatment = transaction.StartOfTreatment,
+            EndOfTreatment = transaction.EndOfTreatment,
+            IsPaid = true,
+            IsActive = false
+        });
+    }
+    
 
     [HttpPost]
-    // [Authorize(Roles = "Pacjent")]
+    [Authorize(Roles = "Pacjent")]
     
     public async Task<ActionResult<TransactionResponseDto>> CreateTransaction(
         [FromBody] CreateTransactionDto createTransactionDto)

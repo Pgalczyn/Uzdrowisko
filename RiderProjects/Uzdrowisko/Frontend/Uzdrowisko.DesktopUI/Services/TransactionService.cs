@@ -65,4 +65,30 @@ public class TransactionService : ITransactionsService
         }
         
     }
+
+    public async Task<bool> MarkTransactionAsPaidOff(int transactionId, CancellationToken ct = default)
+    {
+        _httpClient.EnsureAuthHeader();
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Patch, $"api/Transaction/{transactionId}/paid");
+            var response = await _httpClient.SendAsync(request, ct);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                Console.WriteLine($"{(int)response.StatusCode} {await response.Content.ReadAsStringAsync(ct)}");
+            }
+
+            return response.IsSuccessStatusCode;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (HttpRequestException)
+        {
+            return false;
+        }
+    }
 }
