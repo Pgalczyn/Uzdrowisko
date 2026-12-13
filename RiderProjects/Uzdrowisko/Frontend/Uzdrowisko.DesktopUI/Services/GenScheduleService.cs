@@ -63,13 +63,13 @@ public class GenScheduleService : IGenSchedule
             return (false, $"Wystąpił nieoczekiwany błąd po stronie aplikacji: {ex.Message}");
         }
     }
-    public async Task<List<AppointmentItem>> GetPossibleAppointmentsAsync(int patientId, int treatmentId, DateOnly date, CancellationToken ct = default)
+    public async Task<List<AppointmentItem>> GetPossibleAppointmentsAsync(int treatmentId, DateOnly date, CancellationToken ct = default)
     {
         _httpClient.EnsureAuthHeader();
 
         var dateStr = date.ToString("yyyy-MM-dd");
         var response = await _httpClient.GetAsync(
-            $"api/GenSchedule/possible?patientId={patientId}&treatmentId={treatmentId}&date={dateStr}", ct);
+            $"api/GenSchedule/possible?treatmentId={treatmentId}&date={dateStr}", ct);
         if (!response.IsSuccessStatusCode)
         {
             return new List<AppointmentItem>();
@@ -79,14 +79,13 @@ public class GenScheduleService : IGenSchedule
 
     }
     public async Task<(bool IsSuccess, string? ErrorMessage)> BookSelectedAppointmentsAsync(
-        int patientId,
         List<AppointmentItem> appointments,
         CancellationToken ct = default)
     {
         _httpClient.EnsureAuthHeader();
 
         var response = await _httpClient.PostAsJsonAsync(
-            $"api/GenSchedule/book-selected/{patientId}",
+            $"api/GenSchedule/book-selected/",
             appointments,
             ct);
 

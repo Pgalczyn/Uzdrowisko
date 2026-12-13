@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SharedStructures.Dtos.Stay;
@@ -19,6 +20,7 @@ public class StaysController : ControllerBase
         }
     
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<StayResponseDto>> GetStayById(int id)
     {
         var stay = await _dbContext.Stays
@@ -47,6 +49,7 @@ public class StaysController : ControllerBase
     
     
     [HttpGet]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<List<StayResponseDto>>> GetAllStays()
     {
         var stay = await _dbContext.Stays
@@ -69,6 +72,7 @@ public class StaysController : ControllerBase
 
     }
     [HttpPatch("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<IActionResult> PatchStay(int id, [FromBody] UpdateStayDto stayDto)
     {
         var stay = await _dbContext.Stays.FirstOrDefaultAsync(t => t.Id == id);
@@ -101,6 +105,7 @@ public class StaysController : ControllerBase
         return NoContent();
     }
     [HttpPost]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<IActionResult> CreateStay([FromBody] CreateStayDto stayDto)
     {
         if (stayDto.DateTo < stayDto.DateFrom)

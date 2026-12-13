@@ -1,5 +1,8 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.JsonWebTokens;
 using SharedStructures.Dtos.Transaction;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
@@ -19,6 +22,7 @@ public class TransactionController : ControllerBase
         }
 
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<List<TransactionResponseDto>>> GetTransactionsByPatientId(int id)
     {
         var transactions = await _dbContext.Transactions
@@ -43,18 +47,25 @@ public class TransactionController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Pacjent")]
     public async Task<ActionResult<TransactionResponseDto>> CreateTransaction(
         [FromBody] CreateTransactionDto createTransactionDto)
     {   
-        var patient  = await _dbContext.Patients.FindAsync(createTransactionDto.PatientId);
+        var patientId = GetUserIdFromToken();
+        
+        if (patientId is null)
+        {
+            return Unauthorized("Brak identyfikatora pacjenta.");
+        }
+        var patient  = await _dbContext.Patients.FindAsync(patientId);
         if (patient is null)
         {
-            return NotFound($"Pacjent o Id {createTransactionDto.PatientId} nie istnieje");
+            return NotFound($"Pacjent o Id {patientId} nie istnieje");
         }
 
         var newTransaction = new Transactions
         {
-            PatientId = createTransactionDto.PatientId,
+            PatientId = patientId.Value,
             TreatmentId = createTransactionDto.TreatmentId,
             Price = createTransactionDto.Price,
             Date = createTransactionDto.Date,
@@ -80,6 +91,13 @@ public class TransactionController : ControllerBase
         };
         
         return Ok(responseDto);
+    }
+    
+    private int? GetUserIdFromToken()
+    {
+        var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                      User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        return int.TryParse(idClaim, out var userId) ? userId : null;
     }
     
 }

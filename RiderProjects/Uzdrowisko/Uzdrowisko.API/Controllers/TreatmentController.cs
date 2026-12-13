@@ -20,7 +20,7 @@ public class TreatmentController: ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<TreatmentResponseDto>> CreateTreatment(
         [FromBody] CreateTreatmentDto createTreatmentDto)
     {
@@ -61,6 +61,7 @@ public class TreatmentController: ControllerBase
 
 
     [HttpGet("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<TreatmentResponseDto>> GetTreatmentById(int id)
     {
         var treatment = await _dbContext.Treatments
@@ -87,7 +88,7 @@ public class TreatmentController: ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> DeleteTreatmentById(int id)
     {
         var treatment = await _dbContext.Treatments.FindAsync(id);
@@ -103,6 +104,7 @@ public class TreatmentController: ControllerBase
         return NoContent();
     }
     [HttpGet]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<List<TreatmentResponseDto>>> GetAllTreatments()
     {
         var treatments = await _dbContext.Treatments
@@ -126,6 +128,8 @@ public class TreatmentController: ControllerBase
 
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+
     public async Task<IActionResult> PatchTreatment(int id, [FromBody] UpdateTreatmentDto treatmentDto)
     {
         var treatment = await _dbContext.Treatments.FirstOrDefaultAsync(t => t.Id == id);

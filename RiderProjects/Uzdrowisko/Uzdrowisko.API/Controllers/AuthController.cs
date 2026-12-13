@@ -51,7 +51,7 @@ public class AuthController : ControllerBase
             { 
                 user = patient;
                 userId = patient.Id;
-                userRole = "Kuracjusz";
+                userRole = "Pacjent";
                 userFullName = $"{patient.Name} {patient.Surname}";
                 
             }

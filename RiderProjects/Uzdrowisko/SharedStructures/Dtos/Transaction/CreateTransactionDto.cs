@@ -8,8 +8,6 @@ public class CreateTransactionDto
     [Required(ErrorMessage = "Wskazanie zabiegu jest wymagane.")]
     [Range(1, int.MaxValue, ErrorMessage = "Nieprawidłowy identyfikator zabiegu.")]
     public int TreatmentId { get; set; }
-    [Required]
-    public int PatientId { get; set; }
     
     [Required(ErrorMessage = "Podanie ceny jest wymagane.")]
     [Range(0, int.MaxValue, ErrorMessage = "Cena transakcji nie może być ujemna.")]

@@ -1,7 +1,10 @@
+using System.Security.Claims;
 using Algorithm;
 using Algorithm.PlanCostEvaluators;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.JsonWebTokens;
 using SharedStructures.Dtos.Appointment;
 using SharedStructures.Dtos.Schedule;
 using SharedStructures.Enums;
@@ -24,6 +27,7 @@ public class GenScheduleController: ControllerBase
     }
 
     [HttpGet("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<IActionResult> GetScheduleByEmployeeId([FromBody] CostFunctionDto costEvaluator ,int id)
     {
         var patient =await _dbContext.Patients.FindAsync(id);
@@ -133,11 +137,14 @@ public class GenScheduleController: ControllerBase
         }
     }
     [HttpGet("possible")]
+    [Authorize(Roles = "Pacjent")]
     public async Task<IActionResult> GetPossibleAppointments(
-        [FromQuery] int patientId,
         [FromQuery] int treatmentId,
         [FromQuery] DateOnly date)
     {
+        var patientId = GetUserIdFromToken();
+        
+        
         var treatment = await _dbContext.Treatments.FindAsync(treatmentId);
         if (treatment == null)
         {
@@ -190,9 +197,12 @@ public class GenScheduleController: ControllerBase
 
         return Ok(response);
     }
-    [HttpPost("book-selected/{patientId:int}")]
-    public async Task<IActionResult> BookSelectedAppointments(int patientId, [FromBody] List<CreateAppointmentDto> selectedAppointments)
+    [HttpPost("book-selected/")]
+    [Authorize(Roles = "Pacjent")]
+    public async Task<IActionResult> BookSelectedAppointments( [FromBody] List<CreateAppointmentDto> selectedAppointments)
     {
+        var patientId = GetUserIdFromToken();
+
         if (selectedAppointments == null || !selectedAppointments.Any())
         {
             return BadRequest("Brak wybranych terminów.");
@@ -224,5 +234,12 @@ public class GenScheduleController: ControllerBase
         await _dbContext.SaveChangesAsync();
 
         return Ok();
+    }
+    
+    private int? GetUserIdFromToken()
+    {
+        var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                      User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        return int.TryParse(idClaim, out var userId) ? userId : null;
     }
 }

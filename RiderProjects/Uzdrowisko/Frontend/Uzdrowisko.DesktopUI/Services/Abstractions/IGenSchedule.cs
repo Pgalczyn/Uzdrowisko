@@ -11,10 +11,9 @@ public interface IGenSchedule
 {
     Task<(bool IsSuccess, string? ErrorMessage)> GenScheduleResultAsync(int patientId, List<int> treatmentIds,CostEvaluator costEvaluator, CancellationToken ct = default);
 
-    Task<List<AppointmentItem>> GetPossibleAppointmentsAsync(int patientId, int treatmentId, DateOnly date,
+    Task<List<AppointmentItem>> GetPossibleAppointmentsAsync(int treatmentId, DateOnly date,
         CancellationToken ct = default);
     Task<(bool IsSuccess, string? ErrorMessage)> BookSelectedAppointmentsAsync(
-        int patientId,
         List<AppointmentItem> appointments,
         CancellationToken ct = default);
 }

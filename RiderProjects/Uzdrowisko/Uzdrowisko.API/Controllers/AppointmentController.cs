@@ -27,6 +27,7 @@ public class AppointmentController : ControllerBase
         _scheduler = scheduler;
     }
     [HttpGet]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<List<AppointmentResponseDto>>> GetAllAppointments()
     {
         var appointments = await _dbContext.Appointments
@@ -56,6 +57,7 @@ public class AppointmentController : ControllerBase
     }
     
     [HttpPost]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<AppointmentResponseDto>> CreateTreatment(
         [FromBody] CreateAppointmentDto createAppointmentDto)
     {
@@ -101,6 +103,7 @@ public class AppointmentController : ControllerBase
         return CreatedAtAction(nameof(GetAppointmentById), new { id = newAppointment.Id }, response);
 }
     [HttpGet("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<AppointmentResponseDto>> GetAppointmentById(int id)
     {
         var appointment = await _dbContext.Appointments
@@ -136,6 +139,7 @@ public class AppointmentController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<IActionResult> DeleteAppointmentById(int id)
     {
         var appointment = await _dbContext.Appointments.FindAsync(id);
@@ -151,6 +155,7 @@ public class AppointmentController : ControllerBase
         return NoContent();
     }
 
+    /*
     [HttpGet("/PrivateTreatments/")]
     [Authorize(Roles = "Patient")]
     public async Task<ActionResult<AppointmentResponseDto>> GetPatientPrivateTreatmentById([FromBody] List<CreatePrescribedTreatmentDto> prescribedTreatmentsDtos)
@@ -262,9 +267,11 @@ public class AppointmentController : ControllerBase
                       User.FindFirstValue(JwtRegisteredClaimNames.Sub);
         return int.TryParse(idClaim, out var userId) ? userId : null;
     }
+    */
 
 
     [HttpPost("reschedule-flood")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> RescheduleAllAppointmentsFlood([FromBody] FloodDto  floodDto)
     {
         await using var transaction = await _dbContext.Database.BeginTransactionAsync();

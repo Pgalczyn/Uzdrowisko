@@ -25,7 +25,7 @@ public class EmployeeController: ControllerBase
         }
 
     [HttpPost("register")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<EmployeeResponseDto>> RegisterEmployee([FromBody] RegisterEmployeeDto  registerDto)
     {
         if (!string.IsNullOrWhiteSpace(registerDto.Email))
@@ -90,6 +90,7 @@ public class EmployeeController: ControllerBase
     }
     
     [HttpGet]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<List<EmployeeResponseDto>>> GetAllEmployees()
     {
         var employee = await _dbContext.Employees
@@ -119,6 +120,7 @@ public class EmployeeController: ControllerBase
     
     
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<EmployeeResponseDto>> GetEmployeeById(int id)
     {
         var employee = await _dbContext.Employees
@@ -150,7 +152,7 @@ public class EmployeeController: ControllerBase
     }
     
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> DeleteEmployeeById(int id)
     {
         var employee = await _dbContext.Employees.FindAsync(id);
@@ -167,6 +169,7 @@ public class EmployeeController: ControllerBase
     }
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> PatchEmployee(int id, [FromBody] UpdateEmployeeDto patchDto)
     {
         var employee = await _dbContext.Employees.FirstOrDefaultAsync(p => p.Id == id); 

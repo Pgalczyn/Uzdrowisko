@@ -23,8 +23,6 @@ public class MenuController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<MenuDto>> GetMenu()
     {
-        Console.WriteLine("\n---> [BACKEND] Ktoś właśnie zapytał o menu! <---");
-
         
         var today = DateOnly.FromDateTime(DateTime.Now);
         var cacheKey = $"Menu_{today:yyyy-MM-dd}";
