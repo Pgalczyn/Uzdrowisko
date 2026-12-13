@@ -1,4 +1,4 @@
-namespace Algorithm;
+namespace Algorithm.Utils;
 
 using Uzdrowisko.Infrastructure.DataBase.Entities;
 

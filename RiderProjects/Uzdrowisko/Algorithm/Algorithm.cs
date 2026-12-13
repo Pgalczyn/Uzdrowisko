@@ -1,4 +1,7 @@
-﻿namespace Algorithm;
+﻿using Algorithm.TreatmentDependencies;
+using Algorithm.Utils;
+
+namespace Algorithm;
 
 using System;
 using System.Collections.Generic;
