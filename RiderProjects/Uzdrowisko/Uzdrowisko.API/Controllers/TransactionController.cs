@@ -15,6 +15,7 @@ namespace Uzdrowisko.API.Controllers;
 public class TransactionController : ControllerBase
 {
     private readonly UzdrowiskoDbContext _dbContext;
+    private readonly HttpClient _httpClient;
     
     public TransactionController(UzdrowiskoDbContext dbContext)
         {
@@ -22,7 +23,7 @@ public class TransactionController : ControllerBase
         }
 
     [HttpGet("{id:int}")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<List<TransactionResponseDto>>> GetTransactionsByPatientId(int id)
     {
         var transactions = await _dbContext.Transactions
@@ -48,10 +49,13 @@ public class TransactionController : ControllerBase
 
     [HttpPost]
     // [Authorize(Roles = "Pacjent")]
+    
     public async Task<ActionResult<TransactionResponseDto>> CreateTransaction(
         [FromBody] CreateTransactionDto createTransactionDto)
     {   
+        
         var patientId = GetUserIdFromToken();
+        
         
         if (patientId is null)
         {

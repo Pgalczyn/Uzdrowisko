@@ -27,10 +27,20 @@ public class GenScheduleController: ControllerBase
         _scheduler = scheduler;
     }
 
-    [HttpGet("{id}")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
-    public async Task<IActionResult> GetScheduleByEmployeeId([FromBody] CostFunctionDto costEvaluator ,int id)
+    [HttpPost("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz,Pacjent")]
+    public async Task<IActionResult> GetScheduleByEmployeeId([FromBody] CostFunctionDto costEvaluator, int id)
     {
+        if (User.IsInRole("Pacjent"))
+        {
+            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                          User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+            if (!int.TryParse(idClaim, out var userId) || userId != id)
+            {
+                return Forbid();
+            }
+        }
         var patient =await _dbContext.Patients.FindAsync(id);
         if (patient == null)
         {

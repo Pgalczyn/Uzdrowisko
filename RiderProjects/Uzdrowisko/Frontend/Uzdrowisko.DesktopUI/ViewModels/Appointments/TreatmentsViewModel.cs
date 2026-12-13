@@ -110,6 +110,7 @@ public partial class TreatmentsViewModel : ViewModelBase
             {
                 TreatmentId = value.Id,
                 TreatmentName = value.Name,
+                Price = value.Price,
                 Quantity = 1
             });
         }
@@ -194,11 +195,11 @@ public partial class TreatmentsViewModel : ViewModelBase
             var selectedIds = SelectedTreatments
                 .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
                 .ToList();
-
+            Console.WriteLine("GENEROWANIE SCHEDULE");
             var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,CostEvaluator.Clustered,ct);
             Console.WriteLine(errorMessage);
             Console.WriteLine(isSuccess);
-            var now = DateTime.Now;
+            var now = DateTime.UtcNow;
 
             var transactionDtos = SelectedTreatments
                 .Select(t => new CreateTransactionDto
@@ -213,7 +214,9 @@ public partial class TreatmentsViewModel : ViewModelBase
                 .ToList();
             foreach (var dto in transactionDtos)
             {
-                await _transactionsService.CreateTransaction(dto, ct);
+                var result = await _transactionsService.CreateTransaction(dto, ct);
+                Console.WriteLine("DODAWANIE TRANSAKCJI");
+                Console.WriteLine(result);
             }
 
             if (isSuccess)

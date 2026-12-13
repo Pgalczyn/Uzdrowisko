@@ -38,12 +38,14 @@ public class TransactionService : ITransactionsService
         }
     }
 
+    
     public async Task<TransactionItem?> CreateTransaction(CreateTransactionDto createTransactionDto,CancellationToken ct = default)
     {
         _httpClient.EnsureAuthHeader();
         try
         {
-            var response = await _httpClient.PostAsJsonAsync("api/Transation", createTransactionDto, ct);
+            var response = await _httpClient.PostAsJsonAsync("api/Transaction", createTransactionDto, ct);
+            Console.WriteLine(response);
             if (!response.IsSuccessStatusCode)
             {
                 return null;

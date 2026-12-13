@@ -207,32 +207,35 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
 
             var (isSuccess, errorMessage) = await _genScheduleService.BookSelectedAppointmentsAsync(
                 chosenAppointments, ct);
-            var now = DateTime.Now;
-            var transactionDtos = chosenAppointments
-                .Select(t => new CreateTransactionDto
+
+            if (!isSuccess)
+            {
+                StatusMessage = $"Błąd podczas rezerwacji: {errorMessage}";
+                return;
+            }
+
+            var now = DateTime.UtcNow;
+            Console.WriteLine(SelectedPrescribedTreatments[0].TreatmentName);
+            Console.WriteLine(SelectedPrescribedTreatments[0].Price.ToString());
+            foreach (var slot in SelectedPrescribedTreatments)
+            {
+                var dto = new CreateTransactionDto
                 {
                     Date = now,
                     StartOfTreatment = now,
                     EndOfTreatment = now,
                     IsPaid = false,
-                    // Price = (int)(t.Price * t.Quantity),
-                    TreatmentId = t.TreatmentId
-                })
-                .ToList();
-            foreach (var dto in transactionDtos)
-            {
-                await _transactionsService.CreateTransaction(dto, ct);
+                    Price = (int)slot.Price,
+                    TreatmentId = slot.TreatmentId
+                };
+                Console.WriteLine(dto.Price);
+                Console.WriteLine(dto.TreatmentId);
+                var result = await _transactionsService.CreateTransaction(dto, ct);
+                Console.WriteLine(result);
             }
 
-            if (isSuccess)
-            {
-                StatusMessage = null;
-                IsDialogVisible = true;
-            }
-            else
-            {
-                StatusMessage = $"Błąd podczas rezerwacji: {errorMessage}";
-            }
+            StatusMessage = null;
+            IsDialogVisible = true;
         }
         catch (OperationCanceledException)
         {
