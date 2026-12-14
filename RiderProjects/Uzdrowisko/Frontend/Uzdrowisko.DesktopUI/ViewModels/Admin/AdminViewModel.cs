@@ -266,6 +266,7 @@ public partial class AdminViewModel : ViewModelBase
             {
                 items = items
                     .Where(a => a.PatientId == UserSession.UserId)
+                    .Where(a => a.Status!="Usuniety")
                     .ToList();
             }
             else if (!UserSession.IsAdmin)

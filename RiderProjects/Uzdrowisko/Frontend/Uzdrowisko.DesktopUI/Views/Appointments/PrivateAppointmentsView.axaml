@@ -52,7 +52,7 @@
                                                             Padding="6,2"
                                                             Margin="0,4,0,0"
                                                             HorizontalAlignment="Center">
-                                                        <TextBlock Text="{Binding DurationDisplay}"
+                                                        <TextBlock Text="{Binding DateDisplay}"
                                                                    FontSize="11"
                                                                    Foreground="#D0E3D7"
                                                                    HorizontalAlignment="Center" />

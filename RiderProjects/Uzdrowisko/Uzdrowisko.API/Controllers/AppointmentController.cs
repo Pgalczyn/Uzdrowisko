@@ -336,10 +336,12 @@ public class AppointmentController : ControllerBase
                     .SetProperty(st => st.DateFrom, floodDto.DateFromAfterFlood)
                     .SetProperty(st => st.DateTo, floodDto.DateToAfterFlood));
             Console.WriteLine(affectedStayIds.Count);
+            await _dbContext.SaveChangesAsync();
             await transaction.CommitAsync();
         }
-        catch
+        catch(Exception e)
         {
+            Console.WriteLine(e.ToString());
             await transaction.RollbackAsync();
             throw;
         }
