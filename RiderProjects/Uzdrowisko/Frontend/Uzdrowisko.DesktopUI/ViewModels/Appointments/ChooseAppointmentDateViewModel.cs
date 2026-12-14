@@ -1,0 +1,263 @@
+using System;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SharedStructures.Dtos.PrescribedTreatments;
+using SharedStructures.Dtos.Transaction;
+using Uzdrowisko.DesktopUI.Models;
+using Uzdrowisko.DesktopUI.Services;
+using Uzdrowisko.DesktopUI.Services.Abstractions;
+
+namespace Uzdrowisko.DesktopUI.ViewModels;
+
+public partial class ChooseAppointmentDateViewModel : ViewModelBase
+{
+    private readonly ITreatmentService _treatmentService;
+    private readonly IAppointmentService _appointmentService;
+    private readonly IPrescribedTreatmentService _prescribedTreatmentService;
+    private readonly ITransactionsService _transactionsService;
+    private readonly Action<ViewModelBase> _navigateTo;
+
+    [ObservableProperty] private bool _isPostponeDialogVisible = true;
+    [ObservableProperty] private AppointmentItem? _selectedTime;
+    [ObservableProperty] private DateTime? _selectedDate = DateTime.Today;
+    [ObservableProperty] private TimeOnly? _treatmentTime;
+    [ObservableProperty] private decimal _fullPrice;
+    [ObservableProperty] private decimal _price;
+    [ObservableProperty] private string? _statusMessage;
+    [ObservableProperty] private bool _isDialogVisible;
+    [ObservableProperty] private TreatmentSlotViewModel? _selectedTreatment;
+    private readonly IGenSchedule _genScheduleService;
+    private CancellationTokenSource? _cts;
+
+    public ObservableCollection<AppointmentItem> TreatmentTimes { get; } = new();
+    public ObservableCollection<TreatmentSlotViewModel> SelectedPrescribedTreatments { get; } = new();
+
+    public ChooseAppointmentDateViewModel(
+        ITreatmentService treatmentService,
+        IAppointmentService service,
+        IGenSchedule genScheduleService,
+        IPrescribedTreatmentService prescribedTreatmentService,
+        ITransactionsService transactionsService,
+        Action<ViewModelBase> navigateTo,
+        ObservableCollection<PrescribedTreatmentItem> selectedAppointments)
+    {
+        _treatmentService = treatmentService;
+        _appointmentService = service;
+        _genScheduleService = genScheduleService;
+        _prescribedTreatmentService = prescribedTreatmentService;
+        _transactionsService = transactionsService;
+        _navigateTo = navigateTo;
+        _ = InitializeDataAsync(selectedAppointments);
+    }
+
+    private async Task InitializeDataAsync(ObservableCollection<PrescribedTreatmentItem>? selectedAppointments)
+    {
+        if (selectedAppointments == null) return;
+
+        foreach (var item in selectedAppointments)
+        {
+            var fullTreatment = await _treatmentService.GetTreatmentItemAsync(item.TreatmentId);
+            if (fullTreatment == null) continue;
+
+            for (int i = 0; i < item.Quantity; i++)
+            {
+                SelectedPrescribedTreatments.Add(new TreatmentSlotViewModel
+                {
+                    TreatmentId = item.TreatmentId,
+                    TreatmentName = $"{item.TreatmentName} ({i + 1}/{item.Quantity})",
+                    Price = fullTreatment.Price,
+                    DurationMinutes = fullTreatment.DurationMinutes,
+                    Quantity = 1
+                });
+
+                FullPrice += fullTreatment.Price;
+            }
+        }
+
+        if (SelectedPrescribedTreatments.Count > 0)
+        {
+            SelectedTreatment = SelectedPrescribedTreatments[0];
+        }
+    }
+
+    partial void OnSelectedTreatmentChanged(TreatmentSlotViewModel? value)
+    {
+        if (value is null) return;
+
+        Price = value.Price;
+        LoadAvailableAppointments();
+    }
+
+    partial void OnSelectedDateChanged(DateTime? value)
+    {
+        if (SelectedTreatment is null || value is null) return;
+        LoadAvailableAppointments();
+    }
+
+    partial void OnSelectedTimeChanged(AppointmentItem? value)
+    {
+        if (value is null || SelectedTreatment is null) return;
+
+        SelectedTreatment.ChosenAppointment = value;
+        SelectedTreatment.ChosenDate = SelectedDate;
+    }
+
+    private async void LoadAvailableAppointments()
+    {
+        SelectedTime = null;
+        TreatmentTimes.Clear();
+        if (SelectedTreatment is null || SelectedDate is null) return;
+
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+
+        try
+        {
+            var treatmentId = SelectedTreatment.TreatmentId;
+            var dateOnly = DateOnly.FromDateTime(SelectedDate.Value);
+            var current = SelectedTreatment;
+
+            var available = await _genScheduleService.GetPossibleAppointmentsAsync(
+                treatmentId, dateOnly, ct);
+
+            if (ct.IsCancellationRequested) return;
+
+            var busy = SelectedPrescribedTreatments
+                .Where(t => t != current
+                            && t.ChosenAppointment is not null
+                            && t.ChosenDate?.Date == SelectedDate.Value.Date)
+                .Select(t => t.ChosenAppointment!)
+                .ToList();
+
+            var availableSlots = available
+                .Where(s => !busy.Any(b => s.TimeFrom < b.TimeTo && b.TimeFrom < s.TimeTo))
+                .ToList();
+
+            foreach (var slot in availableSlots)
+            {
+                TreatmentTimes.Add(slot);
+            }
+
+            var chosen = current.ChosenAppointment;
+            if (chosen is not null && current.ChosenDate?.Date == SelectedDate.Value.Date)
+            {
+                SelectedTime = TreatmentTimes.FirstOrDefault(t => t.TimeRangeDisplay == chosen.TimeRangeDisplay);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Nie udało się pobrać terminów: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    public void CloseAppointmentDateView()
+    {
+        _navigateTo(new TreatmentsViewModel(_treatmentService, _appointmentService, _genScheduleService,_prescribedTreatmentService,_transactionsService, _navigateTo));
+    }
+
+    [RelayCommand]
+    public void CloseDialog()
+    {
+        IsDialogVisible = false;
+        GoBack();
+    }
+
+    [RelayCommand]
+    public void GoBack()
+    {
+        _navigateTo(new PrivateAppointmentsViewModel(_treatmentService, _appointmentService, _genScheduleService,_prescribedTreatmentService, _transactionsService,_navigateTo));
+    }
+
+    
+    [RelayCommand]
+    public async Task BookAppointments()
+    {
+        if (!SelectedPrescribedTreatments.Any())
+        {
+            StatusMessage = "Wybierz przynajmniej jeden zabieg!";
+            return;
+        }
+
+        if (SelectedPrescribedTreatments.Any(t => t.ChosenAppointment is null))
+        {
+            StatusMessage = "Wybierz termin dla wszystkich zabiegów!";
+            return;
+        }
+
+        try
+        {
+            IsLoading = true;
+            Console.WriteLine(SelectedPrescribedTreatments.Count);
+            int patientId = UserSession.UserId;
+
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = new CancellationTokenSource();
+            var ct = _cts.Token;
+
+            StatusMessage = "Rezerwowanie wybranych terminów...";
+            
+            Console.WriteLine(StatusMessage);
+            var chosenAppointments = SelectedPrescribedTreatments
+                .Select(t => t.ChosenAppointment)
+                .ToList();
+            
+            Console.WriteLine(StatusMessage);
+            var (isSuccess, errorMessage) = await _genScheduleService.BookSelectedAppointmentsAsync(
+                chosenAppointments, ct);
+            Console.WriteLine(errorMessage);
+            if (!isSuccess)
+            {
+                StatusMessage = $"Błąd podczas rezerwacji: {errorMessage}";
+                return;
+            }
+
+            var now = DateTime.UtcNow;
+            Console.WriteLine(SelectedPrescribedTreatments[0].TreatmentName);
+            Console.WriteLine(SelectedPrescribedTreatments[0].Price.ToString());
+            foreach (var slot in SelectedPrescribedTreatments)
+            {
+                var dto = new CreateTransactionDto
+                {
+                    Date = now,
+                    StartOfTreatment = now,
+                    EndOfTreatment = now,
+                    IsPaid = false,
+                    Price = (int)slot.Price,
+                    TreatmentId = slot.TreatmentId
+                };
+                Console.WriteLine(dto.Price);
+                Console.WriteLine(dto.TreatmentId);
+                var result = await _transactionsService.CreateTransaction(dto, ct);
+                Console.WriteLine(result);
+            }
+
+            StatusMessage = null;
+            IsDialogVisible = true;
+        }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = "Operacja została anulowana.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Wystąpił nieoczekiwany błąd: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    public bool IsLoading { get; set; }
+}

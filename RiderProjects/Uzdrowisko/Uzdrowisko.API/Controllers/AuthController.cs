@@ -51,7 +51,7 @@ public class AuthController : ControllerBase
             { 
                 user = patient;
                 userId = patient.Id;
-                userRole = "Kuracjusz";
+                userRole = "Pacjent";
                 userFullName = $"{patient.Name} {patient.Surname}";
                 
             }
@@ -92,7 +92,7 @@ public class AuthController : ControllerBase
     
         var expiresInMinutes = double.Parse(_config["Jwt:ExpiresInMinutes"] ?? "60");
         var expirationDate = DateTime.UtcNow.AddMinutes(expiresInMinutes);
-    
+        
         var tokenDescriptor = new JwtSecurityToken(
             issuer: _config["Jwt:Issuer"],
             audience: _config["Jwt:Audience"],
@@ -102,6 +102,7 @@ public class AuthController : ControllerBase
         );
 
         var tokenString = new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);
+        Console.WriteLine(tokenString);
 
         return (tokenString, expirationDate);
     }

@@ -22,7 +22,7 @@ public class PatientsController : ControllerBase
         }
 
     [HttpPost("register")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Admin")]
     public async Task<ActionResult<PatientResponseDto>> Register([FromBody] CreatePatientDto dtoPatient)
     {
         var peselExists = await _dbContext.Patients.AnyAsync(p => p.Pesel == dtoPatient.Pesel);
@@ -74,6 +74,7 @@ public class PatientsController : ControllerBase
         return CreatedAtAction(nameof(GetPatientById), new { id = newPatient.Id }, responseDto);
     }
     [HttpGet]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz,Admin,Fizjoterapeuta")]
     public async Task<ActionResult<List<PatientResponseDto>>> GetAllPatients()
     {
         var patient = await _dbContext.Patients
@@ -94,6 +95,7 @@ public class PatientsController : ControllerBase
     
     
     [HttpGet("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<PatientResponseDto>> GetPatientById(int id)
     {
         var patient = await _dbContext.Patients
@@ -119,7 +121,7 @@ public class PatientsController : ControllerBase
     
     
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> DeletePatientById(int id)
     {
         var patient = await _dbContext.Patients.FindAsync(id);
@@ -136,6 +138,7 @@ public class PatientsController : ControllerBase
     }
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> PatchPatient(int id,[FromBody] UpdatePatientDto patchDto)
     {
         var patient = await _dbContext.Patients.FirstOrDefaultAsync(p => p.Id == id); 

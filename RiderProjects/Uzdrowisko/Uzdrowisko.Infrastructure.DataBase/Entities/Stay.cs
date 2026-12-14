@@ -17,4 +17,7 @@ public class Stay
     public string? Status { get; set; }
 
     public bool Active { get; set; } = true;
+    
+    public ICollection<PrescribedTreatment> PrescriptedTreatmentsCollection { get; set; } = new List<PrescribedTreatment>();
+
 }

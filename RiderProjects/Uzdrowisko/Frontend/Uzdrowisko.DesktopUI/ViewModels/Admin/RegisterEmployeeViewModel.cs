@@ -51,7 +51,7 @@ public partial class RegisterEmployeeViewModel : ViewModelBase
             Email = Email,
             PhoneNumber = PhoneNumber,
             DateOfBirth = parsedDate,
-            Role = SelectedRole ?? string.Empty,
+            Role = "Lekarz", // change that
             Password = generatedPassword
         };
 

@@ -10,14 +10,15 @@
              x:Name="RootControl">
 
     <Grid>
-        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="15" Margin="30">
+        <Grid RowDefinitions="Auto, *" HorizontalAlignment="Left" Margin="30">
             
             <TextBlock Text="Lista Pacjentów" 
                        Classes="pageHeader"/>
 
             <Border Classes="glassCard"
                     Padding="24"
-                    Width="650">
+                    Grid.Row = "1"
+                    Width = "900">
                 <Grid RowDefinitions="Auto, *">
                     
                     <StackPanel Grid.Row="0" Margin="0,0,0,20" Orientation="Horizontal">
@@ -35,14 +36,21 @@
                             Command="{Binding GoToRegisterCommand}"></Button>
                     </StackPanel>
 
-                    <ScrollViewer Grid.Row="1" MaxHeight="650">
-                        <StackPanel>
+                    <ScrollViewer Grid.Row="1">
+                        <StackPanel Spacing="8" Margin="0,8,0,0">
+                            <TextBox Watermark="Szukaj Pacjenta..."
+                                     Text="{Binding SearchText, Mode=TwoWay}"
+                                     Background="#FFFFFF"
+                                     Foreground="#25382D"
+                                     CornerRadius="6"
+                                     Padding="10,8"/>
+
 
                             <ItemsControl ItemsSource="{Binding PatientListItemDtos}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:PatientItem">
                                         <Border Classes="treatmentCard" Margin="0,0,0,12">
-                                            <Grid ColumnDefinitions="*, Auto,Auto" ColumnSpacing="15">
+                                            <Grid ColumnDefinitions="*, Auto,Auto, Auto" ColumnSpacing="15">
                                                 
                                                  <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
                                                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -52,8 +60,17 @@
                                                     <TextBlock Text="{Binding Email}" FontSize="12" Foreground="#D0E3D7"/>
                                                     <TextBlock Text="{Binding Pesel, StringFormat='PESEL: {0}'}" FontSize="11" Foreground="{StaticResource SpaTextMuted}"/>
                                                 </StackPanel>
-                                                
                                                 <Button Grid.Column="1"
+                                                        Content="Zarządzaj płatnościami"
+                                                        Command="{Binding #RootControl.((vm:UserViewModel)DataContext).GoToPendingPaymentsCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="#34523F"
+                                                        Foreground="White"
+                                                        CornerRadius="8"
+                                                        Padding="14,8"
+                                                        VerticalAlignment="Center"
+                                                        Cursor="Hand"/>
+                                                <Button Grid.Column="2"
                                                         Content="Edytuj"
                                                         Command="{Binding #RootControl.((vm:UserViewModel)DataContext).GoToEditCommand}"
                                                         CommandParameter="{Binding}"
@@ -63,7 +80,7 @@
                                                         Padding="14,8"
                                                         VerticalAlignment="Center"
                                                         Cursor="Hand"/>
-                                               <Button Grid.Column="2"
+                                               <Button Grid.Column="3"
                                                        Content="Usuń"
                                                        Command="{Binding #RootControl.((vm:UserViewModel)DataContext).OpenRemoveDialogCommand}"
                                                        CommandParameter="{Binding}"
@@ -82,9 +99,9 @@
                     </ScrollViewer>
                 </Grid>
             </Border>
-        </StackPanel>
+        </Grid>
 
-       <Border Background="#18261E"
+       <Border 
                 IsVisible="{Binding IsDialogVisible}"
                 HorizontalAlignment="Stretch"
                 CornerRadius="16"

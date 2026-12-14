@@ -9,7 +9,7 @@ public static class UserSession
     public static string? Token { get; set; }
     public static bool IsLoggedIn => !string.IsNullOrEmpty(Token);
 
-    private static string GetPayload()
+    public static string GetPayload()
     {
         if (string.IsNullOrWhiteSpace(Token)) return string.Empty;
         var parts = Token.Split('.');
@@ -32,11 +32,15 @@ public static class UserSession
         }
     }
 
-    public static bool IsEmployee => IsLoggedIn && !GetPayload().Contains("Kuracjusz", StringComparison.OrdinalIgnoreCase);
+    public static bool IsEmployee => IsLoggedIn && !GetPayload().Contains("Pacjent", StringComparison.OrdinalIgnoreCase);
     public static bool IsAdmin => IsLoggedIn && GetPayload().Contains("Admin", StringComparison.OrdinalIgnoreCase);
 
     public static int UserId
     {
+        set
+        {
+            UserId = value;
+        }
         get
         {
             var idStr = TryGetClaim("sub") 
