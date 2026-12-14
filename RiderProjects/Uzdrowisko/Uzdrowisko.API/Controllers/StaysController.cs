@@ -105,7 +105,7 @@ public class StaysController : ControllerBase
         return NoContent();
     }
     [HttpPost]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<IActionResult> CreateStay([FromBody] CreateStayDto stayDto)
     {
         if (stayDto.DateTo < stayDto.DateFrom)

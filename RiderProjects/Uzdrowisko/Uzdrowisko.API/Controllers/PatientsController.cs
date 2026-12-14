@@ -22,7 +22,7 @@ public class PatientsController : ControllerBase
         }
 
     [HttpPost("register")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Admin")]
     public async Task<ActionResult<PatientResponseDto>> Register([FromBody] CreatePatientDto dtoPatient)
     {
         var peselExists = await _dbContext.Patients.AnyAsync(p => p.Pesel == dtoPatient.Pesel);

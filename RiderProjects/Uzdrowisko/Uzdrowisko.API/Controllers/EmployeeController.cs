@@ -25,7 +25,7 @@ public class EmployeeController: ControllerBase
         }
 
     [HttpPost("register")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa, Admin")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa, Admin")]
     public async Task<ActionResult<EmployeeResponseDto>> RegisterEmployee([FromBody] RegisterEmployeeDto  registerDto)
     {
         if (!string.IsNullOrWhiteSpace(registerDto.Email))
