@@ -8,8 +8,7 @@ namespace Uzdrowisko.API.DataSeeders;
 
 public static class TreatmentSeeder
 {
-    private static readonly Regex SingleFlagRegex = new(@"^[0-2]_(G|S)_\d+$", RegexOptions.Compiled);
-
+    private static readonly Regex SingleFlagRegex = new(@"^[0-2]_(G_-?\d+|S_\d+)$", RegexOptions.Compiled);
     public static async Task SeedAsync(UzdrowiskoDbContext dbContext, ILogger logger)
     {
         await SeedTreatmentsFromCsv(dbContext, logger);
@@ -54,7 +53,7 @@ public static class TreatmentSeeder
         var parsedRecords = lines
             .Skip(1)
             .Where(s => !string.IsNullOrWhiteSpace(s))
-            .Select(l => l.Split(';'))
+            .Select(l => l.Split(','))
             .Where(columns => columns.Length >= 7)
             .Select(columns => new
             {

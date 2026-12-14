@@ -4,7 +4,7 @@ namespace Algorithm.TreatmentDependencies;
 
 public class TreatmentDependency
 {
-    private static readonly Regex SingleFlagRegex = new(@"^\d+_(G|S)_\d+$", RegexOptions.Compiled);
+    private static readonly Regex SingleFlagRegex = new(@"^\d+_(G_-?\d+|S_\d+)$", RegexOptions.Compiled);
     public string DbFlag { get; }
     public DependencyType DependencyType { get; }
     public string TargetType { get; }
