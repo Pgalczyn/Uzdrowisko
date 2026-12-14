@@ -20,7 +20,7 @@ public class TreatmentController: ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<TreatmentResponseDto>> CreateTreatment(
         [FromBody] CreateTreatmentDto createTreatmentDto)
     {
@@ -61,7 +61,7 @@ public class TreatmentController: ControllerBase
 
 
     [HttpGet("{id}")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<TreatmentResponseDto>> GetTreatmentById(int id)
     {
         var treatment = await _dbContext.Treatments
@@ -88,7 +88,7 @@ public class TreatmentController: ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> DeleteTreatmentById(int id)
     {
         var treatment = await _dbContext.Treatments.FindAsync(id);
@@ -104,7 +104,7 @@ public class TreatmentController: ControllerBase
         return NoContent();
     }
     [HttpGet]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<List<TreatmentResponseDto>>> GetAllTreatments()
     {
         var treatments = await _dbContext.Treatments

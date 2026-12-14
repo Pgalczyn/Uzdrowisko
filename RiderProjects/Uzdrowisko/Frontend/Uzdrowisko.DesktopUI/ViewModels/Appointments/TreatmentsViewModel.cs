@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SharedStructures.Dtos.PrescribedTreatments;
 using SharedStructures.Dtos.Transaction;
+using SharedStructures.Enums;
 using Uzdrowisko.DesktopUI.Models;
 using Uzdrowisko.DesktopUI.Services;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
@@ -42,6 +43,7 @@ public partial class TreatmentsViewModel : ViewModelBase
     private void CloseDialog()
     {
         IsDialogVisible = false;
+        GoBack();
     }
 
     public TreatmentsViewModel(ITreatmentService treatmentService ,IAppointmentService appointmentService, IGenSchedule genScheduleService,IPrescribedTreatmentService prescribedTreatmentService,ITransactionsService transactionsService,Action<ViewModelBase> navigateTo)
@@ -108,6 +110,7 @@ public partial class TreatmentsViewModel : ViewModelBase
             {
                 TreatmentId = value.Id,
                 TreatmentName = value.Name,
+                Price = value.Price,
                 Quantity = 1
             });
         }
@@ -143,7 +146,7 @@ public partial class TreatmentsViewModel : ViewModelBase
         }
     }
     [RelayCommand]
-    public async void OpenForm()
+    public async Task OpenForm()
     {
         if (IsCustomDateSelected) _navigateTo(new ChooseAppointmentDateViewModel(_treatmentService, _appointmentService,_genScheduleService, _prescribedTreatmentService,_transactionsService,_navigateTo, SelectedTreatments));
         else
@@ -165,6 +168,7 @@ public partial class TreatmentsViewModel : ViewModelBase
         try
         {
             IsLoading = true;
+            Console.WriteLine("GENEROWANIE ZABIEGÓW");
             var patientId = UserSession.UserId;
             Console.WriteLine(patientId);
 
@@ -192,9 +196,11 @@ public partial class TreatmentsViewModel : ViewModelBase
             var selectedIds = SelectedTreatments
                 .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
                 .ToList();
-
-            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds);
-            var now = DateTime.Now;
+            Console.WriteLine("GENEROWANIE SCHEDULE");
+            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,CostEvaluator.Clustered,ct);
+            Console.WriteLine(errorMessage);
+            Console.WriteLine(isSuccess);
+            var now = DateTime.UtcNow;
 
             var transactionDtos = SelectedTreatments
                 .Select(t => new CreateTransactionDto
@@ -203,14 +209,15 @@ public partial class TreatmentsViewModel : ViewModelBase
                     StartOfTreatment = now,
                     EndOfTreatment = now,
                     IsPaid = false,
-                    PatientId = patientId,
                     Price = (int)(t.Price * t.Quantity),
                     TreatmentId = t.TreatmentId
                 })
                 .ToList();
             foreach (var dto in transactionDtos)
             {
-                await _transactionsService.CreateTransaction(dto, ct);
+                var result = await _transactionsService.CreateTransaction(dto, ct);
+                Console.WriteLine("DODAWANIE TRANSAKCJI");
+                Console.WriteLine(result);
             }
 
             if (isSuccess)

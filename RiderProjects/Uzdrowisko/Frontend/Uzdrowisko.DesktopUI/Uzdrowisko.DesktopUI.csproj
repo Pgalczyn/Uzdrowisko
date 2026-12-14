@@ -103,6 +103,10 @@
         <DependentUpon>PrivateAppointments.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Views\Admin\PendingPaymentsView.axaml.cs">
+        <DependentUpon>PrivateAppointmentsView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

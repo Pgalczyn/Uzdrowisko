@@ -119,22 +119,33 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
 
         try
         {
-            var patientId = UserSession.UserId;
             var treatmentId = SelectedTreatment.TreatmentId;
             var dateOnly = DateOnly.FromDateTime(SelectedDate.Value);
+            var current = SelectedTreatment;
 
-            var availableSlots = await _genScheduleService.GetPossibleAppointmentsAsync(
-                patientId, treatmentId, dateOnly, ct);
+            var available = await _genScheduleService.GetPossibleAppointmentsAsync(
+                treatmentId, dateOnly, ct);
 
             if (ct.IsCancellationRequested) return;
+
+            var busy = SelectedPrescribedTreatments
+                .Where(t => t != current
+                            && t.ChosenAppointment is not null
+                            && t.ChosenDate?.Date == SelectedDate.Value.Date)
+                .Select(t => t.ChosenAppointment!)
+                .ToList();
+
+            var availableSlots = available
+                .Where(s => !busy.Any(b => s.TimeFrom < b.TimeTo && b.TimeFrom < s.TimeTo))
+                .ToList();
 
             foreach (var slot in availableSlots)
             {
                 TreatmentTimes.Add(slot);
             }
 
-            var chosen = SelectedTreatment.ChosenAppointment;
-            if (chosen is not null && SelectedTreatment.ChosenDate?.Date == SelectedDate.Value.Date)
+            var chosen = current.ChosenAppointment;
+            if (chosen is not null && current.ChosenDate?.Date == SelectedDate.Value.Date)
             {
                 SelectedTime = TreatmentTimes.FirstOrDefault(t => t.TimeRangeDisplay == chosen.TimeRangeDisplay);
             }
@@ -158,6 +169,7 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
     public void CloseDialog()
     {
         IsDialogVisible = false;
+        GoBack();
     }
 
     [RelayCommand]
@@ -185,6 +197,7 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
         try
         {
             IsLoading = true;
+            Console.WriteLine(SelectedPrescribedTreatments.Count);
             int patientId = UserSession.UserId;
 
             _cts?.Cancel();
@@ -193,45 +206,44 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
             var ct = _cts.Token;
 
             StatusMessage = "Rezerwowanie wybranych terminów...";
-
+            
+            Console.WriteLine(StatusMessage);
             var chosenAppointments = SelectedPrescribedTreatments
-                .Select(t => t.ChosenAppointment!)
+                .Select(t => t.ChosenAppointment)
                 .ToList();
-            foreach (var slot in chosenAppointments)
+            
+            Console.WriteLine(StatusMessage);
+            var (isSuccess, errorMessage) = await _genScheduleService.BookSelectedAppointmentsAsync(
+                chosenAppointments, ct);
+            Console.WriteLine(errorMessage);
+            if (!isSuccess)
             {
-                if (slot.ScheduleId <= 0)
-                    slot.ScheduleId = 1;
+                StatusMessage = $"Błąd podczas rezerwacji: {errorMessage}";
+                return;
             }
 
-            var (isSuccess, errorMessage) = await _genScheduleService.BookSelectedAppointmentsAsync(
-                patientId, chosenAppointments, ct);
-            var now = DateTime.Now;
-            var transactionDtos = chosenAppointments
-                .Select(t => new CreateTransactionDto
+            var now = DateTime.UtcNow;
+            Console.WriteLine(SelectedPrescribedTreatments[0].TreatmentName);
+            Console.WriteLine(SelectedPrescribedTreatments[0].Price.ToString());
+            foreach (var slot in SelectedPrescribedTreatments)
+            {
+                var dto = new CreateTransactionDto
                 {
                     Date = now,
                     StartOfTreatment = now,
                     EndOfTreatment = now,
                     IsPaid = false,
-                    PatientId = patientId,
-                    // Price = (int)(t.Price * t.Quantity),
-                    TreatmentId = t.TreatmentId
-                })
-                .ToList();
-            foreach (var dto in transactionDtos)
-            {
-                await _transactionsService.CreateTransaction(dto, ct);
+                    Price = (int)slot.Price,
+                    TreatmentId = slot.TreatmentId
+                };
+                Console.WriteLine(dto.Price);
+                Console.WriteLine(dto.TreatmentId);
+                var result = await _transactionsService.CreateTransaction(dto, ct);
+                Console.WriteLine(result);
             }
 
-            if (isSuccess)
-            {
-                StatusMessage = null;
-                IsDialogVisible = true;
-            }
-            else
-            {
-                StatusMessage = $"Błąd podczas rezerwacji: {errorMessage}";
-            }
+            StatusMessage = null;
+            IsDialogVisible = true;
         }
         catch (OperationCanceledException)
         {

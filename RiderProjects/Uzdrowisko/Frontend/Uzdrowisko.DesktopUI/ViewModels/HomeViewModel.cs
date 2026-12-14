@@ -17,13 +17,15 @@ public partial class HomeViewModel : ViewModelBase
     private readonly IMenuService  _menuService;
     private readonly IGenSchedule _genScheduleService;
     private readonly IStayService _stayService;
+    
     [ObservableProperty]
     private ViewModelBase _currentSubPage;
 
     private IPrescribedTreatmentService _prescribedTreatmentService;
     private ITransactionsService _transactionsService;
+    private readonly IFloodService _floodService;
 
-    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService, IPrescribedTreatmentService prescribedTreatmentService, ITransactionsService transactionsService)
+    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService, IPrescribedTreatmentService prescribedTreatmentService, ITransactionsService transactionsService, IFloodService floodService)
     {
         _logout = logout;
         _appointmentService = appointmentService;
@@ -36,10 +38,13 @@ public partial class HomeViewModel : ViewModelBase
         _stayService = stayService;
         _prescribedTreatmentService = prescribedTreatmentService;
         _transactionsService = transactionsService;
+        _floodService= floodService;
         CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,targetViewModel => CurrentSubPage = targetViewModel);
     }
 
-    public bool IsAdmin => UserSession.IsEmployee;
+    public bool IsEmployee => UserSession.IsEmployee && !IsAdmin;
+    public bool IsAdmin => UserSession.IsAdmin;
+    public bool IsPatient => !UserSession.IsEmployee;
 
     [RelayCommand]
     public void NavigateToDashboard()
@@ -69,6 +74,11 @@ public partial class HomeViewModel : ViewModelBase
             _employeeService, 
             _treatmentService,
             _stayService,
+            _transactionsService,
+            _appointmentService,
+            _genScheduleService,
+            _prescribedTreatmentService,
+            _floodService,
             targetViewModel => CurrentSubPage = targetViewModel
         );
     }

@@ -1,4 +1,4 @@
-﻿namespace Algorithm;
+﻿namespace Algorithm.Utils;
 
 public class BlockedTime {
 	public DateOnly Date { get; set; }

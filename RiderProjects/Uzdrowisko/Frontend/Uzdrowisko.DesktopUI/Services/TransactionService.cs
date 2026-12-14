@@ -38,12 +38,14 @@ public class TransactionService : ITransactionsService
         }
     }
 
+    
     public async Task<TransactionItem?> CreateTransaction(CreateTransactionDto createTransactionDto,CancellationToken ct = default)
     {
         _httpClient.EnsureAuthHeader();
         try
         {
-            var response = await _httpClient.PostAsJsonAsync("api/Transation", createTransactionDto, ct);
+            var response = await _httpClient.PostAsJsonAsync("api/Transaction", createTransactionDto, ct);
+            Console.WriteLine(response);
             if (!response.IsSuccessStatusCode)
             {
                 return null;
@@ -62,5 +64,31 @@ public class TransactionService : ITransactionsService
             return null;
         }
         
+    }
+
+    public async Task<bool> MarkTransactionAsPaidOff(int transactionId, CancellationToken ct = default)
+    {
+        _httpClient.EnsureAuthHeader();
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Patch, $"api/Transaction/{transactionId}/paid");
+            var response = await _httpClient.SendAsync(request, ct);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                Console.WriteLine($"{(int)response.StatusCode} {await response.Content.ReadAsStringAsync(ct)}");
+            }
+
+            return response.IsSuccessStatusCode;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (HttpRequestException)
+        {
+            return false;
+        }
     }
 }

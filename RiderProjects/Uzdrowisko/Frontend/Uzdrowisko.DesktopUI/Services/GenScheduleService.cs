@@ -79,10 +79,11 @@ public class GenScheduleService : IGenSchedule
 
     }
     public async Task<(bool IsSuccess, string? ErrorMessage)> BookSelectedAppointmentsAsync(
-        List<AppointmentItem> appointments,
+        List<AppointmentItem?> appointments,
         CancellationToken ct = default)
     {
         _httpClient.EnsureAuthHeader();
+        Console.WriteLine("AAaaaaA");
 
         var response = await _httpClient.PostAsJsonAsync(
             $"api/GenSchedule/book-selected/",

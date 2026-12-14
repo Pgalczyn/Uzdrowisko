@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Uzdrowisko.DesktopUI.Services;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
 
 namespace Uzdrowisko.DesktopUI.ViewModels;
@@ -50,6 +51,7 @@ public partial class LoginViewModel : ViewModelBase
     if (success)
     {
         _home?.Invoke();
+        Console.WriteLine(UserSession.GetPayload());
     }
     else
     {

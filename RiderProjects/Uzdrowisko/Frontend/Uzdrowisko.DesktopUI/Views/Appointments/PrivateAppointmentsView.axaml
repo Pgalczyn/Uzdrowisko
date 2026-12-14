@@ -17,7 +17,7 @@
                 Grid.Row="1"
                 Classes="glassCard"
                 Padding="24">
-                <Grid RowDefinitions="Auto,*,*">
+                <Grid RowDefinitions="Auto,Auto,Auto">
                     <StackPanel Grid.Row="1" Margin="0,0,0,20">
                         <TextBlock Text="ZAPLANOWANE ZABIEGI"
                                    FontSize="11"
@@ -26,7 +26,7 @@
                                    LetterSpacing="1" />
                     </StackPanel>
 
-                    <ScrollViewer Grid.Row="1" MaxHeight="300" Margin="0,80,0,0">
+                    <ScrollViewer Grid.Row="1" MaxHeight="500" Margin="0,80,0,0">
                         <StackPanel>
                             <TextBlock Text="Brak wykupionych prywatnych zabiegów."
                                        IsVisible="{Binding IsEmpty}"
@@ -52,7 +52,7 @@
                                                             Padding="6,2"
                                                             Margin="0,4,0,0"
                                                             HorizontalAlignment="Center">
-                                                        <TextBlock Text="{Binding DurationDisplay}"
+                                                        <TextBlock Text="{Binding DateDisplay}"
                                                                    FontSize="11"
                                                                    Foreground="#D0E3D7"
                                                                    HorizontalAlignment="Center" />
@@ -115,7 +115,7 @@
                                    FontWeight="SemiBold"
                                    Foreground="{StaticResource SpaTextMuted}"
                                    LetterSpacing="1" />
-                        <TextBlock Text="{Binding RemainingBalance}"
+                        <TextBlock Text="{Binding RemainingBalance,StringFormat='Cena: {0:0.00} zł'}" 
                                        FontSize="30"
                                        FontWeight="Bold"
                                        Foreground="#FFFFFF" />
@@ -137,19 +137,36 @@
                                FontWeight="SemiBold"
                                Foreground="{StaticResource SpaTextMuted}"
                                LetterSpacing="1" />
+                    <ScrollViewer MaxHeight="400">
                     <ItemsControl ItemsSource="{Binding PendingTransactions}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:TransactionItem">
                                         <Border Classes="treatmentCard" Margin="0,0,0,12">
                                             <Grid ColumnDefinitions="110, *,Auto" ColumnSpacing="16">
-
+                                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                    <TextBlock Text="{Binding DateDisplay}"
+                                                               FontWeight="Bold"
+                                                               FontSize="14"
+                                                               Foreground="#FFFFFF"
+                                                               HorizontalAlignment="Center" />
+                                                    <Border Background="#25FFFFFF"
+                                                            CornerRadius="8"
+                                                            Padding="6,2"
+                                                            Margin="0,4,0,0"
+                                                            HorizontalAlignment="Center">
+                                                        <TextBlock Text="{Binding PriceDisplay}"
+                                                                   FontSize="11"
+                                                                   Foreground="#D0E3D7"
+                                                                   HorizontalAlignment="Center" />
+                                                    </Border>
+                                                </StackPanel>
 
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                                                     <TextBlock Text="{Binding TreatmentName}"
                                                                FontWeight="SemiBold"
                                                                FontSize="15"
                                                                Foreground="#FFFFFF" />
-                                                    <TextBlock Text="{Binding Price}"
+                                                    <TextBlock Text="{Binding DisplayName}"
                                                                FontSize="11"
                                                                Foreground="{StaticResource SpaTextMuted}" />
                                                 </StackPanel>
@@ -159,6 +176,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                        </ScrollViewer>
                     </StackPanel>
                     </Border>
             </Grid>

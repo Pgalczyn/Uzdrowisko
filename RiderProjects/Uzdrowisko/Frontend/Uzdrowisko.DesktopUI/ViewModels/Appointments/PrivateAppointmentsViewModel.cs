@@ -45,7 +45,6 @@ public partial class PrivateAppointmentsViewModel : ViewModelBase
         _navigateTo = navigateTo;
 
         _ = ShowTransactionAsync();
-        CountRemainingBalance();
     }
 
     [RelayCommand]
@@ -74,17 +73,29 @@ public partial class PrivateAppointmentsViewModel : ViewModelBase
         {
             IsLoading = true;
             var items = await _transactionService.GetTransactionByPatientId(patientId, ct);
-
+            var appointments = await _appointmentService.GetAllPrivateAppointmentById(patientId,ct);
             PendingTransactions.Clear();
             if (items != null)
             {
                 foreach (var item in items)
                 {
                     PendingTransactions.Add(item);
+                    RemainingBalance += item.Price;
+                    Console.WriteLine(RemainingBalance);
+                }
+            }
+
+            if (appointments != null)
+            {
+                foreach (var appointment in appointments)
+                {
+                    PrivateTreatments.Add(appointment);
+                    Console.WriteLine(appointments);
+                    
                 }
             }
             Console.WriteLine(string.Join(", ", PendingTransactions));
-            IsEmpty = PendingTransactions.Count == 0;
+            IsEmpty =PrivateTreatments.Count == 0;
         }
         catch (OperationCanceledException)
         {
@@ -102,12 +113,5 @@ public partial class PrivateAppointmentsViewModel : ViewModelBase
         }
     }
 
-    public async void CountRemainingBalance()
-    {
-        RemainingBalance = 0;
-        foreach (var t in PendingTransactions)
-        {
-            RemainingBalance += t.Price;
-        }
-    }
+    
 }

@@ -68,7 +68,7 @@ public partial class CalendarViewModel : ViewModelBase
         }
     }
 
-    private async Task LoadAsync(DateTime? day)
+    public async Task LoadAsync(DateTime? day)
     {
         if (day is null) return;
 
@@ -88,6 +88,13 @@ public partial class CalendarViewModel : ViewModelBase
                     .Where(a => a.PatientId == UserSession.UserId)
                     .ToList();
             }
+            else if (!UserSession.IsAdmin)
+            {
+                items = items
+                    .Where(a => a.EmployeeId == UserSession.UserId)
+                    .ToList();
+            }
+            
             foreach (var t in items.OrderBy(t => t.TimeFrom))
             {
                 DayTreatments.Add(t);

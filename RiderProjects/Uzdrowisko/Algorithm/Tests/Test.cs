@@ -1,7 +1,8 @@
 ﻿﻿using System.Collections.ObjectModel;
-using Uzdrowisko.Infrastructure.DataBase.Entities;
+ using Algorithm.Utils;
+ using Uzdrowisko.Infrastructure.DataBase.Entities;
 
-namespace Algorithm;
+namespace Algorithm.Tests;
 
 using System;
 

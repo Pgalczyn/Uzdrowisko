@@ -1,4 +1,4 @@
-namespace Algorithm;
+namespace Algorithm.TreatmentDependencies;
 
 using Uzdrowisko.Infrastructure.DataBase.Entities;
 

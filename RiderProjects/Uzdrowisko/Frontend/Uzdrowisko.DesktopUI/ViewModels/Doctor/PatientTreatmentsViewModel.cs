@@ -91,12 +91,13 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
             StatusMessage = null;
             var items = await _service.GetAllAppointments();
             AllTreatments.Clear();
-
+            var today = DateOnly.FromDateTime(DateTime.Today);
             if (_selectedPatient != null)
             {
                 items = items
                     .Where(a => a.PatientId == _selectedPatient.Id)
-                    .Where(a => a.Status != "Usuniety")
+                    .Where(a => a.Status != "Usuniety" && a.Status!="Anulowane")
+                    .Where(a => a.Date >= today)
                     .ToList();
             }
             else if (!UserSession.IsEmployee)

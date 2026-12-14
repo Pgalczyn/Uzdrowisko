@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Algorithm;
+namespace Algorithm.TreatmentDependencies;
 
 public class TreatmentDependency
 {
