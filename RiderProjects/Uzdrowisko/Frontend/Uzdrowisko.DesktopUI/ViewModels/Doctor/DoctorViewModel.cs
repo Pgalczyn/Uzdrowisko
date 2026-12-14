@@ -1,5 +1,4 @@
 ﻿using System;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
 namespace Uzdrowisko.DesktopUI.ViewModels;

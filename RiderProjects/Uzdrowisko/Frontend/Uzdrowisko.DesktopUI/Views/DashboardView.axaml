@@ -11,7 +11,7 @@
     <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="15" MaxWidth="1200">
         <Grid ColumnDefinitions="*, Auto" Margin="0,0,0,4" >
             <TextBlock Grid.Column="0"
-                       Text="Strona Główna"
+                       Text="{Binding UserName, StringFormat='Witaj, {0}'}"
                        Classes="pageHeader"/>
             <Border Grid.Column="1"
                     Classes="glassCard"

@@ -1,14 +1,27 @@
 ﻿using System;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SharedStructures.Dtos.Flood;
+using Uzdrowisko.DesktopUI.Models;
+using Uzdrowisko.DesktopUI.Services;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
 using Uzdrowisko.Views;
 
 namespace Uzdrowisko.DesktopUI.ViewModels;
+public partial class DayItem : ObservableObject
+{
+    public DateTime Date { get; init; }
+    public string ShortName => Date.ToString("ddd", new CultureInfo("pl-PL"));
+    public string Number => Date.Day.ToString();
 
+    [ObservableProperty] private bool _isSelected;
+    [ObservableProperty] private bool _hasAppointments;
+}
 public partial class AdminViewModel : ViewModelBase
 {
     private readonly IPatientService _patientService;
@@ -28,6 +41,8 @@ public partial class AdminViewModel : ViewModelBase
     [ObservableProperty] private bool isEmergencyDialogVisible;
     private CancellationTokenSource _cts;
     private bool IsLoading;
+    public ObservableCollection<AppointmentItem> DayTreatments { get; } = new();
+
     [ObservableProperty] private bool isConfirmDialogVisible;
 
     public AdminViewModel(
@@ -54,6 +69,9 @@ public partial class AdminViewModel : ViewModelBase
         _navigateTo = navigateTo;
         isConfirmDialogVisible = false;
         isEmergencyDialogVisible = false;
+        BuildWeek();
+        _ = LoadAsync(SelectedDay);
+        
 
 
     }
@@ -196,6 +214,103 @@ public partial class AdminViewModel : ViewModelBase
             IsLoading = false;
             
         }
+    }
+    public ObservableCollection<DayItem> WeekDays { get; } = new();
+
+    [ObservableProperty] private DateTime _weekStart = GetMonday(DateTime.Today);
+    [ObservableProperty] private DateTime _selectedDay = DateTime.Today;
+    [ObservableProperty] private string _weekRangeText = "";
+    [ObservableProperty] private bool _isEmpty;
+
+
+    private static DateTime GetMonday(DateTime d)
+    {
+        int diff = ((int)d.DayOfWeek + 6) % 7;
+        return d.Date.AddDays(-diff);
+    }
+
+    private void BuildWeek()
+    {
+        WeekDays.Clear();
+        for (int i = 0; i < 7; i++)
+        {
+            var date = WeekStart.AddDays(i);
+            WeekDays.Add(new DayItem { Date = date, IsSelected = date.Date == SelectedDay.Date });
+        }
+
+        var end = WeekStart.AddDays(6);
+        var pl = new CultureInfo("pl-PL");
+        WeekRangeText = $"{WeekStart.Day} – {end.Day} {end.ToString("MMMM yyyy", pl)}";
+    }
+
+    partial void OnWeekStartChanged(DateTime value) => BuildWeek();
+    public async Task LoadAsync(DateTime? day)
+    {
+        if (day is null) return;
+
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+
+        try
+        {
+            IsLoading = true;
+            var items = await _appointmentService.GetForDayAsync(day.Value, ct);
+            DayTreatments.Clear();
+            
+            if (!UserSession.IsEmployee)
+            {
+                items = items
+                    .Where(a => a.PatientId == UserSession.UserId)
+                    .ToList();
+            }
+            else if (!UserSession.IsAdmin)
+            {
+                items = items
+                    .Where(a => a.EmployeeId == UserSession.UserId)
+                    .ToList();
+            }
+            
+            foreach (var t in items.OrderBy(t => t.TimeFrom))
+            {
+                DayTreatments.Add(t);
+            }
+
+            IsEmpty = DayTreatments.Count == 0;
+        }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            if (!ct.IsCancellationRequested) IsLoading = false;
+        }
+    }
+
+    partial void OnSelectedDayChanged(DateTime day)
+    {
+        foreach (var d in WeekDays)
+            d.IsSelected = d.Date.Date == day.Date;
+
+        _ = LoadAsync(day);
+    }
+
+    [RelayCommand] private void PreviousWeek()
+    {
+        WeekStart = WeekStart.AddDays(-7);
+        SelectedDay = WeekStart;
+    }
+
+    [RelayCommand] private void NextWeek()
+    {
+        WeekStart = WeekStart.AddDays(7);
+        SelectedDay = WeekStart;
+    }
+
+    [RelayCommand] private void SelectDay(DayItem day) => SelectedDay = day.Date;
+
+    [RelayCommand] private void GoToToday()
+    {
+        WeekStart = GetMonday(DateTime.Today);
+        SelectedDay = DateTime.Today;
     }
 
     public string StatusMessage { get; set; }

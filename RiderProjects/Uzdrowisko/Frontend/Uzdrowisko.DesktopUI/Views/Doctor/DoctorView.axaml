@@ -5,7 +5,7 @@
              x:DataType="vm:DoctorViewModel">
 
     <Grid>
-        <Grid ColumnDefinitions="260, *" RowDefinitions="Auto, *" Margin="30">
+        <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto, *" Margin="30">
 
             <TextBlock Text="Panel Lekarza"
                        Classes="pageHeader"

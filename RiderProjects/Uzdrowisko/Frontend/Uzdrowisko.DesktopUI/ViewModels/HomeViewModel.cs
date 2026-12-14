@@ -42,6 +42,7 @@ public partial class HomeViewModel : ViewModelBase
         CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,targetViewModel => CurrentSubPage = targetViewModel);
     }
 
+    public bool IsEmployee => UserSession.IsEmployee;
     public bool IsAdmin => UserSession.IsAdmin;
 
     [RelayCommand]

@@ -31,6 +31,8 @@ public partial class DashboardViewModel : ViewModelBase
     
     private readonly Action<ViewModelBase> _navigateTo;
     public ObservableCollection<AppointmentItem> DayTreatments { get; } = new();
+    public string UserName => UserSession.FullName;
+
     private readonly DispatcherTimer _weatherTimer;
 
     [ObservableProperty] private string _temperature = "--C";
@@ -67,6 +69,12 @@ public partial class DashboardViewModel : ViewModelBase
         {
             items = items
                 .Where(a => a.PatientId == UserSession.UserId)
+                .ToList();
+        }
+        else if (!UserSession.IsAdmin)
+        {
+            items = items
+                .Where(a => a.EmployeeId == UserSession.UserId)
                 .ToList();
         }
 
