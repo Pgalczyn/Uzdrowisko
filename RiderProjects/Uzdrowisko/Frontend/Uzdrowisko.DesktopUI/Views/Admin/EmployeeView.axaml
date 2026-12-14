@@ -36,7 +36,7 @@
                             Command="{Binding GoToRegisterCommand}"></Button>
                     </StackPanel>
 
-                    <ScrollViewer Grid.Row="1" MaxHeight="650">
+                    <ScrollViewer Grid.Row="1">
                         <StackPanel>
 
                             <ItemsControl ItemsSource="{Binding EmployeeListItemDtos}">

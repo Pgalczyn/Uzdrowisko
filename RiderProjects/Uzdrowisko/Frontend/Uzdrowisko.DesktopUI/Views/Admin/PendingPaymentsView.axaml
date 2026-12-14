@@ -51,8 +51,9 @@
                                FontSize="11"
                                FontWeight="SemiBold"
                                Foreground="{StaticResource SpaTextMuted}"
-                               LetterSpacing="1" />
-                    <ScrollViewer MaxHeight="400">
+                               LetterSpacing="1"
+                               Margin="0,0,0,30"/>
+                    <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding PendingTransactions}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:TransactionItem">

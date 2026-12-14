@@ -5,7 +5,7 @@
              x:DataType="vm:AdminViewModel">
 
     <Grid>
-        <Grid ColumnDefinitions="260, *" RowDefinitions="Auto, *" Margin="30">
+        <Grid ColumnDefinitions="260, *" RowDefinitions="Auto, Auto,Auto" Margin="30">
 
             <TextBlock Text="Panel Administratora"
                        Classes="pageHeader"
@@ -38,10 +38,162 @@
                         FontWeight="SemiBold"
                         Foreground="#FFFFFF"
                         Classes="adminCardButton"/>
+                
+            </StackPanel>
+            <StackPanel Grid.Column="0" Grid.Row="2" Spacing="15" Margin="0,0,25,0" VerticalAlignment="Top" Orientation="Horizontal">
+            <Button Grid.Row="1" Content="Przenieś wszystkie zabiegi"
+                    Command="{Binding OpenEmergencyDialogCommand}"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    FontSize="22"
+                    FontWeight="SemiBold"
+                    Foreground="#FFFFFF"
+                    Classes="adminCardButton"/>
             </StackPanel>
 
         </Grid>
 
-        
+        <Border 
+            IsVisible="{Binding IsEmergencyDialogVisible}"
+            HorizontalAlignment="Stretch"
+            CornerRadius="16"
+            VerticalAlignment="Stretch">
+            <Border Background="#1f2c24" 
+                    CornerRadius="15"
+                    Padding="25"
+                    Width="400"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel Spacing="15" HorizontalAlignment="Stretch">
+                    <TextBlock Text="Wybierz daty"
+                               FontWeight="Bold"
+                               FontSize="16"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Wybierz daty z których należy przenieść wszystkie zabiegi"
+                                   FontWeight="SemiBold"
+                                   FontSize="12"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal">
+                        <CalendarDatePicker SelectedDate="{Binding DateFromFlood, Mode=TwoWay}"
+                                            Watermark="Od daty"
+                                            SelectedDateFormat="Custom"
+                                            CustomDateFormatString="dd.MM.yyyy" />
+                        <CalendarDatePicker SelectedDate="{Binding DateToFlood, Mode=TwoWay}"
+                                            Watermark="Do daty"
+                                            SelectedDateFormat="Custom"
+                                            CustomDateFormatString="dd.MM.yyyy" />
+                        </StackPanel>
+                        <TextBlock Text="Wybierz daty na które te zabiegi zostaną przeniesione"
+                                   FontWeight="SemiBold"
+                                   FontSize="12"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal">
+                        <CalendarDatePicker SelectedDate="{Binding DateFromAfterFlood, Mode=TwoWay}"
+                                            Watermark="Od daty"
+                                            SelectedDateFormat="Custom"
+                                            CustomDateFormatString="dd.MM.yyyy" />
+                        <CalendarDatePicker SelectedDate="{Binding DateToAfterFlood, Mode=TwoWay}"
+                                            Watermark="Do daty"
+                                            SelectedDateFormat="Custom"
+                                            CustomDateFormatString="dd.MM.yyyy" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Content="Zatwierdź"
+                            Command="{Binding OpenConfirmDialogCommand}"
+                            Height="40" 
+                            CornerRadius="8" 
+                            Background="#34523F" 
+                            Foreground="#D0E3D7"
+                            HorizontalAlignment="Stretch" 
+                            HorizontalContentAlignment="Center" 
+                            VerticalContentAlignment="Center"
+                            FontSize="14" 
+                            Cursor="Hand"/>
+                    <Button Content="Wyjdź"
+                            Command="{Binding CloseEmergencyDialogCommand}"
+                            Height="40" 
+                            CornerRadius="8" 
+                            Background="#34523F" 
+                            Foreground="#D0E3D7"
+                            HorizontalAlignment="Stretch" 
+                            HorizontalContentAlignment="Center" 
+                            VerticalContentAlignment="Center"
+                            FontSize="14" 
+                            Cursor="Hand"/>
+                </StackPanel>
+            </Border>
+        </Border>
+        <Border 
+            IsVisible="{Binding IsConfirmDialogVisible}"
+            HorizontalAlignment="Stretch"
+            CornerRadius="16"
+            VerticalAlignment="Stretch">
+            <Border Background="#1f2c24" 
+                    CornerRadius="15"
+                    Padding="25"
+                    Width="400"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel Spacing="15" HorizontalAlignment="Stretch">
+                    <TextBlock Text="Potwierdź przeniesienie zabiegów"
+                               FontWeight="Bold"
+                               FontSize="16"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock FontWeight="SemiBold"
+                               FontSize="12"
+                               Foreground="White"
+                               HorizontalAlignment="Center">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="Daty, z których zostaną przeniesione wszystkie zabiegi: {0:dd.MM.yyyy} - {1:dd.MM.yyyy}">
+                                <Binding Path="DateFromFlood" />
+                                <Binding Path="DateToFlood" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+
+                    <TextBlock FontWeight="SemiBold"
+                               FontSize="12"
+                               Foreground="White"
+                               HorizontalAlignment="Center">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="Daty, na które te zabiegi zostaną przeniesione: {0:dd.MM.yyyy} - {1:dd.MM.yyyy}">
+                                <Binding Path="DateFromAfterFlood" />
+                                <Binding Path="DateToAfterFlood" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <Button Content="Potwierdź przeniesienie zabiegów"
+                            Command="{Binding EmergencyBookingCommand}"
+                            Height="40" 
+                            CornerRadius="8" 
+                            Background="#34523F" 
+                            Foreground="#D0E3D7"
+                            HorizontalAlignment="Stretch" 
+                            HorizontalContentAlignment="Center" 
+                            VerticalContentAlignment="Center"
+                            FontSize="14" 
+                            Cursor="Hand"/>
+                    
+                    <Button Content="Wyjdź"
+                            Command="{Binding CloseEmergencyDialogCommand}"
+                            Height="40" 
+                            CornerRadius="8" 
+                            Background="#34523F" 
+                            Foreground="#D0E3D7"
+                            HorizontalAlignment="Stretch" 
+                            HorizontalContentAlignment="Center" 
+                            VerticalContentAlignment="Center"
+                            FontSize="14" 
+                            Cursor="Hand"/>
+                </StackPanel>
+            </Border>
+        </Border>
     </Grid>
+    
 </UserControl>
