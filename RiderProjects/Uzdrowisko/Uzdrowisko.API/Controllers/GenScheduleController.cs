@@ -28,7 +28,7 @@ public class GenScheduleController: ControllerBase
     }
 
     [HttpPost("{id}")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz,Pacjent,Fizjoterapeuta")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz,Pacjent,Fizjoterapeuta")]
     public async Task<IActionResult> GetScheduleByEmployeeId([FromBody] CostFunctionDto costEvaluator, int id)
     {
         if (User.IsInRole("Pacjent"))
@@ -209,16 +209,17 @@ public class GenScheduleController: ControllerBase
         return Ok(response);
     }
     [HttpPost("book-selected/")]
-    // [Authorize(Roles = "Pacjent")]
-    public async Task<IActionResult> BookSelectedAppointments( [FromBody] List<CreateAppointmentDto> selectedAppointments)
+    [Authorize(Roles = "Pacjent")]
+    public async Task<IActionResult> BookSelectedAppointments( [FromBody] List<CreateAppointmentDto>? selectedAppointments)
     {
         var patientId = GetUserIdFromToken();
+        Console.WriteLine("AAA");
 
         if (selectedAppointments == null || !selectedAppointments.Any())
         {
             return BadRequest("Brak wybranych terminów.");
         }
-
+        Console.WriteLine(patientId);
         var patientSchedule = await _dbContext.Schedules
             .Include(s => s.Stay)
             .FirstOrDefaultAsync(s => s.Stay.PatientId == patientId && s.Stay.Active == true);
@@ -240,7 +241,7 @@ public class GenScheduleController: ControllerBase
             Status = "Zaplanowana",
             Notes = slot.Notes
         }).ToList();
-
+        Console.WriteLine(appointmentsToInsert[0].ScheduleId);
         _dbContext.Appointments.AddRange(appointmentsToInsert);
         await _dbContext.SaveChangesAsync();
 

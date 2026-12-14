@@ -95,7 +95,7 @@ public partial class PrivateAppointmentsViewModel : ViewModelBase
                 }
             }
             Console.WriteLine(string.Join(", ", PendingTransactions));
-            IsEmpty = PendingTransactions.Count == 0;
+            IsEmpty =PrivateTreatments.Count == 0;
         }
         catch (OperationCanceledException)
         {

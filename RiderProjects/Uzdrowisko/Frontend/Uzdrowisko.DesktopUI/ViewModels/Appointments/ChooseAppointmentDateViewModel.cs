@@ -197,6 +197,7 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
         try
         {
             IsLoading = true;
+            Console.WriteLine(SelectedPrescribedTreatments.Count);
             int patientId = UserSession.UserId;
 
             _cts?.Cancel();
@@ -206,15 +207,15 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
 
             StatusMessage = "Rezerwowanie wybranych terminów...";
             
-
+            Console.WriteLine(StatusMessage);
             var chosenAppointments = SelectedPrescribedTreatments
                 .Select(t => t.ChosenAppointment)
                 .ToList();
             
-
+            Console.WriteLine(StatusMessage);
             var (isSuccess, errorMessage) = await _genScheduleService.BookSelectedAppointmentsAsync(
                 chosenAppointments, ct);
-
+            Console.WriteLine(errorMessage);
             if (!isSuccess)
             {
                 StatusMessage = $"Błąd podczas rezerwacji: {errorMessage}";

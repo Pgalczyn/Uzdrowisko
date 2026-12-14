@@ -44,6 +44,12 @@ public partial class AdminViewModel : ViewModelBase
     public ObservableCollection<AppointmentItem> DayTreatments { get; } = new();
 
     [ObservableProperty] private bool isConfirmDialogVisible;
+    public ObservableCollection<DayItem> WeekDays { get; } = new();
+
+    [ObservableProperty] private DateTime _weekStart = GetMonday(DateTime.Today);
+    [ObservableProperty] private DateTime _selectedDay = DateTime.Today;
+    [ObservableProperty] private string _weekRangeText = "";
+    [ObservableProperty] private bool _isEmpty;
 
     public AdminViewModel(
         IPatientService patientService, 
@@ -170,57 +176,55 @@ public partial class AdminViewModel : ViewModelBase
     [RelayCommand]
     private async Task EmergencyBooking()
     {
-        if(DateFromFlood.HasValue &&
-           DateToFlood.HasValue &&
-           DateFromAfterFlood.HasValue &&
-           DateToAfterFlood.HasValue)
-        try
+        if (DateFromFlood.HasValue &&
+            DateToFlood.HasValue &&
+            DateFromAfterFlood.HasValue &&
+            DateToAfterFlood.HasValue)
         {
-            IsLoading = true;
-            var floodDto = new FloodDto
+            try
             {
-                DateFromFlood = DateOnly.FromDateTime(DateFromFlood!.Value),
-                DateToFlood = DateOnly.FromDateTime(DateToFlood!.Value),
-                DateFromAfterFlood = DateOnly.FromDateTime(DateFromAfterFlood!.Value),
-                DateToAfterFlood = DateOnly.FromDateTime(DateToAfterFlood!.Value)
-            };
-            
-            _cts?.Cancel();
-            _cts?.Dispose();
-            _cts = new CancellationTokenSource();
-            var ct = _cts.Token;
+                IsLoading = true;
+                var floodDto = new FloodDto
+                {
+                    DateFromFlood = DateOnly.FromDateTime(DateFromFlood!.Value),
+                    DateToFlood = DateOnly.FromDateTime(DateToFlood!.Value),
+                    DateFromAfterFlood = DateOnly.FromDateTime(DateFromAfterFlood!.Value),
+                    DateToAfterFlood = DateOnly.FromDateTime(DateToAfterFlood!.Value)
+                };
+                _cts?.Cancel();
+                _cts?.Dispose();
+                _cts = new CancellationTokenSource();
+                var ct = _cts.Token;
 
-            StatusMessage = "Rezerwowanie wybranych terminów...";
+                StatusMessage = "Rezerwowanie wybranych terminów...";
 
-            var isSuccess = await _floodService.RescheduleAppointmentsFlood(floodDto, ct);
-            if (!isSuccess)
-            {
-                StatusMessage = $"Błąd podczas przenoszenia zabiegów.";
-                return;
+                var isSuccess = await _floodService.RescheduleAppointmentsFlood(floodDto, ct);
+                Console.WriteLine(isSuccess);
+                if (!isSuccess)
+                {
+                    StatusMessage = $"Błąd podczas przenoszenia zabiegów.";
+                    return;
+                }
+
+                CloseConfirmDialog();
+
             }
+            catch (OperationCanceledException)
+            {
+                StatusMessage = "Operacja została anulowana.";
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Wystąpił nieoczekiwany błąd: {ex.Message}";
+            }
+            finally
+            {
+                IsLoading = false;
 
-            CloseConfirmDialog();
-        }
-        catch (OperationCanceledException)
-        {
-            StatusMessage = "Operacja została anulowana.";
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Wystąpił nieoczekiwany błąd: {ex.Message}";
-        }
-        finally
-        {
-            IsLoading = false;
-            
+            }
         }
     }
-    public ObservableCollection<DayItem> WeekDays { get; } = new();
-
-    [ObservableProperty] private DateTime _weekStart = GetMonday(DateTime.Today);
-    [ObservableProperty] private DateTime _selectedDay = DateTime.Today;
-    [ObservableProperty] private string _weekRangeText = "";
-    [ObservableProperty] private bool _isEmpty;
+    
 
 
     private static DateTime GetMonday(DateTime d)

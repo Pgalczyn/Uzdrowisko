@@ -37,7 +37,13 @@
                     </StackPanel>
 
                     <ScrollViewer Grid.Row="1">
-                        <StackPanel>
+                        <StackPanel Spacing="8" Margin="0,8,0,0">
+                            <TextBox Watermark="Szukaj Pacjenta..."
+                                     Text="{Binding SearchText, Mode=TwoWay}"
+                                     Background="#FFFFFF"
+                                     Foreground="#25382D"
+                                     CornerRadius="6"
+                                     Padding="10,8"/>
 
                             <ItemsControl ItemsSource="{Binding EmployeeListItemDtos}">
                                 <ItemsControl.ItemTemplate>

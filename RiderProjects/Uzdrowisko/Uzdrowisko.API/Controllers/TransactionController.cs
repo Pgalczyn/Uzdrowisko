@@ -28,7 +28,7 @@ public class TransactionController : ControllerBase
     {
         var transactions = await _dbContext.Transactions
             .AsNoTracking()
-            .Where(t => t.PatientId == id )
+            .Where(t => t.PatientId == id && t.IsPaid == false && t.IsActive == true)
             .Select(t => new TransactionResponseDto
             {
                 Id = t.Id,
@@ -82,7 +82,7 @@ public class TransactionController : ControllerBase
     
 
     [HttpPost]
-    [Authorize(Roles = "Pacjent")]
+    // [Authorize(Roles = "Pacjent")]
     
     public async Task<ActionResult<TransactionResponseDto>> CreateTransaction(
         [FromBody] CreateTransactionDto createTransactionDto)

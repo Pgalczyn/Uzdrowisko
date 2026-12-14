@@ -34,7 +34,7 @@ public class AppointmentController : ControllerBase
     {
         var appointments = await _dbContext.Appointments
             .AsNoTracking()
-            .Where(a => a.Status != "Usuniety")
+            .Where(a=> a.Status !="Anulowane" && a.Status !="Usuniety")
             .Select(a => new AppointmentResponseDto()
             {
                 Id = a.Id,
@@ -59,7 +59,7 @@ public class AppointmentController : ControllerBase
     }
     
     [HttpPost]
-    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<AppointmentResponseDto>> CreateTreatment(
         [FromBody] CreateAppointmentDto createAppointmentDto)
     {
@@ -111,6 +111,7 @@ public class AppointmentController : ControllerBase
         var appointment = await _dbContext.Appointments
             .AsNoTracking()
             .Where(a => a.Id == id)
+            .Where(a=> a.Status !="Anulowane" && a.Status !="Usuniety")
             .Select(a => new AppointmentResponseDto
             {
                 Id = a.Id,
@@ -168,6 +169,7 @@ public class AppointmentController : ControllerBase
 
         var appointments = await _dbContext.Appointments
             .Where(a => a.Schedule.Stay.PatientId == id && treatmentIds.Contains(a.TreatmentId))
+            .Where(a=> a.Status !="Anulowane" && a.Status !="Usuniety")
             .Select(a => new AppointmentResponseDto
             {
                 Id = a.Id,
@@ -312,7 +314,7 @@ public class AppointmentController : ControllerBase
 
 
     [HttpPost("reschedule-flood")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Admin")]
     public async Task<IActionResult> RescheduleAllAppointmentsFlood([FromBody] FloodDto  floodDto)
     {
         await using var transaction = await _dbContext.Database.BeginTransactionAsync();
@@ -324,18 +326,16 @@ public class AppointmentController : ControllerBase
                 .Select(a => a.Schedule.StayId)
                 .Distinct()
                 .ToListAsync();
-
             await _dbContext.Appointments
                 .Where(a => a.Date >= floodDto.DateFromFlood && a.Date <= floodDto.DateToFlood)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(a => a.Status, "Anulowane"));
-
             await _dbContext.Stays
                 .Where(st => affectedStayIds.Contains(st.Id))
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(st => st.DateFrom, floodDto.DateFromAfterFlood)
                     .SetProperty(st => st.DateTo, floodDto.DateToAfterFlood));
-
+            Console.WriteLine(affectedStayIds.Count);
             await transaction.CommitAsync();
         }
         catch

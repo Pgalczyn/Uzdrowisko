@@ -218,7 +218,6 @@
             <Border Background="#1f2c24"
                     CornerRadius="15"
                     Padding="25"
-                    Width="400"
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center">
                 <StackPanel Spacing="15" HorizontalAlignment="Stretch">
@@ -263,7 +262,7 @@
                             VerticalContentAlignment="Center"
                             FontSize="14"
                             Cursor="Hand" />
-
+                    
                     <Button Content="Wyjdź"
                             Command="{Binding CloseEmergencyDialogCommand}"
                             Height="40"
@@ -275,6 +274,13 @@
                             VerticalContentAlignment="Center"
                             FontSize="14"
                             Cursor="Hand" />
+                    <TextBlock Text="{Binding StatusMessage}"
+                               Foreground="#FF8A80"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
                 </StackPanel>
             </Border>
         </Border>

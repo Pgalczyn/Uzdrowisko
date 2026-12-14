@@ -20,7 +20,7 @@ public class TreatmentController: ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<TreatmentResponseDto>> CreateTreatment(
         [FromBody] CreateTreatmentDto createTreatmentDto)
     {
@@ -88,7 +88,7 @@ public class TreatmentController: ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> DeleteTreatmentById(int id)
     {
         var treatment = await _dbContext.Treatments.FindAsync(id);

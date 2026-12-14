@@ -146,7 +146,7 @@ public partial class TreatmentsViewModel : ViewModelBase
         }
     }
     [RelayCommand]
-    public async void OpenForm()
+    public async Task OpenForm()
     {
         if (IsCustomDateSelected) _navigateTo(new ChooseAppointmentDateViewModel(_treatmentService, _appointmentService,_genScheduleService, _prescribedTreatmentService,_transactionsService,_navigateTo, SelectedTreatments));
         else
@@ -168,6 +168,7 @@ public partial class TreatmentsViewModel : ViewModelBase
         try
         {
             IsLoading = true;
+            Console.WriteLine("GENEROWANIE ZABIEGÓW");
             var patientId = UserSession.UserId;
             Console.WriteLine(patientId);
 

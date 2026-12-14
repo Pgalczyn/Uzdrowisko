@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -24,6 +26,30 @@ public partial class PatientViewModel : ViewModelBase
     private Action<PatientItem> _goToGenerate;
     private Action<PatientItem> _goToTreatments;
     public ObservableCollection<PatientItem> PatientListItemDtos { get; } = new();
+    [ObservableProperty] private string _searchText = string.Empty;
+    private List<PatientItem> _allPatients = new();
+
+    partial void OnSearchTextChanged(string value) => FilterPatients();
+
+    private void FilterPatients()
+    {
+        var query = SearchText?.Trim();
+
+        IEnumerable<PatientItem> filtered = _allPatients;
+
+        if (!string.IsNullOrEmpty(query))
+        {
+            filtered = _allPatients.Where(p =>
+                (p.Name?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (p.Surname?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (p.Pesel?.Contains(query) ?? false) ||
+                ($"{p.Name} {p.Surname}".Contains(query, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        PatientListItemDtos.Clear();
+        foreach (var p in filtered)
+            PatientListItemDtos.Add(p);
+    }
 
     public PatientViewModel(IPatientService service, Action goBack, Action goToRegister, Action<PatientItem> goToEdit, Action<PatientItem> goToGenerate, Action<PatientItem> goToTreatments)
     {
@@ -49,6 +75,8 @@ public partial class PatientViewModel : ViewModelBase
         {
             IsLoading = true;
             var items = await _patientService.GetAllPatientsAsync(ct);
+            _allPatients = items?.ToList() ?? new List<PatientItem>();
+            FilterPatients();
             PatientListItemDtos.Clear();
             if (items != null)
             {
