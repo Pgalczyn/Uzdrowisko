@@ -32,8 +32,8 @@ public class GenScheduleController: ControllerBase
     }
 
     [HttpPost("{id}")]
-    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz,Pacjent,Fizjoterapeuta")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz,Pacjent,Fizjoterapeuta")]
+   // [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> GetScheduleByEmployeeId([FromBody] CostFunctionDto costEvaluator, int id)
     {
         _logger.LogInformation(

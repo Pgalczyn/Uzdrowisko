@@ -366,7 +366,9 @@ public class AppointmentController : ControllerBase
             .ToListAsync();
 
         
-        var employees = await _dbContext.Employees.ToListAsync();
+        var employees = await _dbContext.Employees
+            .Include(r => r.RolesCollection)
+            .ToListAsync();
         var rooms = await _dbContext.Rooms.ToListAsync();
 
         var blocksTaken = new List<BlockedTime>();
@@ -377,6 +379,7 @@ public class AppointmentController : ControllerBase
 
             var treatmentIds = userGroup.Select(x => x.TreatmentId).ToList();
             var treatmentsFromDb = await _dbContext.Treatments
+                .Include(t => t.RequiredRole)
                 .Where(t => treatmentIds.Contains(t.Id))
                 .ToListAsync();
 

@@ -51,6 +51,9 @@ namespace Uzdrowisko.Infrastructure.DataBase.Migrations
                     b.Property<int>("BlockTo")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
