@@ -51,7 +51,7 @@ public partial class RegisterEmployeeViewModel : ViewModelBase
             Email = Email,
             PhoneNumber = PhoneNumber,
             DateOfBirth = parsedDate,
-            Role = "Lekarz", // change that
+            EmployeeRoleIds = new List<int>{1}, // change that !!!!!!!!!!!!!!!!!!!!!!!!
             Password = generatedPassword
         };
 

@@ -39,7 +39,7 @@ public partial class UpdateEmployeeViewModel : ViewModelBase
         Surname = employeeToEdit.Surname;
         Email = employeeToEdit.Email;
         PhoneNumber = employeeToEdit.PhoneNumber;
-        SelectedRole = employeeToEdit.Role;
+        SelectedRole = employeeToEdit.Roles.ToString(); // TO CHANGE !!!!!!!!!!!!!!!!!!!!!!!!
     }
 
     [RelayCommand]

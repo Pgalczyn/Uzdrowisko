@@ -20,17 +20,23 @@ public class GenScheduleController: ControllerBase
 {
     private readonly UzdrowiskoDbContext _dbContext;
     private readonly Scheduler _scheduler;
-    public GenScheduleController(UzdrowiskoDbContext dbContext, Scheduler scheduler)
+    private readonly ILogger<GenScheduleController> _logger;
+
+    public GenScheduleController(UzdrowiskoDbContext dbContext, Scheduler scheduler, ILogger<GenScheduleController> logger)
     {
         
         _dbContext = dbContext;
         _scheduler = scheduler;
+        _logger = logger;
+
     }
 
     [HttpPost("{id}")]
     // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz,Pacjent,Fizjoterapeuta")]
     public async Task<IActionResult> GetScheduleByEmployeeId([FromBody] CostFunctionDto costEvaluator, int id)
     {
+        _logger.LogInformation(
+            "Uruchamiam GenSchedule dla pacjenta {PatientId}");
         if (User.IsInRole("Pacjent"))
         {
             var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ??
@@ -69,13 +75,16 @@ public class GenScheduleController: ControllerBase
             .ToListAsync();
 
         
-        var employees = await _dbContext.Employees.ToListAsync();
+        var employees = await _dbContext.Employees
+            .Include(r => r.RolesCollection)
+            .ToListAsync();
         var rooms = await _dbContext.Rooms.ToListAsync();
         
         
         var prescribedTreatmentsRaw = await _dbContext.PrescribedTreatments
             .Include(s => s.Stay)
             .Include(s => s.Treatment)
+            .ThenInclude(t => t.RequiredRole) 
             .Where(s => s.Stay.PatientId == id && s.Stay.Active == true)
             .ToListAsync();
         
@@ -112,17 +121,21 @@ public class GenScheduleController: ControllerBase
             CostEvaluator.Morning => new MorningEvaluator(),
             _ => new UniformEvaluator()
         };
-        
+        _logger.LogInformation(
+            "Uruchamiam GenSchedule dla pacjenta {PatientId}. Liczba zabiegów: {Count}",
+            id,
+            prescribedTreatments.Count);
 
         _scheduler.GenSchedule(appointments,rooms,employees,prescribedTreatments,patientSchedule,blocksTaken,evaluator);
 
         if (_scheduler.failureReason == "No failure")
         {
+            Console.WriteLine("_scheduler.failureReason kurwaaaaa");
             await _dbContext.SaveChangesAsync();
             
             var response = patientSchedule.Appointments
                 .Where(a => !existingAppointmentIds.Contains(a.Id))
-                .Select(a => new AppointmentResponseDto
+                .Select(    a => new AppointmentResponseDto
                 {
                     Id = a.Id,
                     ScheduleId = a.ScheduleId,
@@ -180,7 +193,9 @@ public class GenScheduleController: ControllerBase
             .ToListAsync();
 
         var rooms = await _dbContext.Rooms.ToListAsync();
-        var employees = await _dbContext.Employees.ToListAsync();
+        var employees = await _dbContext.Employees
+            .Include(r => r.RolesCollection)
+            .ToListAsync();
 
         var possibleSlots = _scheduler.PossibleAppointments(
             appointments,

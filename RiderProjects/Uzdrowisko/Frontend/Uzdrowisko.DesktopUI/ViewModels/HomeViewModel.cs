@@ -43,7 +43,7 @@ public partial class HomeViewModel : ViewModelBase
     }
 
     public bool IsEmployee => UserSession.IsEmployee && !IsAdmin;
-    public bool IsAdmin => UserSession.IsAdmin;
+    public bool IsAdmin => UserSession.IsEmployee;
     public bool IsPatient => !UserSession.IsEmployee;
 
     [RelayCommand]

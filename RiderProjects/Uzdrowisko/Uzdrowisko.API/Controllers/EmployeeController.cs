@@ -60,7 +60,6 @@ public class EmployeeController: ControllerBase
             PhoneNumber = registerDto.PhoneNumber,
             DateOfBirth = registerDto.DateOfBirth,
             PasswordHash = string.Empty,
-            Role = registerDto.Role,
             Active = true,
             RolesCollection = roles
 
@@ -78,7 +77,6 @@ public class EmployeeController: ControllerBase
             Surname = newEmployee.Surname,
             PhoneNumber = newEmployee.PhoneNumber,
             CreatedAt = newEmployee.CreatedAt,
-            Role = newEmployee.Role,
             Qualifications = roles.Select(r => new RoleDto
             {
                 Id = r.Id,
@@ -103,7 +101,6 @@ public class EmployeeController: ControllerBase
                 Surname = p.Surname,
                 PhoneNumber = p.PhoneNumber,
                 CreatedAt = p.CreatedAt,
-                Role = p.Role,
                 Qualifications = p.RolesCollection
                     .Select(r => new RoleDto
                     {
@@ -215,9 +212,6 @@ public class EmployeeController: ControllerBase
         if (patchDto.Active.HasValue)
             employee.Active = patchDto.Active.Value;
         
-        if (patchDto.Role != null)
-            employee.Role = patchDto.Role;
-
         if (patchDto.RoleIds != null)
         {
             var distinctRoleIds = patchDto.RoleIds.Distinct().ToList();
@@ -263,7 +257,7 @@ public class EmployeeController: ControllerBase
             Name = "Anna",
             Surname = "Nowak",
             Email = adminEmail,
-            Role = "Admin",
+           // Role = "Admin",
             DateOfBirth = new DateOnly(2000,10,1),
             PhoneNumber = "123456789",
             Active = true,
@@ -276,7 +270,7 @@ public class EmployeeController: ControllerBase
         _dbContext.Employees.Add(initialEmployee);
         await _dbContext.SaveChangesAsync();
         
-        return Ok(new { message = $"Utworzono pracownika: {adminEmail}", role = initialEmployee.Role });
+        return Ok(new { message = $"Utworzono pracownika: {adminEmail}"});
     }
     
 }

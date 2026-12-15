@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using SharedStructures.Dtos.Role;
 using SharedStructures.Enums;
 
 namespace SharedStructures.Dtos.Employee;
@@ -37,9 +38,5 @@ public class RegisterEmployeeDto
     [RegularExpression(@"^\d{2}-\d{3}$", ErrorMessage = "Kod pocztowy musi mieć format XX-XXX.")]
     public string? PostalCode { get; set; }
 
-    [Required(ErrorMessage = "Musisz wybrać rolę dla pracownika.")]
-    [EnumDataType(typeof(EmployeeRole), ErrorMessage = "Wybrana rola jest nieprawidłowa.")]
-    public required string Role { get; set; }
-    
     public List<int> EmployeeRoleIds { get; set; } = new();
 }

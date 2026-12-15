@@ -108,8 +108,9 @@ public class Scheduler {
         Treatment treatment,
         List<Employee> personel)
     {
+
         return personel
-            .Where(p => p.Role == treatment.Type)
+            .Where(p => p.RolesCollection.Any(r => r.Id == treatment.RequiredRole.Id))
             .ToList();
     }
 

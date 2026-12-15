@@ -12,7 +12,7 @@ public static class EmployeeSeeder
     public static async Task SeedAsync(UzdrowiskoDbContext dbContext, ILogger logger,
         IPasswordService passwordService)
     {
-        await SeedDefaultAdmin(dbContext, logger, passwordService);
+     //   await SeedDefaultAdmin(dbContext, logger, passwordService);
         
         //await SeedDefaultEmployees(dbContext, logger, passwordService);
         await SeedEmployeesFromCsv(dbContext, logger, passwordService);
@@ -26,18 +26,27 @@ public static class EmployeeSeeder
         {
             return;
         }
+
+        var role = new Roles
+        {
+            RoleName = "Lekarz",
+            RoleDescription =
+                "Lekarz uzdrowiskowy przeprowadzający badania kwalifikacyjne, konsultacje oraz zlecający zabiegi.",
+            IsActive = true
+        };
         
         var defaultAdmin = new Employee
         {
             Name = "Anna",
             Surname = "Nowak",
             Email = emailDefaultAdmin,
-            Role = "Admin",
+            //Role = "Admin",
             DateOfBirth = new DateOnly(2000,10,1),
             PhoneNumber = "123456789",
             Active = true,
             PasswordHash = string.Empty,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            RolesCollection = new List<Roles>{role}
         };
         
         defaultAdmin.PasswordHash = passwordService.HashPassword(defaultAdmin, "Sekretarka123!");
@@ -48,6 +57,7 @@ public static class EmployeeSeeder
         logger.LogInformation("Konto początkowe {Email} zostało utworzone.", emailDefaultAdmin);
     }
 
+    /*
     private static async Task SeedDefaultEmployees(UzdrowiskoDbContext dbContext, ILogger logger,
         IPasswordService passwordService)
     {
@@ -126,6 +136,7 @@ public static class EmployeeSeeder
             logger.LogInformation("Transakcja 2 zatwierdzona: Dodano {Count} nowych pracowników.", employeesToAdd.Count);
         }
     }
+    */
 
     private static async Task SeedEmployeesFromCsv(UzdrowiskoDbContext dbContext, ILogger logger,
         IPasswordService passwordService)
@@ -148,17 +159,16 @@ public static class EmployeeSeeder
             .Skip(1)
             .Where(s => !string.IsNullOrWhiteSpace(s))
             .Select(l => l.Split(';'))
-            .Where(columns => columns.Length >= 8)
+            .Where(columns => columns.Length >= 7)
             .Select(columns => new
             {
                 Name = columns[0].Trim(),
                 Surname = columns[1].Trim(),
                 Email = columns[2].Trim(),
-                Role = columns[3].Trim(),
-                DateOfBirth = DateOnly.ParseExact(columns[4].Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture),
-                PhoneNumber = columns[5].Trim(),
-                Password = columns[6].Trim(),
-                Roles = columns[7].Trim()
+                DateOfBirth = DateOnly.ParseExact(columns[3].Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture),
+                PhoneNumber = columns[4].Trim(),
+                Password = columns[5].Trim(),
+                Roles = columns[6].Trim()
             })
             .ToList();
         var emailsInFile = parsedRecords.Select(r => r.Email).ToList();
@@ -189,7 +199,6 @@ public static class EmployeeSeeder
                 Name = record.Name,
                 Surname = record.Surname,
                 Email = record.Email,
-                Role = record.Role,
                 DateOfBirth = record.DateOfBirth,
                 PhoneNumber = record.PhoneNumber,
                 Active = true,

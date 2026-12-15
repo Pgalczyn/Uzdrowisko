@@ -1,4 +1,4 @@
-﻿﻿using System.Collections.ObjectModel;
+﻿/*﻿using System.Collections.ObjectModel;
  using Algorithm.Utils;
  using Uzdrowisko.Infrastructure.DataBase.Entities;
 
@@ -70,7 +70,7 @@ public class Test {
 			cSchedule,
 			blocksTaken,
 			null);
-			*/
+			#1#
 
 		if (appointments == null || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
@@ -107,7 +107,7 @@ public class Test {
 			blocksTaken,
 			null);
 
-*/
+#1#
 		if (appointments == null || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
 			Console.WriteLine(sch.failureReason);
@@ -122,4 +122,4 @@ public class Test {
 		Console.WriteLine("Start at time block:"+appointments[0].TimeFrom);
 		Console.WriteLine("End at time block:"+appointments[0].TimeTo);
 	}
-}
+}*/

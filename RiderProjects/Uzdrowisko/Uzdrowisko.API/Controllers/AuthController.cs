@@ -30,15 +30,17 @@ public class AuthController : ControllerBase
     {
         IHasPassword? user = null;
         var userId = 0;
-        var userRole = string.Empty;
+        var userRoles = new List<string>();
         var userFullName = string.Empty;
         
-        var employee = await _dbContext.Employees.AsNoTracking().FirstOrDefaultAsync(e => e.Email == request.Email);
+        var employee = await _dbContext.Employees
+            .Include(e => e.RolesCollection)
+            .AsNoTracking().FirstOrDefaultAsync(e => e.Email == request.Email);
         if (employee != null)
         {
             user = employee;
             userId = employee.Id;
-            userRole = employee.Role;
+            userRoles = employee.RolesCollection.Select(r => r.RoleName).ToList();
             userFullName = $"{employee.Name} {employee.Surname}";
                 
         }
@@ -51,7 +53,7 @@ public class AuthController : ControllerBase
             { 
                 user = patient;
                 userId = patient.Id;
-                userRole = "Pacjent";
+                userRoles = new List<string>{"Pacjent"};
                 userFullName = $"{patient.Name} {patient.Surname}";
                 
             }
@@ -66,7 +68,7 @@ public class AuthController : ControllerBase
         {
             return Unauthorized("Nieprawidłowy email lub hasło.");
         }
-        var (token, expirationDate) = GenerateJwtToken(userId, request.Email, userRole, userFullName);
+        var (token, expirationDate) = GenerateJwtToken(userId, request.Email, userRoles, userFullName);
         return Ok(new LoginResponseDto
         {
             Token = token,
@@ -75,15 +77,19 @@ public class AuthController : ControllerBase
 
     }
 
-    private (string Token, DateTime Expiration) GenerateJwtToken(int userId, string email, string role, string fullName)
+    private (string Token, DateTime Expiration) GenerateJwtToken(int userId, string email, IEnumerable<String> userRoles, string fullName)
     {
-        var claims = new[]
+        var claims = new List<Claim>
         {
-            new Claim(JwtRegisteredClaimNames.Sub, userId.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, email),
-            new Claim("FullName", fullName),
-            new Claim(ClaimTypes.Role, role)
+            new (JwtRegisteredClaimNames.Sub, userId.ToString()),
+            new (JwtRegisteredClaimNames.Email, email),
+            new ("FullName", fullName),
         };
+        foreach (var role in userRoles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+
+        }
     
         var secretKey = _config["Jwt:Key"]
                         ?? throw new InvalidOperationException("Brak klucza 'Jwt:Key' w pliku konfiguracyjnym.");
