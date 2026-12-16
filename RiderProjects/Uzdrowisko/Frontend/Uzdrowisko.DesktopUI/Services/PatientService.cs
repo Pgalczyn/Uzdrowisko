@@ -134,7 +134,7 @@ private static string ExtractValidationErrors(string rawContent)
     }
     catch (JsonException)
     {
-        // Odpowiedź nie była strukturą JSON (np. zwykły string zwrócony przez BadRequest("..."))
+        return "Niepoprawne dane wejściowe.";
     }
 
     var cleaned = rawContent.Trim('"');

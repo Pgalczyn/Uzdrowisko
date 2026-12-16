@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SharedStructures.Dtos.Employee;
@@ -62,20 +64,41 @@ public class EmployeeService : IEmployeeService
 
     }
 
-    public async Task<EmployeeItem?> CreateEmployeeItemAsync(RegisterEmployeeDto dto, CancellationToken ct)
+    public async Task<(EmployeeItem? Employee, string? ErrorMessage)> CreateEmployeeItemAsync(RegisterEmployeeDto dto, CancellationToken ct)
     {
         _httpClient.EnsureAuthHeader();
-        
         try
         {
-            var response =await _httpClient.PostAsJsonAsync("api/employee",dto, ct);
-            if (!response.IsSuccessStatusCode)
+            var response =await _httpClient.PostAsJsonAsync("api/employee/register",dto, ct);
+            if (response.IsSuccessStatusCode)
             {
-                return null;
+                var createdDto = await response.Content.ReadFromJsonAsync<EmployeeResponseDto>(cancellationToken: ct);
+                return createdDto is not null
+                    ? (EmployeeItem.FromDto(createdDto), null)
+                    : (null, "Serwer zwrócił pustą odpowiedź po utworzeniu pracownika.");
             }
-            var createdDto = await response.Content.ReadFromJsonAsync<EmployeeResponseDto>(cancellationToken: ct);
+            
+            var rawContent = await response.Content.ReadAsStringAsync(ct);
 
-            return createdDto is not null ? EmployeeItem.FromDto(createdDto) : null;
+            if (response.StatusCode == HttpStatusCode.Conflict)
+            {
+                var conflictMessage = rawContent.Trim('"');
+                return (null, string.IsNullOrWhiteSpace(conflictMessage)
+                    ? "Pracownik o podanych danych już istnieje w systemie."
+                    : conflictMessage);
+            }
+
+            if (response.StatusCode == HttpStatusCode.BadRequest)
+            {
+                return (null, ExtractValidationErrors(rawContent));
+            }
+
+            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+            {
+                return (null, "Brak uprawnień do rejestracji pacjenta. Zaloguj się ponownie.");
+            }
+
+            return (null, $"Błąd serwera ({(int)response.StatusCode}): {rawContent.Trim('"')}");
         }
         catch (OperationCanceledException)
         {
@@ -83,11 +106,38 @@ public class EmployeeService : IEmployeeService
         }
         catch (HttpRequestException)
         {
-            return null;
+            return (null, "Brak połączenia z serwerem. Sprawdź, czy API jest uruchomione.");
         }
 
     }
 
+    private static string ExtractValidationErrors(string rawContent)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(rawContent);
+            if (doc.RootElement.TryGetProperty("errors", out var errorsElement) &&
+                errorsElement.ValueKind == JsonValueKind.Object)
+            {
+                var messages = errorsElement.EnumerateObject()
+                    .SelectMany(prop => prop.Value.EnumerateArray().Select(v => v.GetString()))
+                    .Where(msg => !string.IsNullOrWhiteSpace(msg))
+                    .ToList();
+
+                if (messages.Count > 0)
+                {
+                    return string.Join(Environment.NewLine, messages);
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            return "Niepoprawne dane wejściowe.";
+        }
+
+        var cleaned = rawContent.Trim('"');
+        return string.IsNullOrWhiteSpace(cleaned) ? "Niepoprawne dane wejściowe." : cleaned;
+    }
     public  async Task<bool>  UpdateEmployeeItemAsync(int id,UpdateEmployeeDto dto, CancellationToken ct)
     {
         _httpClient.EnsureAuthHeader();

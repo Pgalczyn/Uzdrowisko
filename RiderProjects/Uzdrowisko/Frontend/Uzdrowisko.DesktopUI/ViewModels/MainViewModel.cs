@@ -20,6 +20,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly IStayService _stayService;
     private readonly IPrescribedTreatmentService _precribedTreatmentService;
     private readonly IFloodService _floodService;
+    private readonly IRoleService _roleService;
     private ITransactionsService _transactionsService;
 
     public MainViewModel(
@@ -34,7 +35,8 @@ public partial class MainViewModel : ViewModelBase
         IStayService stayService, 
         IPrescribedTreatmentService precribedTreatmentService,
         ITransactionsService transactionsService,
-        IFloodService floodService)
+        IFloodService floodService,
+        IRoleService roleService)
     {
         _authService = authService;
         _appointmentService = appointmentService;
@@ -49,12 +51,13 @@ public partial class MainViewModel : ViewModelBase
         _precribedTreatmentService = precribedTreatmentService;
         _transactionsService = transactionsService;
         _floodService = floodService;
+        _roleService = roleService;
     }
 
     [RelayCommand]
     public void NavigateToHome()
     {
-        CurrentView = new HomeViewModel(NavigateToLogin,_weatherService,_menuService, _appointmentService, _treatmentService, _patientService,_employeeService,_genScheduleService, _stayService, _precribedTreatmentService,_transactionsService,_floodService);
+        CurrentView = new HomeViewModel(NavigateToLogin,_weatherService,_menuService, _appointmentService, _treatmentService, _patientService,_employeeService,_genScheduleService, _stayService, _precribedTreatmentService,_transactionsService,_floodService,_roleService);
     }
 
     [RelayCommand]

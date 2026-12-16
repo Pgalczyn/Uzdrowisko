@@ -75,6 +75,7 @@ public partial class App : Application
         services.AddTransient<IPrescribedTreatmentService, PrescribeTreatmentService>();
         services.AddTransient<ITransactionsService, TransactionService>();
         services.AddTransient<IFloodService, FloodService>();
+        services.AddTransient<IRoleService, RoleService>();
         services.AddTransient<MainViewModel>();
         services.AddTransient<HomeViewModel>();
 

@@ -29,6 +29,7 @@ public partial class AdminViewModel : ViewModelBase
     private readonly Action<ViewModelBase> _navigateTo;
     private readonly ITreatmentService  _treatmentService;
     private readonly IStayService _stayService;
+    private readonly IRoleService _roleService;
     private ITransactionsService _transactionService;
     private IAppointmentService _appointmentService;
     private IGenSchedule _genScheduleService;
@@ -61,6 +62,7 @@ public partial class AdminViewModel : ViewModelBase
         IGenSchedule genScheduleService,
         IPrescribedTreatmentService prescribedTreatmentService,
         IFloodService floodService,
+        IRoleService roleService,
         Action<ViewModelBase> navigateTo)
     {
         _patientService = patientService;
@@ -72,6 +74,7 @@ public partial class AdminViewModel : ViewModelBase
         _genScheduleService = genScheduleService;
         _prescribedTreatmentService = prescribedTreatmentService;
         _floodService = floodService;
+        _roleService = roleService;
         _navigateTo = navigateTo;
         isConfirmDialogVisible = false;
         isEmergencyDialogVisible = false;
@@ -129,6 +132,7 @@ public partial class AdminViewModel : ViewModelBase
         
             () => _navigateTo(new RegisterEmployeeViewModel(
                 _employeeService, 
+                _roleService,
                 () => OpenEmployeeView() 
             )),
             (selectedEmployee) => _navigateTo(new UpdateEmployeeViewModel(
