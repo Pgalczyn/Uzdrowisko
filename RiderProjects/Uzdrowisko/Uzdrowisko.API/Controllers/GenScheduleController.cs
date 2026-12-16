@@ -70,7 +70,7 @@ public class GenScheduleController: ControllerBase
             .Include(a => a.Treatment)
             .Include(a => a.Employee)
             .Include(a => a.Room)
-            .Where(a => a.Date >= fromDate && a.Date <= toDate)
+            .Where(a => a.Date >= fromDate && a.Date <= toDate && a.Status != "Anulowane" && a.Status != "Usuniety")
             .OrderBy(a => a.Date)
             .ThenBy(a => a.TimeFrom)
             .ToListAsync();
@@ -190,7 +190,7 @@ public class GenScheduleController: ControllerBase
             .Include(a => a.Schedule)
             .ThenInclude(s => s.Stay)
             .Include(a => a.Treatment)
-            .Where(a => a.Date == date)
+            .Where(a => a.Date == date && a.Status != "Anulowane" && a.Status != "Usuniety")
             .ToListAsync();
 
         var rooms = await _dbContext.Rooms.ToListAsync();
