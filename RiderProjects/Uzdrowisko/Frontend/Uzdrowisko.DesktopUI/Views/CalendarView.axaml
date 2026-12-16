@@ -241,7 +241,7 @@
                             Cursor="Hand" />
                     <TextBlock Text="{Binding StatusMessage}"
                                IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                               Foreground="Red"
+                               Foreground="#FFB4A2"
                                FontSize="12"
                                TextWrapping="Wrap"
                                Margin="0,8,0,0" />

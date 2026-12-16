@@ -95,7 +95,7 @@
                              VerticalContentAlignment="Center" />
                     <TextBlock Text="Dane zostały zapisane"
                                IsVisible="{Binding IsDialogVisible}"
-                               Foreground="Red"
+                               Foreground="#FFB4A2"
                                HorizontalAlignment="Center"></TextBlock>
                     <Button Content="Uaktualnij dane Pacjenta" 
                             Command="{Binding UpdateActionCommand}" 

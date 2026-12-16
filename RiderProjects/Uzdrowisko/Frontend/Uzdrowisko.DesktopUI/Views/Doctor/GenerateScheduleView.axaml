@@ -72,7 +72,7 @@
                                                            FormatString="0"
                                                            Width="110" 
                                                            HorizontalAlignment="Right"/>
-                                            <Button Grid.Column="2" Content="x" Foreground="DarkRed" HorizontalAlignment="Right"
+                                            <Button Grid.Column="2" Content="x" Foreground="#FFB4A2" HorizontalAlignment="Right"
                                                     Command="{Binding $parent[UserControl].((vm:GenerateScheduleViewModel)DataContext).RemoveSelectedTreatmentCommand}"
                                                     CommandParameter="{Binding}"  ></Button>
                                             

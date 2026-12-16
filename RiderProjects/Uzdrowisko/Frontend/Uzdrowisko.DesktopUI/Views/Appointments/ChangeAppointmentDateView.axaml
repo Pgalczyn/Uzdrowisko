@@ -47,10 +47,6 @@
                                                     VerticalAlignment="Center"
                                                     HorizontalAlignment="Right">
                                                 <StackPanel Orientation="Vertical">
-                                                    <TextBlock Text="{Binding Price, StringFormat='Cena: {0:0.00} zł'}"
-                                                               FontSize="12"
-                                                               FontWeight="Medium"
-                                                               Foreground="#D0E3D7" />
                                                     <TextBlock Text="{Binding DurationDisplay}"
                                                                FontSize="12"
                                                                FontWeight="Medium"
@@ -74,7 +70,7 @@
                             </ListBox.Styles>
                         </ListBox>
                     </ScrollViewer>
-                <Button Content="Zarezerwuj"
+                <Button Content="Zmień rezerwację"
                         Command="{Binding BookAppointmentsCommand}"
                         Height="50"
                         CornerRadius="12"

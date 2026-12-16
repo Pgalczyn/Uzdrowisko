@@ -102,7 +102,7 @@
                             Margin="0,8,0,0" 
                             Cursor="Hand"/>
                     <TextBlock Text="{Binding ErrorMessage}" 
-                               Foreground="Red" 
+                               Foreground="#FFB4A2"
                                FontWeight="Bold"
                                FontSize="12"
                                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>

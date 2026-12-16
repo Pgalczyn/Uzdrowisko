@@ -38,6 +38,18 @@ public partial class TreatmentsViewModel : ViewModelBase
     [ObservableProperty] private bool _isDialogVisible;
     private IGenSchedule _genScheduleService;
     private IPrescribedTreatmentService _prescribedTreatmentService;
+    public ObservableCollection<CostEvaluatorOption> CostEvaluatorOptions { get; } = new()
+    {
+        new(CostEvaluator.Clustered, "Zabiegi skupione"),
+        new(CostEvaluator.ClusteredWithUniformDays, "Zabiegi skupione, równomiernie rozłożone na dni"),
+        new(CostEvaluator.Morning, "Rano"),
+        new(CostEvaluator.Evening, "Wieczorem"),
+        new(CostEvaluator.Uniform, "Równomiernie rozłożone zabiegi")
+    };
+
+    [ObservableProperty] private CostEvaluatorOption? _selectedCostEvaluator;
+    [ObservableProperty] private string _IsOk;
+
 
     [RelayCommand]
     private void CloseDialog()
@@ -198,7 +210,7 @@ public partial class TreatmentsViewModel : ViewModelBase
                 .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
                 .ToList();
             // Console.WriteLine("GENEROWANIE SCHEDULE");
-            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,CostEvaluator.Clustered,ct);
+            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,_selectedCostEvaluator.Value,ct);
             // Console.WriteLine(errorMessage);
             // Console.WriteLine(isSuccess);
             var now = DateTime.UtcNow;
@@ -222,9 +234,8 @@ public partial class TreatmentsViewModel : ViewModelBase
                     .ToList();
                 foreach (var dto in transactionDtos)
                 {
-                    var result = await _transactionsService.CreateTransaction(dto, ct);
+                    var (result,message) = await _transactionsService.CreateTransaction(dto, ct);
                     Console.WriteLine("DODAWANIE TRANSAKCJI");
-                    // Console.WriteLine(result);
                 }
 
                 if (isSuccess)
@@ -242,6 +253,7 @@ public partial class TreatmentsViewModel : ViewModelBase
         catch (OperationCanceledException)
         {
             StatusMessage = "Operacja została anulowana.";
+            Console.WriteLine("Operacja została anulowana");
         }
         catch (Exception ex)
         {
