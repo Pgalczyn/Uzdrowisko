@@ -1,6 +1,14 @@
+using System.Security.Claims;
 using Algorithm;
+using Algorithm.PlanCostEvaluators;
+using Algorithm.Utils;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.JsonWebTokens;
+using SharedStructures.Dtos.Appointment;
+using SharedStructures.Dtos.Schedule;
+using SharedStructures.Enums;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
 
@@ -12,15 +20,34 @@ public class GenScheduleController: ControllerBase
 {
     private readonly UzdrowiskoDbContext _dbContext;
     private readonly Scheduler _scheduler;
-    public GenScheduleController(UzdrowiskoDbContext dbContext, Scheduler scheduler)
+    private readonly ILogger<GenScheduleController> _logger;
+
+    public GenScheduleController(UzdrowiskoDbContext dbContext, Scheduler scheduler, ILogger<GenScheduleController> logger)
     {
+        
         _dbContext = dbContext;
         _scheduler = scheduler;
+        _logger = logger;
+
     }
 
-    [HttpGet("{id}")]
-    public async Task<IActionResult> GetScheduleByEmployeeId(int id)
+    [HttpPost("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz,Pacjent,Fizjoterapeuta")]
+   // [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    public async Task<IActionResult> GetScheduleByEmployeeId([FromBody] CostFunctionDto costEvaluator, int id)
     {
+        _logger.LogInformation(
+            "Uruchamiam GenSchedule dla pacjenta {PatientId}");
+        if (User.IsInRole("Pacjent"))
+        {
+            var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                          User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+            if (!int.TryParse(idClaim, out var userId) || userId != id)
+            {
+                return Forbid();
+            }
+        }
         var patient =await _dbContext.Patients.FindAsync(id);
         if (patient == null)
         {
@@ -43,19 +70,22 @@ public class GenScheduleController: ControllerBase
             .Include(a => a.Treatment)
             .Include(a => a.Employee)
             .Include(a => a.Room)
-            .Where(a => a.Date >= fromDate && a.Date <= toDate)
+            .Where(a => a.Date >= fromDate && a.Date <= toDate && a.Status != "Anulowane" && a.Status != "Usuniety")
             .OrderBy(a => a.Date)
             .ThenBy(a => a.TimeFrom)
             .ToListAsync();
 
         
-        var employees = await _dbContext.Employees.ToListAsync();
+        var employees = await _dbContext.Employees
+            .Include(r => r.RolesCollection)
+            .ToListAsync();
         var rooms = await _dbContext.Rooms.ToListAsync();
         
         
         var prescribedTreatmentsRaw = await _dbContext.PrescribedTreatments
             .Include(s => s.Stay)
             .Include(s => s.Treatment)
+            .ThenInclude(t => t.RequiredRole) 
             .Where(s => s.Stay.PatientId == id && s.Stay.Active == true)
             .ToListAsync();
         
@@ -84,26 +114,40 @@ public class GenScheduleController: ControllerBase
         
         var existingAppointmentIds = patientSchedule.Appointments.Select(a => a.Id).ToHashSet();
 
-        _scheduler.GenSchedule(appointments,rooms,employees,prescribedTreatments,patientSchedule,blocksTaken,null);
+        PlanCostEvaluator evaluator = costEvaluator.Evaluator switch
+        {
+            CostEvaluator.Clustered => new ClusteredEvaluator(),
+            CostEvaluator.ClusteredWithUniformDays => new ClusteredWithUniformDaysEvaluator(),
+            CostEvaluator.Evening => new EveningEvaluator(),
+            CostEvaluator.Morning => new MorningEvaluator(),
+            _ => new UniformEvaluator()
+        };
+        _logger.LogInformation(
+            "Uruchamiam GenSchedule dla pacjenta {PatientId}. Liczba zabiegów: {Count}",
+            id,
+            prescribedTreatments.Count);
+
+        _scheduler.GenSchedule(appointments,rooms,employees,prescribedTreatments,patientSchedule,blocksTaken,evaluator);
 
         if (_scheduler.failureReason == "No failure")
         {
+            Console.WriteLine("_scheduler.failureReason kurwaaaaa");
             await _dbContext.SaveChangesAsync();
             
             var response = patientSchedule.Appointments
                 .Where(a => !existingAppointmentIds.Contains(a.Id))
-                .Select(a => new
+                .Select(    a => new AppointmentResponseDto
                 {
-                    a.Id,
-                    a.ScheduleId,
-                    a.TreatmentId,
-                    a.EmployeeId,
-                    a.RoomId,
-                    a.Date,
-                    a.TimeFrom,
-                    a.TimeTo,
-                    a.Status,
-                    a.Notes
+                    Id = a.Id,
+                    ScheduleId = a.ScheduleId,
+                    TreatmentId = a.TreatmentId,
+                    EmployeeId = a.EmployeeId,
+                    RoomId = a.RoomId,
+                    Date = a.Date,
+                    TimeFrom = a.TimeFrom,
+                    TimeTo = a.TimeTo,
+                    Status = a.Status,
+                    Notes = a.Notes
                 }).ToList();
         
             return Ok(response);
@@ -117,5 +161,113 @@ public class GenScheduleController: ControllerBase
             });
         }
     }
+    [HttpGet("possible")]
+    [Authorize(Roles = "Pacjent")]
+    public async Task<IActionResult> GetPossibleAppointments(
+        [FromQuery] int treatmentId,
+        [FromQuery] DateOnly date)
+    {
+        var patientId = GetUserIdFromToken();
+        
+        
+        var treatment = await _dbContext.Treatments.FindAsync(treatmentId);
+        if (treatment == null)
+        {
+            return NotFound("Zabieg nie istnieje");
+        }
+
+        var patientSchedule = await _dbContext.Schedules
+            .Include(s => s.Stay)
+            .Include(s => s.Appointments)
+            .FirstOrDefaultAsync(s => s.Stay.PatientId == patientId && s.Stay.Active == true);
+
+        if (patientSchedule == null)
+        {
+            return NotFound("Brak aktywnego harmonogramu dla pacjenta");
+        }
+
+        var appointments = await _dbContext.Appointments
+            .Include(a => a.Schedule)
+            .ThenInclude(s => s.Stay)
+            .Include(a => a.Treatment)
+            .Where(a => a.Date == date && a.Status != "Anulowane" && a.Status != "Usuniety")
+            .ToListAsync();
+
+        var rooms = await _dbContext.Rooms.ToListAsync();
+        var employees = await _dbContext.Employees
+            .Include(r => r.RolesCollection)
+            .ToListAsync();
+
+        var possibleSlots = _scheduler.PossibleAppointments(
+            appointments,
+            rooms,
+            employees,
+            patientSchedule,
+            treatment,
+            date,
+            date.AddDays(1)
+        );
+
+        var response = possibleSlots.Select(a => new AppointmentResponseDto
+        {
+            Id = a.Id,
+            ScheduleId = a.ScheduleId,
+            TreatmentId = a.TreatmentId,
+            EmployeeId = a.EmployeeId,
+            RoomId = a.RoomId,
+            Date = a.Date,
+            TimeFrom = a.TimeFrom,
+            TimeTo = a.TimeTo,
+            Status = a.Status,
+            Notes = a.Notes
+        }).ToList();
+
+        return Ok(response);
+    }
+    [HttpPost("book-selected/")]
+    [Authorize(Roles = "Pacjent")]
+    public async Task<IActionResult> BookSelectedAppointments( [FromBody] List<CreateAppointmentDto>? selectedAppointments)
+    {
+        var patientId = GetUserIdFromToken();
+        Console.WriteLine("AAA");
+
+        if (selectedAppointments == null || !selectedAppointments.Any())
+        {
+            return BadRequest("Brak wybranych terminów.");
+        }
+        Console.WriteLine(patientId);
+        var patientSchedule = await _dbContext.Schedules
+            .Include(s => s.Stay)
+            .FirstOrDefaultAsync(s => s.Stay.PatientId == patientId && s.Stay.Active == true);
+
+        if (patientSchedule == null)
+        {
+            return NotFound("Brak aktywnego harmonogramu dla pacjenta.");
+        }
+
+        var appointmentsToInsert = selectedAppointments.Select(slot => new Appointment
+        {
+            ScheduleId = patientSchedule.Id,
+            TreatmentId = slot.TreatmentId,
+            EmployeeId = slot.EmployeeId,
+            RoomId = slot.RoomId,
+            Date = slot.Date,
+            TimeFrom = slot.TimeFrom,
+            TimeTo = slot.TimeTo,
+            Status = "Zaplanowana",
+            Notes = slot.Notes
+        }).ToList();
+        Console.WriteLine(appointmentsToInsert[0].ScheduleId);
+        _dbContext.Appointments.AddRange(appointmentsToInsert);
+        await _dbContext.SaveChangesAsync();
+
+        return Ok();
+    }
     
+    private int? GetUserIdFromToken()
+    {
+        var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                      User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        return int.TryParse(idClaim, out var userId) ? userId : null;
+    }
 }

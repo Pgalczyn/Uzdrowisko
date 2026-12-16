@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SharedStructures.Dtos.PrescribedTreatments;
@@ -19,6 +20,7 @@ public class PrescribedTreatmentsController: ControllerBase
     }
 
     [HttpPost("{patientId:int}")]
+    // [Authorize(Roles = "Lekarz")]
     public async Task<IActionResult> PrescribeTreatments([FromBody] List<CreatePrescribedTreatmentDto> prescribedTreatmentDtoList,int patientId)
     {
         if (prescribedTreatmentDtoList == null || !prescribedTreatmentDtoList.Any())

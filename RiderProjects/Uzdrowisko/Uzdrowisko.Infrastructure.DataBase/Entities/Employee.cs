@@ -23,8 +23,7 @@ public class Employee : IHasPassword
     public string? Address { get; set; }
     [MaxLength(20)]
     public string? City { get; set; }
-    [MaxLength(20)]
-    public required string Role { get; set; }
+
     [MaxLength(20)]
     public string? PostalCode { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

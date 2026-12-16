@@ -42,6 +42,27 @@ public class AppointmentService : IAppointmentService
         return response.IsSuccessStatusCode;
     }
 
+    public async Task<IReadOnlyList<AppointmentItem>> GetAllPrivateAppointmentById(int patientId, CancellationToken ct = default)
+    {
+        _httpClient.EnsureAuthHeader();
+
+        try
+        {
+            var dtos = await _httpClient.GetFromJsonAsync<List<AppointmentResponseDto>>($"api/appointment/private/{patientId}",ct);
+            if (dtos == null) return Array.Empty<AppointmentItem>();
+            
+            return dtos.Select(AppointmentItem.FromDto).ToList();
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+    }
+
     public async Task<AppointmentItem?> GetAppointmentAsync(int id, CancellationToken ct = default)
     {
         _httpClient.EnsureAuthHeader();

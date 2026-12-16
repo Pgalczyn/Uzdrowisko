@@ -21,6 +21,8 @@ public class Appointment
     public TimeOnly TimeFrom { get; set; }
     public TimeOnly TimeTo { get; set; }
     
+    public DateTime CreatedAt { get; set; } =  DateTime.UtcNow;
+    
     public int BlockFrom { get; set; }
     public int BlockTo { get; set; }
 

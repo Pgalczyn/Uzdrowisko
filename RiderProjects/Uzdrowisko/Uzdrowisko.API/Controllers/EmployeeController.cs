@@ -25,7 +25,7 @@ public class EmployeeController: ControllerBase
         }
 
     [HttpPost("register")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa, Admin")]
     public async Task<ActionResult<EmployeeResponseDto>> RegisterEmployee([FromBody] RegisterEmployeeDto  registerDto)
     {
         if (!string.IsNullOrWhiteSpace(registerDto.Email))
@@ -60,7 +60,6 @@ public class EmployeeController: ControllerBase
             PhoneNumber = registerDto.PhoneNumber,
             DateOfBirth = registerDto.DateOfBirth,
             PasswordHash = string.Empty,
-            Role = registerDto.Role,
             Active = true,
             RolesCollection = roles
 
@@ -78,7 +77,6 @@ public class EmployeeController: ControllerBase
             Surname = newEmployee.Surname,
             PhoneNumber = newEmployee.PhoneNumber,
             CreatedAt = newEmployee.CreatedAt,
-            Role = newEmployee.Role,
             Qualifications = roles.Select(r => new RoleDto
             {
                 Id = r.Id,
@@ -90,6 +88,7 @@ public class EmployeeController: ControllerBase
     }
     
     [HttpGet]
+    [Authorize(Roles = "Pracownik SPA / Obsługa, Admin")]
     public async Task<ActionResult<List<EmployeeResponseDto>>> GetAllEmployees()
     {
         var employee = await _dbContext.Employees
@@ -102,7 +101,6 @@ public class EmployeeController: ControllerBase
                 Surname = p.Surname,
                 PhoneNumber = p.PhoneNumber,
                 CreatedAt = p.CreatedAt,
-                Role = p.Role,
                 Qualifications = p.RolesCollection
                     .Select(r => new RoleDto
                     {
@@ -119,6 +117,7 @@ public class EmployeeController: ControllerBase
     
     
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<EmployeeResponseDto>> GetEmployeeById(int id)
     {
         var employee = await _dbContext.Employees
@@ -150,7 +149,7 @@ public class EmployeeController: ControllerBase
     }
     
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> DeleteEmployeeById(int id)
     {
         var employee = await _dbContext.Employees.FindAsync(id);
@@ -167,6 +166,7 @@ public class EmployeeController: ControllerBase
     }
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> PatchEmployee(int id, [FromBody] UpdateEmployeeDto patchDto)
     {
         var employee = await _dbContext.Employees.FirstOrDefaultAsync(p => p.Id == id); 
@@ -212,9 +212,6 @@ public class EmployeeController: ControllerBase
         if (patchDto.Active.HasValue)
             employee.Active = patchDto.Active.Value;
         
-        if (patchDto.Role != null)
-            employee.Role = patchDto.Role;
-
         if (patchDto.RoleIds != null)
         {
             var distinctRoleIds = patchDto.RoleIds.Distinct().ToList();
@@ -260,7 +257,7 @@ public class EmployeeController: ControllerBase
             Name = "Anna",
             Surname = "Nowak",
             Email = adminEmail,
-            Role = "Admin",
+           // Role = "Admin",
             DateOfBirth = new DateOnly(2000,10,1),
             PhoneNumber = "123456789",
             Active = true,
@@ -273,7 +270,7 @@ public class EmployeeController: ControllerBase
         _dbContext.Employees.Add(initialEmployee);
         await _dbContext.SaveChangesAsync();
         
-        return Ok(new { message = $"Utworzono pracownika: {adminEmail}", role = initialEmployee.Role });
+        return Ok(new { message = $"Utworzono pracownika: {adminEmail}"});
     }
     
 }

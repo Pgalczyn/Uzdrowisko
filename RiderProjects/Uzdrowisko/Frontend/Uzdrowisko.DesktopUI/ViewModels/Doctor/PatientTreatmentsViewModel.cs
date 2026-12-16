@@ -28,6 +28,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
     [ObservableProperty] private AppointmentItem? _selectedAppointment;
     [ObservableProperty] private AppointmentItem? _selectedTime;
     private readonly Action _goBack;
+    private readonly IPrescribedTreatmentService _prescribedTreatmentService;
 
     public ObservableCollection<AppointmentItem> AllTreatments { get; } = new();
     public ObservableCollection<AppointmentItem> AvailableTimes { get; } = new();
@@ -37,6 +38,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         ITreatmentService treatmentService,
         IGenSchedule genScheduleService,
         Action<ViewModelBase> navigateTo,
+        IPrescribedTreatmentService prescribedTreatmentService,
         PatientItem? selectedPatient = null,
         Action? goBack = null)
     {
@@ -46,6 +48,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         _navigateTo = navigateTo;
         _selectedPatient = selectedPatient;
         _goBack = goBack;
+        _prescribedTreatmentService = prescribedTreatmentService;
         _ = LoadAllAsync();
     }
     [RelayCommand]
@@ -88,12 +91,13 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
             StatusMessage = null;
             var items = await _service.GetAllAppointments();
             AllTreatments.Clear();
-
+            var today = DateOnly.FromDateTime(DateTime.Today);
             if (_selectedPatient != null)
             {
                 items = items
                     .Where(a => a.PatientId == _selectedPatient.Id)
-                    .Where(a => a.Status != "Usuniety")
+                    .Where(a => a.Status != "Usuniety" && a.Status!="Anulowane")
+                    .Where(a => a.Date >= today)
                     .ToList();
             }
             else if (!UserSession.IsEmployee)
@@ -127,6 +131,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         var patient = _selectedPatient ?? new PatientItem { Id = UserSession.UserId };
         _navigateTo(new GenerateScheduleViewModel(
             _treatmentService,
+            _prescribedTreatmentService,
             _genScheduleService,
             patient,
             () =>
@@ -154,7 +159,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
     [RelayCommand]
     public void OpenPostponeDialog(AppointmentItem appointmentItem)
     {
-        _navigateTo(new ChangeAppointmentDateViewModel(_service, _navigateTo, appointmentItem));
+        _navigateTo(new ChangeAppointmentDateViewModel(_treatmentService,_service,_genScheduleService,goBack: () => _navigateTo(this), appointmentItem));
     }
 
     [RelayCommand]
@@ -163,6 +168,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         IsPostponeDialogVisible = false;
         SelectedTime = null;
     }
+
 
     [RelayCommand]
     private void GoBack() => _goBack();

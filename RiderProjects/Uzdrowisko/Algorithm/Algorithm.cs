@@ -1,4 +1,7 @@
-﻿namespace Algorithm;
+﻿using Algorithm.TreatmentDependencies;
+using Algorithm.Utils;
+
+namespace Algorithm;
 
 using System;
 using System.Collections.Generic;
@@ -105,8 +108,9 @@ public class Scheduler {
         Treatment treatment,
         List<Employee> personel)
     {
+
         return personel
-            .Where(p => p.Role == treatment.Type)
+            .Where(p => p.RolesCollection.Any(r => r.Id == treatment.RequiredRole.Id))
             .ToList();
     }
 
@@ -247,7 +251,7 @@ public class Scheduler {
                 if (a.Date != day)
                     continue;
 
-                if (a.Room.Id != room.Id)
+                if (a.RoomId != room.Id)
                     continue;
 
                 if (a.BlockFrom <= block && block < a.BlockTo)
@@ -260,11 +264,10 @@ public class Scheduler {
 
                 if (p.RoomId != room.Id)
                     continue;
-                
-                if (p.BlockFrom <= block && block < p.BlockFrom)
+    
+                if (p.BlockFrom <= block && block < p.BlockTo)
                     usage++;
             }
-
             if (room.Capacity!=null && usage >= room.Capacity)
                 return false;
         }
@@ -493,8 +496,13 @@ public class Scheduler {
 
         List<Appointment> bestPlacements = new();
         double bestScore = double.PositiveInfinity;
+        int validPlansFound = 0;
+        const int maxPlansToEvaluate = 2000; // time limit for planning
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
         void Search(int index) {
+            if (validPlansFound >= maxPlansToEvaluate || stopwatch.ElapsedMilliseconds > 2000)
+                return;
             // All treatments have been assigned.
             if (index == orderedTreatments.Count) {
 
@@ -624,9 +632,10 @@ public class Scheduler {
             List<Appointment> todays = appointments.Where(a => a.Date == date).ToList();
             //List<Appointment> customerTodays = todays.Where(a => BelongsToCustomer(a, cSchedule.Stay.PatientId)).ToList();
             for (int block = 0; block < BlocksPerDay; block++) {
-                List<Appointment> nows = todays.Where(a => block+length>a.BlockFrom && block<a.BlockTo).ToList();
+                List<Appointment> nows = todays.Where(a => block+length>=a.BlockFrom && block<=a.BlockTo).ToList();
                 List<Appointment> customerNows = nows.Where(a => BelongsToCustomer(a, cSchedule.Stay.PatientId)).ToList();
-
+                if(customerNows.Count > 0)
+                    continue;
   
                 if (!RespectsTreatmentConstraints(
                         treatment, date, block, block+length, allCustomerAppointments, dependencyGraph))
@@ -658,7 +667,7 @@ public class Scheduler {
                                     BlockFrom = block,
                                     BlockTo  = block+length,
                                     TimeFrom = GetTime(block),
-                                    TimeTo = GetTime(block+length),
+                                    TimeTo = GetTime(block + length), 
                                     RoomId=room.Id,
                                     Room=room,
                                     Employee = employee,
@@ -676,7 +685,7 @@ public class Scheduler {
                                 BlockFrom = block,
                                 BlockTo  = block+length,
                                 TimeFrom = GetTime(block),
-                                TimeTo = GetTime(block+length),
+                                TimeTo = GetTime(block + length), 
                                 RoomId=room.Id,
                                 Room=room,
                                 Employee = leadEmployee,

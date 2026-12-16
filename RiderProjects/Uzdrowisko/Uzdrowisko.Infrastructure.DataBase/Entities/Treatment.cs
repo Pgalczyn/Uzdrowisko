@@ -30,7 +30,7 @@ public class Treatment
     public ICollection<Room> Rooms { get; set; } = new List<Room>();
     
     public int RequiredRoleId { get; set; }
-    public Roles RequiredRole { get; set; }
+    public Roles RequiredRole { get; set; } = null!;
 
     public ICollection<Transactions> Transactions { get; set; } = new List<Transactions>();
     

@@ -9,5 +9,6 @@ namespace Uzdrowisko.DesktopUI.Services.Abstractions;
 public interface ITransactionsService
 {
     Task<IReadOnlyList<TransactionItem>> GetTransactionByPatientId(int patientId,CancellationToken  ct = default);
-    Task<TransactionItem?> CreateTransaction(CreateTransactionDto createTransactionDto,CancellationToken ct = default);
+    Task<(TransactionItem?, string? ErrorMessage)> CreateTransaction(CreateTransactionDto createTransactionDto,CancellationToken ct = default);
+    Task<bool> MarkTransactionAsPaidOff(int transactionId,CancellationToken ct = default);
 }

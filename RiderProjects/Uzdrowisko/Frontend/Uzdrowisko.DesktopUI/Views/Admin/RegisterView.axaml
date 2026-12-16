@@ -43,11 +43,7 @@
 
                     
 
-                    <TextBlock Text="{Binding ErrorMessage}" 
-                               Foreground="#FF7A7A" 
-                               FontSize="12"
-                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-
+                    
                     <TextBox Classes="formElement"
                              Watermark="Imię" 
                              Text="{Binding Name}"
@@ -105,6 +101,12 @@
                             FontSize="15" 
                             Margin="0,8,0,0" 
                             Cursor="Hand"/>
+                    <TextBlock Text="{Binding ErrorMessage}" 
+                               Foreground="#FFB4A2"
+                               FontWeight="Bold"
+                               FontSize="12"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
 
                     
                 </StackPanel>

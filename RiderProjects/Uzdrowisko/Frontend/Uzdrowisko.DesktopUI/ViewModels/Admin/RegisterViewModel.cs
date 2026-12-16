@@ -84,13 +84,14 @@ public partial class RegisterViewModel : ViewModelBase
             PostalCode = PostalCode
         };
 
-        var result = await _patientService.CreatePatientItemAsync(dto, ct);
+        var (result, apiError) = await _patientService.CreatePatientItemAsync(dto, ct);
 
         if (result == null)
         {
-            ErrorMessage = "Rejestracja nie powiodła się. Sprawdź wpisane dane.";
+            ErrorMessage = apiError ?? "Rejestracja nie powiodła się. Sprawdź wpisane dane.";
             return;
         }
+
 
         var stayDto = new CreateStayDto()
         {

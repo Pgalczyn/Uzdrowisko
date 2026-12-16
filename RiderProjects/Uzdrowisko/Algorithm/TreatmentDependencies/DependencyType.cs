@@ -1,4 +1,4 @@
-namespace Algorithm;
+namespace Algorithm.TreatmentDependencies;
 
 public enum DependencyType
 {

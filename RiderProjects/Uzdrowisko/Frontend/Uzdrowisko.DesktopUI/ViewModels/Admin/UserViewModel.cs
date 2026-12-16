@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -21,16 +23,43 @@ public partial class UserViewModel : ViewModelBase
     [ObservableProperty] private bool _isDialogVisible;
     [ObservableProperty] private PatientItem? _selectedPatient;
     private Action<PatientItem> _goToEdit;
+    private Action<PatientItem> _goToPendingPayments;
+    [ObservableProperty] private string _searchText = string.Empty;
+    private List<PatientItem> _allPatients = new();
+
+    partial void OnSearchTextChanged(string value) => FilterPatients();
+
+    private void FilterPatients()
+    {
+        var query = SearchText?.Trim();
+
+        IEnumerable<PatientItem> filtered = _allPatients;
+
+        if (!string.IsNullOrEmpty(query))
+        {
+            filtered = _allPatients.Where(p =>
+                (p.Name?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (p.Surname?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (p.Pesel?.Contains(query) ?? false) ||
+                ($"{p.Name} {p.Surname}".Contains(query, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        PatientListItemDtos.Clear();
+        foreach (var p in filtered)
+            PatientListItemDtos.Add(p);
+    }
 
     public ObservableCollection<PatientItem> PatientListItemDtos { get; } = new();
 
-    public UserViewModel(IPatientService service, Action goBack, Action goToRegister, Action<PatientItem> goToEdit)
+    public UserViewModel(IPatientService service, Action goBack, Action goToRegister, Action<PatientItem> goToPendingPayments,Action<PatientItem> goToEdit)
     {
         _patientService = service;
         _goBack = goBack;
         _goToRegister = goToRegister;
         _goToEdit = goToEdit;
+        _goToPendingPayments = goToPendingPayments;
         _ = LoadAllUsersAsync();
+        
     }
 
     [RelayCommand]
@@ -46,6 +75,8 @@ public partial class UserViewModel : ViewModelBase
         {
             IsLoading = true;
             var items = await _patientService.GetAllPatientsAsync(ct);
+            _allPatients = items?.ToList() ?? new List<PatientItem>();
+            FilterPatients();
             PatientListItemDtos.Clear();
             if (items != null)
             {
@@ -106,4 +137,7 @@ public partial class UserViewModel : ViewModelBase
 
     [RelayCommand]
     private void GoToRegister() => _goToRegister();
+
+    [RelayCommand]
+    private void GoToPendingPayments(PatientItem patientItem) => _goToPendingPayments(patientItem);
 }

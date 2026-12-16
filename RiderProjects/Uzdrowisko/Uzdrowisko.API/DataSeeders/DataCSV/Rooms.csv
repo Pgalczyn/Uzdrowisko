@@ -1,51 +1,64 @@
 Number;Name;Location;Capacity;TreatmentId
-001;Wanny Siarkowe A;Pawilon Balneologiczny - Parter;2;1
-002;Wanny Siarkowe B;Pawilon Balneologiczny - Parter;2;1
-003;Gabinet Zawijań Borowinowych;Pawilon Balneologiczny - Parter;3;2
-004;Kąpiele Czterokomorowe;Pawilon Balneologiczny - Parter;2;3
-005;Kąpiele Kwasowęglowe;Pawilon Balneologiczny - Parter;2;4
-006;Hydroterapia i Bicze Szkockie;Pawilon Balneologiczny - Parter;1;5
-007;Masaże Wirowe Kończyn;Pawilon Balneologiczny - Parter;4;6
-008;Masaż Podwodny 1;Pawilon Balneologiczny - Parter;1;7
-009;Masaż Podwodny 2;Pawilon Balneologiczny - Parter;1;7
-010;Suchy Hydromasaż;Pawilon Balneologiczny - Parter;2;8
-101;Gabinet Lekarski 1;Budynek Główny - Parter;1;9
-102;Gabinet Lekarski 2;Budynek Główny - Parter;1;9
-103;Gabinet Lekarski 3;Budynek Główny - Parter;1;9
-104;Punkt Pielęgniarski i EKG;Budynek Główny - Parter;2;10
-105;Gabinet Kwalifikacji Balneologicznej;Budynek Główny - Parter;1;11
-106;Elektroterapia i Prądy TENS;Budynek Główny - Piętro 1;4;12
-107;Prądy Kotza i Diadynamik;Budynek Główny - Piętro 1;3;13
-108;Pole Magnetyczne (Magnetronik);Budynek Główny - Piętro 1;3;14
-109;Laseroterapia Punktowa;Budynek Główny - Piętro 1;2;15
-110;Ultradźwięki i Fonoforeza;Budynek Główny - Piętro 1;2;16
-111;Światłoterapia (Lampa Solaris/Solmed);Budynek Główny - Piętro 1;3;17
-112;Fototerapia UVB;Budynek Główny - Piętro 1;1;18
-113;Fala Uderzeniowa;Budynek Główny - Piętro 1;1;19
-114;Krioterapia Miejscowa;Budynek Główny - Piętro 1;2;20
-115;Kriosauna Ogólnoustrojowa;Budynek Główny - Piętro 1;1;21
-116;Gabinet Masażu Klasycznego 1;Skrzydło Wschodnie - Piętro 1;1;22
-117;Gabinet Masażu Klasycznego 2;Skrzydło Wschodnie - Piętro 1;1;22
-118;Gabinet Masażu Klasycznego 3;Skrzydło Wschodnie - Piętro 1;1;22
-119;Gabinet Masażu Klasycznego 4;Skrzydło Wschodnie - Piętro 1;1;22
-120;Masaż Relaksacyjny i SPA 1;Skrzydło Wschodnie - Piętro 1;1;23
-121;Masaż Relaksacyjny i SPA 2;Skrzydło Wschodnie - Piętro 1;1;23
-122;Drenaż Limfatyczny;Skrzydło Wschodnie - Piętro 1;2;24
-123;Fotele Masujące;Skrzydło Wschodnie - Piętro 1;4;25
-124;Masaż Wibracyjny (Aquavibron);Skrzydło Wschodnie - Piętro 1;2;26
-125;Terapia Manualna;Skrzydło Wschodnie - Piętro 1;1;27
-201;Główna Sala Gimnastyki Zbiorowej;Skrzydło Zachodnie - Piętro 2;15;28
-202;Sala Gimnastyki Dyskopatycznej;Skrzydło Zachodnie - Piętro 2;10;29
-203;Sala Gimnastyki Przyrządowej;Skrzydło Zachodnie - Piętro 2;8;30
-204;Strefa Cardio (Bieżnie i Ergometry);Skrzydło Zachodnie - Piętro 2;6;31
-205;Kabina UGUL 1;Skrzydło Zachodnie - Piętro 2;1;32
-206;Kabina UGUL 2;Skrzydło Zachodnie - Piętro 2;1;32
-207;Kabina UGUL 3;Skrzydło Zachodnie - Piętro 2;1;32
-208;Kinezyterapia Indywidualna A;Skrzydło Zachodnie - Piętro 2;1;33
-209;Kinezyterapia Indywidualna B;Skrzydło Zachodnie - Piętro 2;1;33
-210;Terapia Metodą McKenzie;Skrzydło Zachodnie - Piętro 2;1;34
-211;Gimnastyka Obręczy Barkowej i Rąk;Skrzydło Zachodnie - Piętro 2;4;35
-212;Gimnastyka Stóp i Kończyn Dolnych;Skrzydło Zachodnie - Piętro 2;4;36
-213;Inhalatorium Główne;Budynek Główny - Piętro 2;8;37
-214;Inhalatorium Solankowe Indywidualne;Budynek Główny - Piętro 2;2;38
-215;Grota Solna i Relaksacja;Budynek Główny - Piętro 2;10;39
+001;Wanny Siarkowe - Fasony A;Pawilon Balneologiczny - Parter;2;1
+002;Wanny Siarkowe - Fasony B;Pawilon Balneologiczny - Parter;2;1
+003;Kąpiele Kwasowęglowe 1;Pawilon Balneologiczny - Parter;2;2
+004;Kąpiele Kwasowęglowe 2;Pawilon Balneologiczny - Parter;2;2
+005;Kąpiele Czterokomorowe;Pawilon Balneologiczny - Parter;3;3
+006;Wanny Siarkowe - Kąpiel Ogólna 1;Pawilon Balneologiczny - Parter;1;4
+007;Wanny Siarkowe - Kąpiel Ogólna 2;Pawilon Balneologiczny - Parter;1;4
+008;Kąpiel w Zawiesinie Borowinowej 1;Pawilon Balneologiczny - Parter;1;5
+009;Kąpiel w Zawiesinie Borowinowej 2;Pawilon Balneologiczny - Parter;1;5
+010;Gabinet Zawijań Borowinowych Całkowitych;Pawilon Balneologiczny - Parter;2;6
+011;Gabinet Zawijań Borowinowych Częściowych;Pawilon Balneologiczny - Parter;3;7
+012;Gabinet Biczy Szkockich;Pawilon Balneologiczny - Parter;1;8
+101;Sala Kinezyterapii Indywidualnej A;Skrzydło Zachodnie - Piętro 1;1;9
+102;Sala Kinezyterapii Indywidualnej B;Skrzydło Zachodnie - Piętro 1;1;9
+103;Sala Kinezyterapii Grupowej;Skrzydło Zachodnie - Piętro 1;10;10
+104;Kabina UGUL 1;Skrzydło Zachodnie - Piętro 1;1;11
+105;Kabina UGUL 2;Skrzydło Zachodnie - Piętro 1;1;11
+106;Gabinet Metody McKenzie;Skrzydło Zachodnie - Piętro 1;1;12
+107;Gabinet Terapii Manualnej 1;Skrzydło Zachodnie - Piętro 1;1;13
+108;Gabinet Terapii Manualnej 2;Skrzydło Zachodnie - Piętro 1;1;13
+201;Stanowisko Jonoforezy;Budynek Główny - Piętro 1;3;14
+202;Gabinet Magnetoterapii (Magnetronik);Budynek Główny - Piętro 1;3;15
+203;Gabinet Laseroterapii Punktowej;Budynek Główny - Piętro 1;2;16
+204;Światłoterapia - Lampa Solaris;Budynek Główny - Piętro 1;3;17
+205;Światłoterapia - Lampa Solmed;Budynek Główny - Piętro 1;3;18
+206;Kabina Fototerapii UVB 311 nm;Budynek Główny - Piętro 1;1;19
+207;Gabinet Ultrafonoforezy;Budynek Główny - Piętro 1;2;20
+208;Elektroterapia - Prądy Diadynamiczne;Budynek Główny - Piętro 1;3;21
+209;Elektroterapia - Prądy Galwaniczne;Budynek Główny - Piętro 1;3;22
+210;Elektroterapia - Prądy Interferencyjne;Budynek Główny - Piętro 1;3;23
+211;Elektroterapia - Prądy Kotza;Budynek Główny - Piętro 1;2;24
+212;Elektroterapia - Prądy TENS;Budynek Główny - Piętro 1;4;25
+213;Elektroterapia - Prądy Traberta;Budynek Główny - Piętro 1;3;26
+214;Gabinet Fali Uderzeniowej (ESWT);Budynek Główny - Piętro 1;1;27
+301;Gabinet Drenażu Limfatycznego Całościowego;Skrzydło Wschodnie - Piętro 1;2;28
+302;Gabinet Drenażu Limfatycznego Częściowego;Skrzydło Wschodnie - Piętro 1;2;29
+303;Strefa Foteli Masujących;Skrzydło Wschodnie - Piętro 1;4;30
+304;Gabinet Masażu Klasycznego 1;Skrzydło Wschodnie - Piętro 1;1;31
+305;Gabinet Masażu Klasycznego 2;Skrzydło Wschodnie - Piętro 1;1;31
+306;Gabinet Masażu Częściowego 1;Skrzydło Wschodnie - Piętro 1;1;32
+307;Gabinet Masażu Częściowego 2;Skrzydło Wschodnie - Piętro 1;1;32
+308;Gabinet Masażu Podwodnego 1;Pawilon Balneologiczny - Piętro 1;1;33
+309;Gabinet Masażu Podwodnego 2;Pawilon Balneologiczny - Piętro 1;1;33
+310;Gabinet Masażu SPA (30 min);Skrzydło Wschodnie - Piętro 1;2;34
+311;Gabinet Masażu SPA (50 min);Skrzydło Wschodnie - Piętro 1;2;35
+312;Gabinet Masażu Wibracyjnego (Aquavibron);Skrzydło Wschodnie - Piętro 1;2;36
+313;Wanny Wirowe - Masaż Całościowy;Pawilon Balneologiczny - Piętro 1;2;37
+314;Wanienki Wirowe Kończyn;Pawilon Balneologiczny - Piętro 1;4;38
+401;Gabinet Krioterapii Miejscowej;Budynek Główny - Piętro 2;2;39
+402;Kriosauna Ogólnoustrojowa;Budynek Główny - Piętro 2;1;40
+403;Inhalatorium Solankowe;Budynek Główny - Piętro 2;8;41
+404;Strefa Suchego Hydromasażu;Skrzydło Wschodnie - Piętro 2;2;42
+501;Sala Gimnastyki Indywidualnej A;Skrzydło Zachodnie - Piętro 2;1;43
+502;Sala Gimnastyki Indywidualnej B;Skrzydło Zachodnie - Piętro 2;1;43
+503;Sala Gimnastyki Barków;Skrzydło Zachodnie - Piętro 2;4;44
+504;Sala Gimnastyki Rąk;Skrzydło Zachodnie - Piętro 2;4;45
+505;Sala Gimnastyki Stóp;Skrzydło Zachodnie - Piętro 2;4;46
+506;Kabina UGUL - Gimnastyka Indywidualna;Skrzydło Zachodnie - Piętro 2;2;47
+507;Sala Gimnastyki Przyrządowej;Skrzydło Zachodnie - Piętro 2;8;48
+508;Strefa Cardio - Bieżnie;Skrzydło Zachodnie - Piętro 2;4;49
+509;Strefa Cardio - Ergometry;Skrzydło Zachodnie - Piętro 2;4;50
+510;Sala Gimnastyki Zbiorowej Dyskopatycznej;Skrzydło Zachodnie - Piętro 2;10;51
+511;Główna Sala Gimnastyki Zbiorowej Ogólnej;Skrzydło Zachodnie - Piętro 2;15;52

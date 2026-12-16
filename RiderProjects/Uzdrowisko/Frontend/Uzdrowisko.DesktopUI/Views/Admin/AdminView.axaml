@@ -1,18 +1,32 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Uzdrowisko.DesktopUI.ViewModels"
+             xmlns:models="clr-namespace:Uzdrowisko.DesktopUI.Models"
              x:Class="Uzdrowisko.Views.AdminView"
-             x:DataType="vm:AdminViewModel">
+             x:DataType="vm:AdminViewModel"
+             x:Name="RootControl">
 
+    <UserControl.Styles>
+        <Style Selector="Button.dayButton">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.dayButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#25FFFFFF" />
+        </Style>
+        <Style Selector="Button.dayButton.selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#34523F" />
+        </Style>
+    </UserControl.Styles>
     <Grid>
-        <Grid ColumnDefinitions="260, *" RowDefinitions="Auto, *" Margin="30">
+        <Grid ColumnDefinitions="260, *" RowDefinitions="Auto, Auto, Auto, *" Margin="30">
 
             <TextBlock Text="Panel Administratora"
                        Classes="pageHeader"
                        Grid.ColumnSpan="2"
-                       Margin="0,0,0,20"/>
+                       Margin="0,0,0,20" />
 
-            <StackPanel Grid.Column="0" Grid.Row="1" Spacing="15" Margin="0,0,25,0" VerticalAlignment="Top" Orientation="Horizontal">
+            <StackPanel Grid.Column="0" Grid.Row="1" Spacing="15" Margin="0,0,25,0" VerticalAlignment="Top"
+                        Orientation="Horizontal">
                 <Button Content="Zarządzaj Pacjentami"
                         Command="{Binding OpenUserViewCommand}"
                         HorizontalContentAlignment="Center"
@@ -20,8 +34,8 @@
                         FontSize="22"
                         FontWeight="SemiBold"
                         Foreground="#FFFFFF"
-                        Classes="adminCardButton"/>
-                
+                        Classes="adminCardButton" />
+
                 <Button Content="Zarządzaj Pracownikami"
                         Command="{Binding OpenEmployeeViewCommand}"
                         HorizontalContentAlignment="Center"
@@ -29,7 +43,7 @@
                         FontSize="22"
                         FontWeight="SemiBold"
                         Foreground="#FFFFFF"
-                        Classes="adminCardButton"/>
+                        Classes="adminCardButton" />
                 <Button Content="Zarządzaj zabiegami"
                         Command="{Binding OpenEditTreatmentsViewCommand}"
                         HorizontalContentAlignment="Center"
@@ -37,11 +51,239 @@
                         FontSize="22"
                         FontWeight="SemiBold"
                         Foreground="#FFFFFF"
-                        Classes="adminCardButton"/>
+                        Classes="adminCardButton" />
+
             </StackPanel>
+
+            <StackPanel Grid.Column="0" Grid.Row="2" Spacing="15" Margin="0,0,25,0" VerticalAlignment="Top"
+                        Orientation="Horizontal" />
+            <Border Grid.Row="3" Grid.ColumnSpan="2"
+                    Classes="glassCard"
+                    BorderBrush="#34523F" BorderThickness="1"
+                    CornerRadius="16" Padding="16" Margin="0,20,0,0">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto, Auto" ColumnSpacing="8">
+                        <Button Grid.Column="0" Content="‹" Command="{Binding PreviousWeekCommand}"
+                                Background="Transparent" Foreground="White" FontSize="18" Padding="8,2" />
+                        <Button Grid.Column="1" Content="›" Command="{Binding NextWeekCommand}"
+                                Background="Transparent" Foreground="White" FontSize="18" Padding="8,2" />
+                        <TextBlock Grid.Column="2" Text="{Binding WeekRangeText}"
+                                   Foreground="White" FontSize="15" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="3" Content="Dziś" Command="{Binding GoToTodayCommand}"
+                                Background="#34523F" Foreground="White" CornerRadius="10" Padding="12,4" />
+                        <Button Grid.Column="4" Content="Przenieś wszystkie zabiegi" Command="{Binding OpenEmergencyDialogCommand}"
+                                Background="#34523F" Foreground="White" CornerRadius="10" Padding="12,4" />
+                    </Grid>
+
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding WeekDays}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DayItem">
+                                <Button Classes="dayButton"
+                                        Classes.selected="{Binding IsSelected}"
+                                        Command="{Binding #RootControl.((vm:AdminViewModel)DataContext).SelectDayCommand}"
+                                        CommandParameter="{Binding}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Margin="3,0" Padding="0,6" CornerRadius="10" Cursor="Hand">
+                                    <StackPanel Spacing="0">
+                                        <TextBlock Text="{Binding ShortName}" FontSize="11"
+                                                   Foreground="#D0E3D7" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding Number}" FontSize="15" FontWeight="SemiBold"
+                                                   Foreground="White" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ScrollViewer Grid.Row="2" MaxHeight="420">
+                        <ItemsControl ItemsSource="{Binding DayTreatments}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:AppointmentItem">
+                                    <Border Classes="treatmentCard" Margin="0,0,0,8" Padding="10,8">
+                                        <Grid ColumnDefinitions="110,*" ColumnSpacing="16">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding TimeRangeDisplay}" FontWeight="Bold"
+                                                           FontSize="13" Foreground="White"
+                                                           HorizontalAlignment="Center" />
+                                                <TextBlock Text="{Binding DurationDisplay}" FontSize="11"
+                                                           Foreground="#D0E3D7" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock Text="{Binding TreatmentName}" FontWeight="SemiBold"
+                                                           FontSize="14" Foreground="White" />
+                                                <TextBlock Text="{Binding PatientFullName}" FontSize="12"
+                                                           Foreground="#E8F1EC" />
+                                                <TextBlock Text="{Binding RoomDisplay}" FontSize="11"
+                                                           Foreground="{StaticResource SpaTextMuted}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
 
         </Grid>
 
-        
+        <Border
+            IsVisible="{Binding IsEmergencyDialogVisible}"
+            HorizontalAlignment="Stretch"
+            CornerRadius="16"
+            VerticalAlignment="Stretch">
+            <Border Background="#1f2c24"
+                    CornerRadius="15"
+                    Padding="25"
+                    Width="400"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel Spacing="15" HorizontalAlignment="Stretch">
+                    <TextBlock Text="Wybierz daty"
+                               FontWeight="Bold"
+                               FontSize="16"
+                               Foreground="White"
+                               HorizontalAlignment="Center" />
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Wybierz daty z których należy przenieść wszystkie zabiegi"
+                                   FontWeight="SemiBold"
+                                   FontSize="12"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal">
+                            <CalendarDatePicker SelectedDate="{Binding DateFromFlood, Mode=TwoWay}"
+                                                Watermark="Od daty"
+                                                SelectedDateFormat="Custom"
+                                                CustomDateFormatString="dd.MM.yyyy" />
+                            <CalendarDatePicker SelectedDate="{Binding DateToFlood, Mode=TwoWay}"
+                                                Watermark="Do daty"
+                                                SelectedDateFormat="Custom"
+                                                CustomDateFormatString="dd.MM.yyyy" />
+                        </StackPanel>
+                        <TextBlock Text="Wybierz daty na które te zabiegi zostaną przeniesione"
+                                   FontWeight="SemiBold"
+                                   FontSize="12"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal">
+                            <CalendarDatePicker SelectedDate="{Binding DateFromAfterFlood, Mode=TwoWay}"
+                                                Watermark="Od daty"
+                                                SelectedDateFormat="Custom"
+                                                CustomDateFormatString="dd.MM.yyyy" />
+                            <CalendarDatePicker SelectedDate="{Binding DateToAfterFlood, Mode=TwoWay}"
+                                                Watermark="Do daty"
+                                                SelectedDateFormat="Custom"
+                                                CustomDateFormatString="dd.MM.yyyy" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Content="Zatwierdź"
+                            Command="{Binding OpenConfirmDialogCommand}"
+                            Height="40"
+                            CornerRadius="8"
+                            Background="#34523F"
+                            Foreground="#D0E3D7"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            FontSize="14"
+                            Cursor="Hand" />
+                    <Button Content="Wyjdź"
+                            Command="{Binding CloseEmergencyDialogCommand}"
+                            Height="40"
+                            CornerRadius="8"
+                            Background="#34523F"
+                            Foreground="#D0E3D7"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            FontSize="14"
+                            Cursor="Hand" />
+                </StackPanel>
+            </Border>
+        </Border>
+        <Border
+            IsVisible="{Binding IsConfirmDialogVisible}"
+            HorizontalAlignment="Stretch"
+            CornerRadius="16"
+            VerticalAlignment="Stretch">
+            <Border Background="#1f2c24"
+                    CornerRadius="15"
+                    Padding="25"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel Spacing="15" HorizontalAlignment="Stretch">
+                    <TextBlock Text="Potwierdź przeniesienie zabiegów"
+                               FontWeight="Bold"
+                               FontSize="16"
+                               Foreground="White"
+                               HorizontalAlignment="Center" />
+                    <TextBlock FontWeight="SemiBold"
+                               FontSize="12"
+                               Foreground="White"
+                               HorizontalAlignment="Center">
+                        <TextBlock.Text>
+                            <MultiBinding
+                                StringFormat="Daty, z których zostaną przeniesione wszystkie zabiegi: {0:dd.MM.yyyy} - {1:dd.MM.yyyy}">
+                                <Binding Path="DateFromFlood" />
+                                <Binding Path="DateToFlood" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+
+                    <TextBlock FontWeight="SemiBold"
+                               FontSize="12"
+                               Foreground="White"
+                               HorizontalAlignment="Center">
+                        <TextBlock.Text>
+                            <MultiBinding
+                                StringFormat="Daty, na które te zabiegi zostaną przeniesione: {0:dd.MM.yyyy} - {1:dd.MM.yyyy}">
+                                <Binding Path="DateFromAfterFlood" />
+                                <Binding Path="DateToAfterFlood" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <Button Content="Potwierdź przeniesienie zabiegów"
+                            Command="{Binding EmergencyBookingCommand}"
+                            Height="40"
+                            CornerRadius="8"
+                            Background="#34523F"
+                            Foreground="#D0E3D7"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            FontSize="14"
+                            Cursor="Hand" />
+                    
+                    <Button Content="Wyjdź"
+                            Command="{Binding CloseEmergencyDialogCommand}"
+                            Height="40"
+                            CornerRadius="8"
+                            Background="#34523F"
+                            Foreground="#D0E3D7"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            FontSize="14"
+                            Cursor="Hand" />
+                    <TextBlock Text="{Binding StatusMessage}"
+                               Foreground="#FF8A80"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+                </StackPanel>
+            </Border>
+        </Border>
     </Grid>
+
 </UserControl>

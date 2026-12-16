@@ -38,20 +38,22 @@ public class TransactionService : ITransactionsService
         }
     }
 
-    public async Task<TransactionItem?> CreateTransaction(CreateTransactionDto createTransactionDto,CancellationToken ct = default)
+    
+    public async Task<(TransactionItem?,string? ErrorMessage)>CreateTransaction(CreateTransactionDto createTransactionDto,CancellationToken ct = default)
     {
         _httpClient.EnsureAuthHeader();
         try
         {
-            var response = await _httpClient.PostAsJsonAsync("api/Transation", createTransactionDto, ct);
+            var response = await _httpClient.PostAsJsonAsync("api/Transaction", createTransactionDto, ct);
+            Console.WriteLine(response);
             if (!response.IsSuccessStatusCode)
             {
-                return null;
+                return (null,"Transakcja nie mogła zostać zrealizowana");
             }
 
             var createdDto = await response.Content.ReadFromJsonAsync<TransactionResponseDto>(cancellationToken: ct);
 
-            return createdDto is not null ? TransactionItem.FromDto(createdDto) : null;
+            return (createdDto is not null ? TransactionItem.FromDto(createdDto) : null,null);
         }
         catch (OperationCanceledException)
         {
@@ -59,8 +61,34 @@ public class TransactionService : ITransactionsService
         }
         catch (HttpRequestException)
         {
-            return null;
+            return (null,"Błąd HTTP");
         }
         
+    }
+
+    public async Task<bool> MarkTransactionAsPaidOff(int transactionId, CancellationToken ct = default)
+    {
+        _httpClient.EnsureAuthHeader();
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Patch, $"api/Transaction/{transactionId}/paid");
+            var response = await _httpClient.SendAsync(request, ct);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                Console.WriteLine($"{(int)response.StatusCode} {await response.Content.ReadAsStringAsync(ct)}");
+            }
+
+            return response.IsSuccessStatusCode;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (HttpRequestException)
+        {
+            return false;
+        }
     }
 }

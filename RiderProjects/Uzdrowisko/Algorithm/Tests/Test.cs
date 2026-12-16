@@ -1,8 +1,8 @@
-﻿﻿using System.Collections.ObjectModel;
- using Algorithm.PlanCostEvaluators;
+/*﻿using System.Collections.ObjectModel;
+ using Algorithm.Utils;
  using Uzdrowisko.Infrastructure.DataBase.Entities;
 
-namespace Algorithm;
+namespace Algorithm.Tests;
 
 using System;
 
@@ -73,7 +73,7 @@ public class Test {
 			cSchedule,
 			blocksTaken,
 			null);
-			*/
+		
 		
 		sch.GenSchedule(appointments,
 			rooms,
@@ -156,4 +156,4 @@ public class Test {
 			Console.WriteLine("End at time block:"+app.TimeTo);
 		}
 	}
-}
+}*/

@@ -112,7 +112,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                     <TextBlock Text="{Binding StatusMessage}"
-                               Foreground="DarkRed"
+                               Foreground="#FFB4A2"
                                FontWeight="SemiBold"
                                FontSize="13"
                                HorizontalAlignment="Center" />

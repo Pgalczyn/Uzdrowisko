@@ -3,8 +3,8 @@ namespace SharedStructures.Dtos.Appointment;
 
 public class CreateAppointmentDto : IValidatableObject
 {
-    [Required(ErrorMessage = "Identyfikator harmonogramu jest wymagany.")]
-    [Range(1, int.MaxValue, ErrorMessage = "Nieprawidłowy identyfikator harmonogramu.")]
+    // [Required(ErrorMessage = "Identyfikator harmonogramu jest wymagany.")]
+    // [Range(1, int.MaxValue, ErrorMessage = "Nieprawidłowy identyfikator harmonogramu.")]
     public int ScheduleId { get; set; }
 
     [Required(ErrorMessage = "Wskazanie zabiegu jest wymagane.")]

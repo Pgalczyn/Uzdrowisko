@@ -28,6 +28,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\SharedStructures\SharedStructures.csproj" />
+      <ProjectReference Include="..\..\Uzdrowisko.Infrastructure.DataBase\Uzdrowisko.Infrastructure.DataBase.csproj" />
     </ItemGroup>
 
     <ItemGroup>
@@ -59,7 +60,7 @@
         <DependentUpon>CalendarView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
-      <Compile Update="Views\Appointments\ChooseAppointmentView.axaml.cs">
+      <Compile Update="Views\Appointments\ChooseAppointmentDateView.axaml.cs">
         <DependentUpon>ChooseAppointmentView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
@@ -93,6 +94,18 @@
       </Compile>
       <Compile Update="Views\Admin\EditSelectedTreatmentView.axaml.cs">
         <DependentUpon>EditSelectedTreatmentView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Views\Appointments\TreatmentsView.axaml.cs">
+        <DependentUpon>TreatmentsView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Views\Appointments\PrivateAppointmentsView.axaml.cs">
+        <DependentUpon>PrivateAppointments.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Views\Admin\PendingPaymentsView.axaml.cs">
+        <DependentUpon>PrivateAppointmentsView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
     </ItemGroup>
