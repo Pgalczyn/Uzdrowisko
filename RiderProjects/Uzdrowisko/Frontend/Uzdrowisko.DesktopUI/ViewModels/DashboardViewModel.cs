@@ -40,7 +40,7 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty] private string _temperatureInTwoDays = "--C";
     [ObservableProperty] private string _weatherDescription = "Pobieranie.";
 
-    public DashboardViewModel(IAppointmentService service, IWeatherService weatherService, IMenuService menuService,
+    public DashboardViewModel(IAppointmentService service, IWeatherService weatherService, IMenuService menuService, ITreatmentService treatmentService,IGenSchedule genScheduleService,
         Action<ViewModelBase> navigateTo)
     {
         _service = service;
@@ -48,6 +48,8 @@ public partial class DashboardViewModel : ViewModelBase
         _navigateTo = navigateTo;
         _menuService = menuService;
 
+        _treatmentService = treatmentService;
+        _genScheduleService = genScheduleService;
         _ = LoadTreatmentsForToday(Today);
         _ = LoadWeatherAsync();
         _ = LoadMenu();
@@ -89,6 +91,9 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty] private string _weatherDetails = "";
     [ObservableProperty] private string _weatherTomorrowDetails = "";
     [ObservableProperty] private string _weatherInTwoDaysDetails = "";
+    private ITreatmentService _treatmentService;
+    private IGenSchedule _genScheduleService;
+
     private async Task LoadWeatherAsync()
     {
         try
@@ -204,6 +209,8 @@ public partial class DashboardViewModel : ViewModelBase
     {
         _navigateTo(new CalendarViewModel(
             _service,
+            _treatmentService,
+            _genScheduleService,
             _navigateTo
         ));
     }

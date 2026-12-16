@@ -83,7 +83,6 @@ public class GenScheduleService : IGenSchedule
         CancellationToken ct = default)
     {
         _httpClient.EnsureAuthHeader();
-        Console.WriteLine("AAaaaaA");
 
         var response = await _httpClient.PostAsJsonAsync(
             $"api/GenSchedule/book-selected/",

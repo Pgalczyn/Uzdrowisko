@@ -62,7 +62,10 @@ public partial class UpdateEmployeeViewModel : ViewModelBase
             Email = Email,
             PhoneNumber = PhoneNumber,
             DateOfBirth = parsedDate,
-            Role = SelectedRole
+            Role = SelectedRole,
+            Address = null,
+            City = null,
+            PostalCode = null
         };
 
         try

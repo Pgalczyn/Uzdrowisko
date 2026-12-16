@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Controls.Primitives;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SharedStructures.Dtos.PrescribedTreatments;
@@ -13,6 +14,7 @@ using Uzdrowisko.DesktopUI.Services.Abstractions;
 
 namespace Uzdrowisko.DesktopUI.ViewModels;
 
+public record CostEvaluatorOption(CostEvaluator Value, string Name);
 public partial class GenerateScheduleViewModel : ViewModelBase
 {
     private readonly ITreatmentService _treatmentService;
@@ -31,6 +33,17 @@ public partial class GenerateScheduleViewModel : ViewModelBase
     [ObservableProperty] private string? _statusMessage;
     [ObservableProperty] private bool _isDialogVisible;
     [ObservableProperty] private string _searchText = string.Empty;
+
+    public ObservableCollection<CostEvaluatorOption> CostEvaluatorOptions { get; } = new()
+    {
+        new(CostEvaluator.Clustered, "Zabiegi skupione"),
+        new(CostEvaluator.ClusteredWithUniformDays, "Zabiegi skupione, równomiernie rozłożone na dni"),
+        new(CostEvaluator.Morning, "Rano"),
+        new(CostEvaluator.Evening, "Wieczorem"),
+        new(CostEvaluator.Uniform, "Równomiernie rozłożone zabiegi")
+    };
+
+    [ObservableProperty] private CostEvaluatorOption? _selectedCostEvaluator;
 
     public ObservableCollection<TreatmentItem> AvailableTreatments { get; } = new();
     public ObservableCollection<PrescribedTreatmentItem> SelectedTreatments { get; } = new();
@@ -163,13 +176,13 @@ public partial class GenerateScheduleViewModel : ViewModelBase
                 StatusMessage = "Błąd podczas zapisywania przepisanych zabiegów.";
                 return;
             }
-
+        
             StatusMessage = "Generowanie planu...";
             var selectedIds = SelectedTreatments
                 .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
                 .ToList();
 
-            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,CostEvaluator.Clustered,ct);
+            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,_selectedCostEvaluator.Value,ct);
             Console.WriteLine(errorMessage);
             Console.WriteLine(isSuccess);
             if (isSuccess)
@@ -180,6 +193,7 @@ public partial class GenerateScheduleViewModel : ViewModelBase
             else
             {
                 StatusMessage = $"Błąd: {errorMessage}";
+                return;
             }
         }
         catch (OperationCanceledException)

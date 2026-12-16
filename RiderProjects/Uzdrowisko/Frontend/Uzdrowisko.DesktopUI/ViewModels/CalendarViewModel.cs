@@ -18,23 +18,29 @@ public partial class CalendarViewModel : ViewModelBase
     private CancellationTokenSource? _cts;
     
     private readonly Action<ViewModelBase> _navigateTo;
+    
 
     [ObservableProperty] private DateTime? _selectedDate = DateTime.Today;
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _isEmpty;
+    [ObservableProperty] private string _statusMessage;
     
     [ObservableProperty] private bool _isDialogVisible;
     [ObservableProperty] private bool _isPostponeDialogVisible;
     
     [ObservableProperty] private AppointmentItem? _selectedAppointment;
-    [ObservableProperty] private AppointmentItem? _selectedTime; 
+    [ObservableProperty] private AppointmentItem? _selectedTime;
+    private ITreatmentService _treatmentService;
+    private IGenSchedule _genScheduleService;
 
     public ObservableCollection<AppointmentItem> DayTreatments { get; } = new();
     public ObservableCollection<AppointmentItem> AvailableTimes { get; } = new();
 
-    public CalendarViewModel(IAppointmentService service, Action<ViewModelBase> navigateTo)
+    public CalendarViewModel(IAppointmentService service,ITreatmentService treatmentService,IGenSchedule genScheduleService,Action<ViewModelBase> navigateTo)
     {
         _service = service;
+        _treatmentService = treatmentService;
+        _genScheduleService = genScheduleService;
         _navigateTo = navigateTo;
         _ = LoadAsync(SelectedDate);
     }
@@ -123,8 +129,20 @@ public partial class CalendarViewModel : ViewModelBase
     [RelayCommand]
     public void OpenPostponeDialog(AppointmentItem appointmentItem)
     {
-        _navigateTo(new ChangeAppointmentDateViewModel(_service, _navigateTo, appointmentItem)); 
+        if (appointmentItem.Date <= DateOnly.FromDateTime(DateTime.Today))
+        {
+            StatusMessage = "Zmiana rezerwacji jest możliwa na dzień przed terminem.";
+        }
+        else
+        {
+            _isDialogVisible = false;
+            _statusMessage = string.Empty;
+            _navigateTo(new ChangeAppointmentDateViewModel(_treatmentService, _service, _genScheduleService,
+                goBack: () => _navigateTo(this), appointmentItem));
+        }
     }
+
+    
 
     [RelayCommand]
     public void ClosePostponeDialog()

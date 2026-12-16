@@ -39,7 +39,7 @@ public class TransactionService : ITransactionsService
     }
 
     
-    public async Task<TransactionItem?> CreateTransaction(CreateTransactionDto createTransactionDto,CancellationToken ct = default)
+    public async Task<(TransactionItem?,string? ErrorMessage)>CreateTransaction(CreateTransactionDto createTransactionDto,CancellationToken ct = default)
     {
         _httpClient.EnsureAuthHeader();
         try
@@ -48,12 +48,12 @@ public class TransactionService : ITransactionsService
             Console.WriteLine(response);
             if (!response.IsSuccessStatusCode)
             {
-                return null;
+                return (null,"Transakcja nie mogła zostać zrealizowana");
             }
 
             var createdDto = await response.Content.ReadFromJsonAsync<TransactionResponseDto>(cancellationToken: ct);
 
-            return createdDto is not null ? TransactionItem.FromDto(createdDto) : null;
+            return (createdDto is not null ? TransactionItem.FromDto(createdDto) : null,null);
         }
         catch (OperationCanceledException)
         {
@@ -61,7 +61,7 @@ public class TransactionService : ITransactionsService
         }
         catch (HttpRequestException)
         {
-            return null;
+            return (null,"Błąd HTTP");
         }
         
     }

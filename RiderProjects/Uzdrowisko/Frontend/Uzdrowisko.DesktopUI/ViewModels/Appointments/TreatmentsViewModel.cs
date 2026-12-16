@@ -38,6 +38,18 @@ public partial class TreatmentsViewModel : ViewModelBase
     [ObservableProperty] private bool _isDialogVisible;
     private IGenSchedule _genScheduleService;
     private IPrescribedTreatmentService _prescribedTreatmentService;
+    public ObservableCollection<CostEvaluatorOption> CostEvaluatorOptions { get; } = new()
+    {
+        new(CostEvaluator.Clustered, "Zabiegi skupione"),
+        new(CostEvaluator.ClusteredWithUniformDays, "Zabiegi skupione, równomiernie rozłożone na dni"),
+        new(CostEvaluator.Morning, "Rano"),
+        new(CostEvaluator.Evening, "Wieczorem"),
+        new(CostEvaluator.Uniform, "Równomiernie rozłożone zabiegi")
+    };
+
+    [ObservableProperty] private CostEvaluatorOption? _selectedCostEvaluator;
+    [ObservableProperty] private string _IsOk;
+
 
     [RelayCommand]
     private void CloseDialog()
@@ -191,48 +203,57 @@ public partial class TreatmentsViewModel : ViewModelBase
                 StatusMessage = "Błąd podczas zapisywania przepisanych zabiegów.";
                 return;
             }
+            
 
             StatusMessage = "Generowanie planu...";
             var selectedIds = SelectedTreatments
                 .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
                 .ToList();
-            Console.WriteLine("GENEROWANIE SCHEDULE");
-            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,CostEvaluator.Clustered,ct);
-            Console.WriteLine(errorMessage);
-            Console.WriteLine(isSuccess);
+            // Console.WriteLine("GENEROWANIE SCHEDULE");
+            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,_selectedCostEvaluator.Value,ct);
+            // Console.WriteLine(errorMessage);
+            // Console.WriteLine(isSuccess);
             var now = DateTime.UtcNow;
-
-            var transactionDtos = SelectedTreatments
-                .Select(t => new CreateTransactionDto
-                {
-                    Date = now,
-                    StartOfTreatment = now,
-                    EndOfTreatment = now,
-                    IsPaid = false,
-                    Price = (int)(t.Price * t.Quantity),
-                    TreatmentId = t.TreatmentId
-                })
-                .ToList();
-            foreach (var dto in transactionDtos)
+            if (!isSuccess)
             {
-                var result = await _transactionsService.CreateTransaction(dto, ct);
-                Console.WriteLine("DODAWANIE TRANSAKCJI");
-                Console.WriteLine(result);
-            }
-
-            if (isSuccess)
-            {
-                StatusMessage = null;
-                IsDialogVisible = true;
+                StatusMessage = $"Błąd: {errorMessage}";
+                return;
             }
             else
             {
-                StatusMessage = $"Błąd: {errorMessage}";
+                var transactionDtos = SelectedTreatments
+                    .Select(t => new CreateTransactionDto
+                    {
+                        Date = now,
+                        StartOfTreatment = now,
+                        EndOfTreatment = now,
+                        IsPaid = false,
+                        Price = (int)(t.Price * t.Quantity),
+                        TreatmentId = t.TreatmentId
+                    })
+                    .ToList();
+                foreach (var dto in transactionDtos)
+                {
+                    var (result,message) = await _transactionsService.CreateTransaction(dto, ct);
+                    Console.WriteLine("DODAWANIE TRANSAKCJI");
+                }
+
+                if (isSuccess)
+                {
+                    StatusMessage = null;
+                    IsDialogVisible = true;
+                }
+                else
+                {
+                    StatusMessage = $"Błąd: {errorMessage}";
+                    return;
+                }
             }
         }
         catch (OperationCanceledException)
         {
             StatusMessage = "Operacja została anulowana.";
+            Console.WriteLine("Operacja została anulowana");
         }
         catch (Exception ex)
         {
