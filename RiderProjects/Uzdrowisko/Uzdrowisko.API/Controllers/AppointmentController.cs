@@ -142,7 +142,7 @@ public class AppointmentController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<IActionResult> DeleteAppointmentById(int id)
     {
         var appointment = await _dbContext.Appointments.FindAsync(id);

@@ -159,7 +159,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
     [RelayCommand]
     public void OpenPostponeDialog(AppointmentItem appointmentItem)
     {
-        _navigateTo(new ChangeAppointmentDateViewModel(_service, _navigateTo, appointmentItem));
+        _navigateTo(new ChangeAppointmentDateViewModel(_treatmentService,_service,_genScheduleService,goBack: () => _navigateTo(this), appointmentItem));
     }
 
     [RelayCommand]
@@ -168,6 +168,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         IsPostponeDialogVisible = false;
         SelectedTime = null;
     }
+
 
     [RelayCommand]
     private void GoBack() => _goBack();

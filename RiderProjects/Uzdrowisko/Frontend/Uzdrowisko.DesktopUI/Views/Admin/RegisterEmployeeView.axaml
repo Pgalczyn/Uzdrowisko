@@ -87,7 +87,7 @@
                     <Button Content="{Binding SelectedRolesText}"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Left"
-                            Background="#25FFFFFF" Foreground="White"
+                            Background="#34523F" Foreground="White"
                             CornerRadius="10" Padding="10,8">
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedLeft">

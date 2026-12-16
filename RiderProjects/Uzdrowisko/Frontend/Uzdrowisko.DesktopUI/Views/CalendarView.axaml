@@ -239,6 +239,12 @@
                             VerticalContentAlignment="Center"
                             FontSize="14"
                             Cursor="Hand" />
+                    <TextBlock Text="{Binding StatusMessage}"
+                               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               Foreground="Red"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Margin="0,8,0,0" />
                 </StackPanel>
             </Border>
         </Border>
@@ -248,7 +254,7 @@
                 MaxWidth="650" MaxHeight="400" Background="#34523F"
                 CornerRadius="15"
                 Padding="25">
-            <Grid RowDefinitions="Auto,Auto,Auto">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto">
                 <ScrollViewer>
                     <ListBox ItemsSource="{Binding AvailableTimes}"
                              SelectedItem="{Binding SelectedTime}"

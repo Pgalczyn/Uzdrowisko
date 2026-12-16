@@ -23,29 +23,28 @@
             <Border Classes="glassCard"
                     Padding="24"
                     Grid.Row="2">
-                <Grid RowDefinitions="Auto, Auto, *, Auto, Auto" RowSpacing="15">
+                <Grid RowDefinitions="Auto, Auto,Auto, *, Auto, Auto" RowSpacing="15">
                     <Expander Header="Wybierz zabiegi dla Pacjenta" 
                               HorizontalAlignment="Stretch"
                               Background="#25382D" 
                               Foreground="White"
                               Grid.Row="0">
-
                         <StackPanel Spacing="10">
                             <TextBox Watermark="Szukaj zabiegu..." 
                                      Text="{Binding SearchText, Mode=TwoWay}"
-                                     Background="#FFFFFF"
+                                     Background="#34523F"
                                      Foreground="#25382D"
                                      CornerRadius="6"
                                      Padding="10,8"/>
 
-                            <ScrollViewer MaxHeight="200">
+                            <ScrollViewer MaxHeight="150">
                                 <ListBox ItemsSource="{Binding AvailableTreatments}"
                                          SelectedItem="{Binding PickedTreatment, Mode=TwoWay}"
                                          Background="Transparent">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel Spacing="2" Margin="4">
-                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14" Foreground="White"/>
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="12" Foreground="White"/>
                                                 <TextBlock Text="{Binding DurationMinutes, StringFormat='Czas: {0} min'}" 
                                                            FontSize="11" 
                                                            Foreground="#A0A0A0"/>
@@ -57,14 +56,14 @@
                         </StackPanel>
                     </Expander>
                     <TextBlock Grid.Row="1" Text="Wybrane zabiegi:" FontWeight="Bold" Foreground="White" FontSize="14" Margin="0,5,0,0"/>
-                    
-                    <ScrollViewer Grid.Row="2" MaxHeight="400">
+                    <ScrollViewer Grid.Row="2" MaxHeight="100">
                         <ItemsControl ItemsSource="{Binding SelectedTreatments}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="models:PrescribedTreatmentItem">
                                     <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="0,2">
                                         <Grid ColumnDefinitions="*,*, Auto">
-                                            <TextBlock Text="{Binding TreatmentName}" Foreground="White" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding TreatmentName}" Foreground="White" VerticalAlignment="Center" FontSize="12"
+                                                       FontWeight="SemiBold"/>
                                             
                                             <NumericUpDown Grid.Column="1" Value="{Binding Quantity, Mode=TwoWay}"
                                                            Minimum="1"
@@ -83,7 +82,18 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
-                    <Button Grid.Row = "3" Content="Wygeneruj plan" 
+                    
+                    <ComboBox Grid.Row="3" ItemsSource="{Binding CostEvaluatorOptions}"
+                                  SelectedItem="{Binding SelectedCostEvaluator, Mode=TwoWay}"
+                                  PlaceholderText="Wybierz kryterium"
+                                  HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CostEvaluatorOption">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Row = "4" Content="Wygeneruj plan" 
                             Command="{Binding GenerateScheduleCommand}" 
                             Height="46" 
                             CornerRadius="12" 
@@ -96,7 +106,7 @@
                             FontSize="15" 
                             Cursor="Hand"/>
 
-                    <TextBlock Grid.Row = "4" Text="{Binding StatusMessage}"
+                    <TextBlock Grid.Row = "5" Text="{Binding StatusMessage}"
                                Foreground="#FF8A80"
                                FontSize="13"
                                TextWrapping="Wrap"
