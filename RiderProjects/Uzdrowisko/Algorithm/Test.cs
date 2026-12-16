@@ -1,5 +1,6 @@
 ﻿﻿using System.Collections.ObjectModel;
-using Uzdrowisko.Infrastructure.DataBase.Entities;
+ using Algorithm.PlanCostEvaluators;
+ using Uzdrowisko.Infrastructure.DataBase.Entities;
 
 namespace Algorithm;
 
@@ -42,6 +43,9 @@ public class Test {
 		treatment.Rooms = new Collection<Room>();
 		treatment.Rooms.Add(room);
 		treatments.Add(treatment);
+		treatments.Add(treatment);
+		treatments.Add(treatment);
+		//treatments.Add(treatment);
 		
 		rooms[0].TreatmentId=treatment.Id;
 		rooms[0].Treatment=treatment;
@@ -77,7 +81,9 @@ public class Test {
 			treatments,
 			cSchedule,
 			blocksTaken,
-			null);
+			new EveningEvaluator());
+		
+		
 
 		appointments = cSchedule.Appointments.ToList();
 		
@@ -87,14 +93,20 @@ public class Test {
 			return;
 		}
 
-		Console.WriteLine("\nSchedule id "+appointments[0].ScheduleId);
-		Console.WriteLine("Room: "+appointments[0].Room.Name);
-		Console.WriteLine("Treatment:"+appointments[0].Treatment.Name);
-		Console.WriteLine("Employee:"+appointments[0].Employee.Name);
-		Console.WriteLine("Appointment date:"+appointments[0].Date);
-		Console.WriteLine("Start at time block:"+appointments[0].TimeFrom);
-		Console.WriteLine("End at time block:"+appointments[0].TimeTo);
+		foreach (Appointment appointment in appointments) {
+			Console.WriteLine("\nSchedule id " + appointment.ScheduleId);
+			Console.WriteLine("Room: " + appointment.Room.Name);
+			Console.WriteLine("Treatment:" + appointment.Treatment.Name);
+			Console.WriteLine("Employee:" + appointment.Employee.Name);
+			Console.WriteLine("Appointment date:" + appointment.Date);
+			Console.WriteLine("Start at:" + appointment.TimeFrom);
+			Console.WriteLine("End at:" + appointment.TimeTo);
+			Console.WriteLine("Start at time block:" + appointment.BlockFrom);
+			Console.WriteLine("End at time block:" + appointment.BlockTo);
+		}
 
+		return;
+		
 		Schedule oldcSchedule = cSchedule;
 		
 		cSchedule = new Schedule();
@@ -114,7 +126,7 @@ public class Test {
 			treatments,
 			cSchedule,
 			blocksTaken,
-			null);
+			new EveningEvaluator());
 
 		appointments = cSchedule.Appointments.ToList();
 

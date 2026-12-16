@@ -497,15 +497,13 @@ public class Scheduler {
         void Search(int index) {
             // All treatments have been assigned.
             if (index == orderedTreatments.Count) {
-                List<Appointment> candidate = new();
 
                 foreach (var p in placed) {
-                    candidate.Add(p);
                     p.TimeFrom = GetTime(p.BlockFrom);
                     p.TimeTo = GetTime(p.BlockTo);
                 }
 
-                double score = (evaluator == null) ? (0) : (evaluator.Evaluate(customerAppointments.Concat(candidate).ToList()));
+                double score = (evaluator == null) ? (0) : (evaluator.Evaluate(customerAppointments.Concat(placed).ToList()));
 
                 if (score < bestScore) {
                     bestScore = score;
