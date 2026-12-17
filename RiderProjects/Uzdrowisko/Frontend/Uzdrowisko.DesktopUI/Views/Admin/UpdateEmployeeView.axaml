@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Uzdrowisko.DesktopUI.ViewModels"
+             xmlns:models="clr-namespace:Uzdrowisko.DesktopUI.Models"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Uzdrowisko.Views.UpdateEmployeeView"
              x:DataType="vm:UpdateEmployeeViewModel">
@@ -73,6 +74,63 @@
                              Text="{Binding PhoneNumber}"
                              VerticalContentAlignment="Center" />
 
+                    <TextBox Classes="formElement"
+                             Watermark="Adres" 
+                             Text="{Binding Address}"
+                             VerticalContentAlignment="Center" />
+
+                    <TextBox Classes="formElement"
+                             Watermark="Miasto" 
+                             Text="{Binding City}"
+                             VerticalContentAlignment="Center" />
+
+                    <TextBox Classes="formElement"
+                             Watermark="Kod pocztowy" 
+                             Text="{Binding PostalCode}"
+                             VerticalContentAlignment="Center" />
+                    <Button Content="Zmień role pracownika"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Background="#34523F" Foreground="White"
+                            CornerRadius="10" Padding="10,8">
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <ListBox ItemsSource="{Binding Roles}"
+                                         SelectionMode="Multiple,Toggle"
+                                         SelectedItems="{Binding SelectedRoles}"
+                                         MinWidth="260" MaxHeight="300">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:RoleItem">
+                                            <TextBlock Text="{Binding RoleName}" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    
+                    <ItemsControl ItemsSource="{Binding SelectedRoles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="models:RoleItem">
+                                
+                                <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="0,2">
+                                    <Grid ColumnDefinitions="*,*">
+                                        <TextBlock Text="{Binding RoleName}" Foreground="White" VerticalAlignment="Center" FontSize="12"
+                                                   FontWeight="SemiBold"/>
+                                        <Button Grid.Column="1" Content="x" Foreground="#FFB4A2" HorizontalAlignment="Right"
+                                                Command="{Binding $parent[UserControl].((vm:RegisterEmployeeViewModel)DataContext).RemoveSelectedRoleCommand}"
+                                                CommandParameter="{Binding}"  ></Button>
+                                            
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <TextBlock Text="Dane zostały zapisane"
                                IsVisible="{Binding IsDialogVisible}"
                                Foreground="#FFB4A2"

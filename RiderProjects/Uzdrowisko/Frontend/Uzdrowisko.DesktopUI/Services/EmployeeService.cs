@@ -7,6 +7,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using SharedStructures.Dtos;
 using SharedStructures.Dtos.Employee;
 using Uzdrowisko.DesktopUI.Models;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
@@ -149,4 +150,23 @@ public class EmployeeService : IEmployeeService
             return false;
         }
     }
+
+    
+    public async Task<string?> ChangePasswordItemAsync(int userId, ChangePasswordDto dto, CancellationToken ct)
+    {
+        _httpClient.EnsureAuthHeader();
+        try
+        {
+            var response = await _httpClient.PatchAsJsonAsync($"api/employee/{userId}/password", dto, ct);
+            if (response.IsSuccessStatusCode) return null;
+
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return string.IsNullOrWhiteSpace(body) ? $"Błąd ({(int)response.StatusCode})" : body.Trim('"');
+        }
+        catch (HttpRequestException)
+        {
+            return "Brak połączenia z serwerem.";
+        }
+    }
 }
+

@@ -26,6 +26,13 @@ public class PrescribedTreatmentItem
     public string DurationDisplay => $"{DurationMinutes} min";
 
     public string CreatedAtDisplay => $"{CreatedAt:dd.MM.yyyy HH:mm}";
-    
 
+    public static PrescribedTreatmentItem? FromDto(CreatePrescribedTreatmentDto dto)
+    {
+        return new PrescribedTreatmentItem
+        {
+            TreatmentId = dto.TreatmentId,
+            Quantity = dto.Quantity
+        };
+    }
 }

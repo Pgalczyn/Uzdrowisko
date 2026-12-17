@@ -64,6 +64,12 @@
                                 Padding="12,6"
                                 IsVisible="{Binding IsAdmin}"
                                 Command="{Binding NavigateToAdminCommand}"/>
+                        <Button Content="Zmień hasło" 
+                                Background="Transparent" 
+                                Foreground="#D2E3D8" 
+                                CornerRadius="8"
+                                Padding="12,6"
+                                Command="{Binding NavigateToPasswordChangeCommand}"/>
                         <Button Content="Wyloguj" 
                                 Background="Transparent" 
                                 Foreground="#D2E3D8" 

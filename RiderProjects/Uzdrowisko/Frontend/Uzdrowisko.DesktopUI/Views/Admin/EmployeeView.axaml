@@ -38,7 +38,7 @@
 
                     <ScrollViewer Grid.Row="1">
                         <StackPanel Spacing="8" Margin="0,8,0,0">
-                            <TextBox Watermark="Szukaj Pacjenta..."
+                            <TextBox Watermark="Szukaj Pracownika..."
                                      Text="{Binding SearchText, Mode=TwoWay}"
                                      Background="#FFFFFF"
                                      Foreground="#25382D"
@@ -89,11 +89,11 @@
             </Border>
         </Grid>
 
-       <Border 
+       <Border Grid.RowSpan="2"
                 IsVisible="{Binding IsDialogVisible}"
-                HorizontalAlignment="Stretch"
+                HorizontalAlignment="Center"
                 CornerRadius="16"
-                VerticalAlignment="Stretch">
+                VerticalAlignment="Center">
             <Border Background="#34523F" 
                     CornerRadius="15"
                     Padding="25"

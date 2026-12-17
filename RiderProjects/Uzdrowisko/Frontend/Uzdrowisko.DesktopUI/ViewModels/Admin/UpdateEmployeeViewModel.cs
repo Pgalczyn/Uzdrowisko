@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -26,8 +28,12 @@ public partial class UpdateEmployeeViewModel : ViewModelBase
     [ObservableProperty] private string _email = string.Empty;
     [ObservableProperty] private string _dateOfBirth = string.Empty;
     [ObservableProperty] private string _phoneNumber = string.Empty;
+    [ObservableProperty] private string _address = string.Empty;
+    [ObservableProperty] private string _city = string.Empty;
+    [ObservableProperty] private string _postalCode = string.Empty;
     [ObservableProperty] private string? _selectedRole;
     [ObservableProperty] private bool _isDialogVisible;
+    public List<RoleItem> SelectedRoles { get; } = new();
     
     private CancellationTokenSource? _cts;
     public UpdateEmployeeViewModel(EmployeeItem employeeToEdit, IEmployeeService employeeService, Action goBack)
@@ -39,7 +45,10 @@ public partial class UpdateEmployeeViewModel : ViewModelBase
         Surname = employeeToEdit.Surname;
         Email = employeeToEdit.Email;
         PhoneNumber = employeeToEdit.PhoneNumber;
-        SelectedRole = employeeToEdit.Roles.ToString(); // TO CHANGE !!!!!!!!!!!!!!!!!!!!!!!!
+        SelectedRoles =  employeeToEdit.Roles;
+        Address = employeeToEdit.Address;
+        City = employeeToEdit.City;
+        PostalCode = employeeToEdit.PostalCode;
     }
 
     [RelayCommand]
@@ -51,6 +60,7 @@ public partial class UpdateEmployeeViewModel : ViewModelBase
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         DateOnly? parsedDate = null;
+        List<int> selectedRoleIds = SelectedRoles.Select(r => r.Id).ToList();
         if (DateOnly.TryParse(DateOfBirth, out var dt))
         {
             parsedDate = dt;
@@ -62,10 +72,10 @@ public partial class UpdateEmployeeViewModel : ViewModelBase
             Email = Email,
             PhoneNumber = PhoneNumber,
             DateOfBirth = parsedDate,
-            Role = SelectedRole,
+            RoleIds = selectedRoleIds,
             Address = null,
             City = null,
-            PostalCode = null
+            PostalCode = null,
         };
 
         try

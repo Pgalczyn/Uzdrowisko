@@ -108,6 +108,10 @@
         <DependentUpon>PrivateAppointmentsView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Views\ChangePasswordView.axaml.cs">
+        <DependentUpon>UpdateUserView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

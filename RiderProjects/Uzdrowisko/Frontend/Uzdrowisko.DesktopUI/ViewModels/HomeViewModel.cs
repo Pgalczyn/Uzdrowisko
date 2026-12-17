@@ -53,6 +53,12 @@ public partial class HomeViewModel : ViewModelBase
     {
         CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,_treatmentService,_genScheduleService,targetViewModel => CurrentSubPage = targetViewModel);
     }
+    [RelayCommand]
+    public void NavigateToPasswordChange()
+    {
+        CurrentSubPage = new ChangePasswordViewModel(_employeeService, _patientService);
+    }
+
 
     [RelayCommand]
     public void NavigateToCalendar()
