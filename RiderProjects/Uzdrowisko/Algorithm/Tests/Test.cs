@@ -1,4 +1,4 @@
-﻿/*﻿using System.Collections.ObjectModel;
+/*﻿using System.Collections.ObjectModel;
  using Algorithm.Utils;
  using Uzdrowisko.Infrastructure.DataBase.Entities;
 
@@ -43,6 +43,9 @@ public class Test {
 		treatment.Rooms = new Collection<Room>();
 		treatment.Rooms.Add(room);
 		treatments.Add(treatment);
+		treatments.Add(treatment);
+		treatments.Add(treatment);
+		//treatments.Add(treatment);
 		
 		rooms[0].TreatmentId=treatment.Id;
 		rooms[0].Treatment=treatment;
@@ -70,22 +73,40 @@ public class Test {
 			cSchedule,
 			blocksTaken,
 			null);
-			#1#
+		
+		
+		sch.GenSchedule(appointments,
+			rooms,
+			employees,
+			treatments,
+			cSchedule,
+			blocksTaken,
+			new EveningEvaluator());
+		
+		
 
-		if (appointments == null || appointments[0] == null) {
+		appointments = cSchedule.Appointments.ToList();
+		
+		if (appointments == null || appointments.Count==0 || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
 			Console.WriteLine(sch.failureReason);
 			return;
 		}
 
-		Console.WriteLine("\nSchedule id "+appointments[0].ScheduleId);
-		Console.WriteLine("Room: "+appointments[0].Room.Name);
-		Console.WriteLine("Treatment:"+appointments[0].Treatment.Name);
-		Console.WriteLine("Employee:"+appointments[0].Employee.Name);
-		Console.WriteLine("Appointment date:"+appointments[0].Date);
-		Console.WriteLine("Start at time block:"+appointments[0].TimeFrom);
-		Console.WriteLine("End at time block:"+appointments[0].TimeTo);
+		foreach (Appointment appointment in appointments) {
+			Console.WriteLine("\nSchedule id " + appointment.ScheduleId);
+			Console.WriteLine("Room: " + appointment.Room.Name);
+			Console.WriteLine("Treatment:" + appointment.Treatment.Name);
+			Console.WriteLine("Employee:" + appointment.Employee.Name);
+			Console.WriteLine("Appointment date:" + appointment.Date);
+			Console.WriteLine("Start at:" + appointment.TimeFrom);
+			Console.WriteLine("End at:" + appointment.TimeTo);
+			Console.WriteLine("Start at time block:" + appointment.BlockFrom);
+			Console.WriteLine("End at time block:" + appointment.BlockTo);
+		}
 
+		return;
+		
 		Schedule oldcSchedule = cSchedule;
 		
 		cSchedule = new Schedule();
@@ -98,17 +119,19 @@ public class Test {
 		cSchedule.Stay.PatientId = oldcSchedule.Stay.PatientId;
 		cSchedule.StayId = 2;
 		
-		/*
-		appointments = sch.GenSchedule(appointments,
+		
+		sch.GenSchedule(appointments,
 			rooms,
 			employees,
 			treatments,
 			cSchedule,
 			blocksTaken,
-			null);
+			new EveningEvaluator());
 
-#1#
-		if (appointments == null || appointments[0] == null) {
+		appointments = cSchedule.Appointments.ToList();
+
+
+		if (appointments == null || appointments.Count==0 || appointments[0] == null) {
 			Console.WriteLine("Schedule is empty (like my head)");
 			Console.WriteLine(sch.failureReason);
 			return;
@@ -121,5 +144,16 @@ public class Test {
 		Console.WriteLine("Appointment date:"+appointments[0].Date);
 		Console.WriteLine("Start at time block:"+appointments[0].TimeFrom);
 		Console.WriteLine("End at time block:"+appointments[0].TimeTo);
+
+		foreach (Appointment app in sch.PossibleAppointments(appointments, rooms, employees, cSchedule, treatment,
+					 cSchedule.Stay.DateFrom, cSchedule.Stay.DateTo)) {
+			Console.WriteLine("Room: " + app.Room.Name);
+			Console.WriteLine("Employee:" + app.Employee.Name);
+			Console.WriteLine("Appointment date:" + app.Date);
+			Console.WriteLine("Start at time block:" + app.BlockFrom);
+			Console.WriteLine("End at time block:" + app.BlockTo);
+			Console.WriteLine("Start at time block:"+app.TimeFrom);
+			Console.WriteLine("End at time block:"+app.TimeTo);
+		}
 	}
 }*/

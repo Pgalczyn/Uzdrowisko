@@ -1,6 +1,9 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SharedStructures.Dtos;
 using SharedStructures.Dtos.Employee;
 using SharedStructures.Dtos.Role;
 using Uzdrowisko.Infrastructure.DataBase.Context;
@@ -25,7 +28,7 @@ public class EmployeeController: ControllerBase
         }
 
     [HttpPost("register")]
-    // [Authorize(Roles = "Pracownik SPA / Obsługa, Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<EmployeeResponseDto>> RegisterEmployee([FromBody] RegisterEmployeeDto  registerDto)
     {
         if (!string.IsNullOrWhiteSpace(registerDto.Email))
@@ -88,7 +91,7 @@ public class EmployeeController: ControllerBase
     }
     
     [HttpGet]
-    [Authorize(Roles = "Pracownik SPA / Obsługa, Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<List<EmployeeResponseDto>>> GetAllEmployees()
     {
         var employee = await _dbContext.Employees
@@ -271,6 +274,20 @@ public class EmployeeController: ControllerBase
         await _dbContext.SaveChangesAsync();
         
         return Ok(new { message = $"Utworzono pracownika: {adminEmail}"});
+    }
+    [Authorize]
+    [HttpPatch("{id}/password")]
+    public async Task<IActionResult> ChangePassword(int id, [FromBody] ChangePasswordDto dto)
+    {
+        if (User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString() && !User.IsInRole("Admin"))
+            return Forbid();
+
+        var employee = await _dbContext.Employees.FindAsync(id);
+        if (employee == null) return NotFound();
+
+        employee.PasswordHash = new PasswordHasher<Employee>().HashPassword(employee, dto.NewPassword);
+        await _dbContext.SaveChangesAsync();
+        return NoContent();
     }
     
 }

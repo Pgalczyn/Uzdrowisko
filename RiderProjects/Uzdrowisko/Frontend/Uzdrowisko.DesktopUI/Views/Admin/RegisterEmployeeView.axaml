@@ -104,6 +104,30 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
+                    
+                    <ItemsControl ItemsSource="{Binding SelectedRoles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="models:RoleItem">
+                                
+                                <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="0,2">
+                                    <Grid ColumnDefinitions="*,*">
+                                        <TextBlock Text="{Binding RoleName}" Foreground="White" VerticalAlignment="Center" FontSize="12"
+                                                   FontWeight="SemiBold"/>
+                                        <Button Grid.Column="1" Content="x" Foreground="#FFB4A2" HorizontalAlignment="Right"
+                                                Command="{Binding $parent[UserControl].((vm:RegisterEmployeeViewModel)DataContext).RemoveSelectedRoleCommand}"
+                                                CommandParameter="{Binding}"  ></Button>
+                                            
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                
                     <Button Content="Zarejestruj Pracownika" 
                             Command="{Binding RegisterActionCommand}" 
                             Height="46" 

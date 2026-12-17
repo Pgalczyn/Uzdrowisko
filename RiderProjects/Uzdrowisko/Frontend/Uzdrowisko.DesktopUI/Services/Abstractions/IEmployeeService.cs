@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using SharedStructures.Dtos;
 using SharedStructures.Dtos.Employee;
 using Uzdrowisko.DesktopUI.Models;
 
@@ -13,4 +14,5 @@ public interface IEmployeeService
     Task<(EmployeeItem? Employee, string? ErrorMessage)> CreateEmployeeItemAsync(RegisterEmployeeDto  dto, CancellationToken ct);
     Task<bool> UpdateEmployeeItemAsync(int id,UpdateEmployeeDto dto, CancellationToken ct);
     Task<bool> DeleteEmployeeItemAsync(int id, CancellationToken ct);
+    Task<string?> ChangePasswordItemAsync(int userId, ChangePasswordDto dto, CancellationToken ct);
 }

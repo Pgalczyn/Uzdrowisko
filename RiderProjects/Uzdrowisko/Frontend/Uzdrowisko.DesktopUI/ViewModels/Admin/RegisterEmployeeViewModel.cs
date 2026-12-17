@@ -39,6 +39,9 @@ public partial class RegisterEmployeeViewModel : ViewModelBase
     [ObservableProperty] private string _generatedPasswordDisplay = string.Empty;
     private readonly Action _goBack;
     public ObservableCollection<RoleItem> SelectedRoles { get; } = new();
+    
+    
+
     [ObservableProperty] private string _selectedRolesText = "Wybierz role";
 
     public RegisterEmployeeViewModel(IEmployeeService employeeService,IRoleService roleService, Action goBack)
@@ -93,6 +96,11 @@ public partial class RegisterEmployeeViewModel : ViewModelBase
         {
             ErrorMessage = errorMessage;
         }
+    }
+    [RelayCommand]
+    public void RemoveSelectedRoleCommand(RoleItem roleItem)
+    {
+        SelectedRoles.Remove(roleItem);
     }
 
     [RelayCommand]

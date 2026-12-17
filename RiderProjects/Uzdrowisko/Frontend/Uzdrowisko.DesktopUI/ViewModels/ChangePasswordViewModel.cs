@@ -1,0 +1,95 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SharedStructures.Dtos;
+using SharedStructures.Dtos.Patient;
+using SharedStructures.Dtos.Stay;
+using Uzdrowisko.DesktopUI.Models;
+using Uzdrowisko.DesktopUI.Services;
+using Uzdrowisko.DesktopUI.Services.Abstractions;
+
+namespace Uzdrowisko.DesktopUI.ViewModels;
+
+public partial class ChangePasswordViewModel : ViewModelBase
+{
+    private readonly IPatientService _patientService;
+    private readonly IEmployeeService _employeeService;
+    private readonly IStayService _stayService;
+    private readonly Action _goBack;
+    private readonly int _userId;
+    private readonly bool _isPatient;
+
+    [ObservableProperty] private string _errorMessage = string.Empty;
+    [ObservableProperty] private string _successMessage = string.Empty;
+
+    [ObservableProperty] private string _email = string.Empty;
+    [ObservableProperty] private string _newPassword = string.Empty;
+    [ObservableProperty] private string? _stayStatusMessage;
+
+    private CancellationTokenSource? _cts;
+    [ObservableProperty] private string _newPasswordRepeated;
+
+    public ChangePasswordViewModel(
+        IEmployeeService employeeService,
+        IPatientService patientService)
+    {
+        _patientService = patientService;
+        _employeeService = employeeService;
+        _userId = UserSession.UserId;
+        _isPatient = !UserSession.IsEmployee;
+
+    }
+
+    [RelayCommand]
+    public async Task UpdateAction()
+    {
+        ErrorMessage = string.Empty;
+        SuccessMessage = string.Empty;
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        var _newPasswordDto = new ChangePasswordDto(_userId, _newPassword);
+        
+        try
+        {
+            if (_isPatient)
+            {
+                var result = await _patientService.ChangePasswordItemAsync(_userId, _newPasswordDto, ct);
+                if (result == null)
+                {
+                    SuccessMessage = "Hasło zostało zmienione!";
+                }
+                else
+                {
+                    ErrorMessage = result;
+                }
+            }
+            else
+            {
+                var result = await _employeeService.ChangePasswordItemAsync(_userId, _newPasswordDto, ct);
+                if (result == null)
+                {
+                    SuccessMessage = "Hasło zostało zmienione!";
+                }
+                else
+                {
+                    ErrorMessage = result;
+                }
+            }
+
+
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
+        }
+    }
+    
+
+    [RelayCommand]
+    private void GoBack() => _goBack();
+
+    
+}

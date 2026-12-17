@@ -86,6 +86,7 @@ public partial class GenerateScheduleViewModel : ViewModelBase
         _selectedPatient = selectedPatient;
         _goBack = goBack;
         _ = LoadTreatmentsAsync();
+        SelectedCostEvaluator = CostEvaluatorOptions[4];
     }
 
     partial void OnSearchTextChanged(string value)
@@ -170,19 +171,20 @@ public partial class GenerateScheduleViewModel : ViewModelBase
                 Quantity = item.Quantity
             }).ToList();
 
-            bool isPrescribed = await _prescribedTreatmentService.PrescribeTreatmentItemAsync(patientId, dtoList, ct);
-            if (!isPrescribed)
+            var (item,error) = await _prescribedTreatmentService.PrescribeTreatmentItemAsync(patientId, dtoList, ct);
+            if (error!=null)
             {
-                StatusMessage = "Błąd podczas zapisywania przepisanych zabiegów.";
+                StatusMessage = error;
                 return;
             }
         
             StatusMessage = "Generowanie planu...";
+            
             var selectedIds = SelectedTreatments
                 .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
                 .ToList();
 
-            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,_selectedCostEvaluator.Value,ct);
+            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,SelectedCostEvaluator.Value,ct);
             Console.WriteLine(errorMessage);
             Console.WriteLine(isSuccess);
             if (isSuccess)

@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using SharedStructures.Dtos;
 using SharedStructures.Dtos.Patient;
 using Uzdrowisko.DesktopUI.Models;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
@@ -63,64 +64,45 @@ public class PatientService : IPatientService
 
     }
 
-public async Task<(PatientItem? Patient, string? ErrorMessage)> CreatePatientItemAsync(
-    CreatePatientDto dto,
-    CancellationToken ct)
-{
-    _httpClient.EnsureAuthHeader();
-
-    try
-    {
-        var response = await _httpClient.PostAsJsonAsync("api/patients/register", dto, ct);
-
-        if (response.IsSuccessStatusCode)
-        {
-            var createdDto = await response.Content.ReadFromJsonAsync<PatientResponseDto>(cancellationToken: ct);
-            return createdDto is not null
-                ? (PatientItem.FromDto(createdDto), null)
-                : (null, "Serwer zwrócił pustą odpowiedź po utworzeniu pacjenta.");
-        }
-
-        var rawContent = await response.Content.ReadAsStringAsync(ct);
-
-        if (response.StatusCode == HttpStatusCode.Conflict)
-        {
-            var conflictMessage = rawContent.Trim('"');
-            return (null, string.IsNullOrWhiteSpace(conflictMessage)
-                ? "Pacjent o podanych danych już istnieje w systemie."
-                : conflictMessage);
-        }
-
-        if (response.StatusCode == HttpStatusCode.BadRequest)
-        {
-            return (null, ValidationErrors.ExtractValidationErrors(rawContent));
-        }
-
-        if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
-        {
-            return (null, "Brak uprawnień do rejestracji pacjenta. Zaloguj się ponownie.");
-        }
-
-        return (null, $"Błąd serwera ({(int)response.StatusCode}): {rawContent.Trim('"')}");
-    }
-    catch (OperationCanceledException)
-    {
-        throw;
-    }
-    catch (HttpRequestException)
-    {
-        return (null, "Brak połączenia z serwerem. Sprawdź, czy API jest uruchomione.");
-    }
-}
-
-
-    public async Task<bool> UpdatePatientItemAsync(int id, UpdatePatientDto dto, CancellationToken ct)
+    public async Task<(PatientItem? Patient, string? ErrorMessage)> CreatePatientItemAsync(
+        CreatePatientDto dto,
+        CancellationToken ct)
     {
         _httpClient.EnsureAuthHeader();
+
         try
         {
-            var response = await _httpClient.PatchAsJsonAsync($"api/patients/{id}", dto, ct);
-            return response.IsSuccessStatusCode;
+            var response = await _httpClient.PostAsJsonAsync("api/patients/register", dto, ct);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var createdDto = await response.Content.ReadFromJsonAsync<PatientResponseDto>(cancellationToken: ct);
+                return createdDto is not null
+                    ? (PatientItem.FromDto(createdDto), null)
+                    : (null, "Serwer zwrócił pustą odpowiedź po utworzeniu pacjenta.");
+            }
+
+            var rawContent = await response.Content.ReadAsStringAsync(ct);
+
+            if (response.StatusCode == HttpStatusCode.Conflict)
+            {
+                var conflictMessage = rawContent.Trim('"');
+                return (null, string.IsNullOrWhiteSpace(conflictMessage)
+                    ? "Pacjent o podanych danych już istnieje w systemie."
+                    : conflictMessage);
+            }
+
+            if (response.StatusCode == HttpStatusCode.BadRequest)
+            {
+                return (null, ValidationErrors.ExtractValidationErrors(rawContent));
+            }
+
+            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+            {
+                return (null, "Brak uprawnień do rejestracji pacjenta. Zaloguj się ponownie.");
+            }
+
+            return (null, $"Błąd serwera ({(int)response.StatusCode}): {rawContent.Trim('"')}");
         }
         catch (OperationCanceledException)
         {
@@ -128,10 +110,35 @@ public async Task<(PatientItem? Patient, string? ErrorMessage)> CreatePatientIte
         }
         catch (HttpRequestException)
         {
-            return false;
+            return (null, "Brak połączenia z serwerem. Sprawdź, czy API jest uruchomione.");
         }
-
     }
+
+
+    public async Task<string?> UpdatePatientItemAsync(int id, UpdatePatientDto dto, CancellationToken ct)
+    {
+        _httpClient.EnsureAuthHeader();
+
+        try
+        {
+            var response = await _httpClient.PatchAsJsonAsync($"api/Patients/{id}", dto, ct);
+
+            if (response.IsSuccessStatusCode)
+                return null;
+
+            var body = await response.Content.ReadAsStringAsync(ct);
+            Console.WriteLine($"{(int)response.StatusCode} {body}");
+
+            return string.IsNullOrWhiteSpace(body)
+                ? $"Błąd serwera ({(int)response.StatusCode})."
+                : body.Trim('"');
+        }
+        catch (HttpRequestException)
+        {
+            return "Brak połączenia z serwerem.";
+        }
+    }
+    
 
     public async Task<bool> DeletePatientItemAsync(int id, CancellationToken ct)
     {
@@ -150,7 +157,21 @@ public async Task<(PatientItem? Patient, string? ErrorMessage)> CreatePatientIte
             return false;
         }
     }
-    
-    
-    
+
+    public async Task<string?> ChangePasswordItemAsync(int userId, ChangePasswordDto dto, CancellationToken ct)
+    {
+        _httpClient.EnsureAuthHeader();
+        try
+        {
+            var response = await _httpClient.PatchAsJsonAsync($"api/patient/{userId}/password", dto, ct);
+            if (response.IsSuccessStatusCode) return null;
+
+            var body = await response.Content.ReadAsStringAsync(ct);
+            return string.IsNullOrWhiteSpace(body) ? $"Błąd ({(int)response.StatusCode})" : body.Trim('"');
+        }
+        catch (HttpRequestException)
+        {
+            return "Brak połączenia z serwerem.";
+        }
+    }
 }

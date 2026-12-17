@@ -196,11 +196,10 @@ public partial class TreatmentsViewModel : ViewModelBase
                 TreatmentId = item.TreatmentId,
                 Quantity = item.Quantity
             }).ToList();
-
-            bool isPrescribed = await _prescribedTreatmentService.PrescribeTreatmentItemAsync(patientId, dtoList, ct);
-            if (!isPrescribed)
+            var (item, error) = await _prescribedTreatmentService.PrescribeTreatmentItemAsync(patientId, dtoList, ct);
+            if (error != null)
             {
-                StatusMessage = "Błąd podczas zapisywania przepisanych zabiegów.";
+                StatusMessage = error;
                 return;
             }
             
@@ -210,7 +209,7 @@ public partial class TreatmentsViewModel : ViewModelBase
                 .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
                 .ToList();
             // Console.WriteLine("GENEROWANIE SCHEDULE");
-            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,_selectedCostEvaluator.Value,ct);
+            var (isSuccess, errorMessage) = await _genScheduleService.GenScheduleResultAsync(patientId, selectedIds,SelectedCostEvaluator.Value,ct);
             // Console.WriteLine(errorMessage);
             // Console.WriteLine(isSuccess);
             var now = DateTime.UtcNow;

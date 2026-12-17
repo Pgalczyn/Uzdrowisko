@@ -51,6 +51,12 @@ public partial class UpdateUserViewModel : ViewModelBase
         Surname = patientToEdit.Surname;
         Email = patientToEdit.Email;
         Pesel = patientToEdit.Pesel;
+        DateOfBirth = patientToEdit.DateOfBirth.ToString();
+        PhoneNumber = patientToEdit.PhoneNumber;
+        Address = patientToEdit.Address;
+        City = patientToEdit.City;
+        PostalCode = patientToEdit.PostalCode;
+        
     }
 
     [RelayCommand]
@@ -82,9 +88,18 @@ public partial class UpdateUserViewModel : ViewModelBase
 
         try
         {
-            await _patientService.UpdatePatientItemAsync(_patientId, dto, ct);
-            SuccessMessage = "Dane pacjenta zostały pomyślnie zaktualizowane!";
-            IsDialogVisible = true;
+            var result = await _patientService.UpdatePatientItemAsync(_patientId, dto, ct);
+            if (result == null)
+            {
+                SuccessMessage = "Dane pacjenta zostały pomyślnie zaktualizowane!";
+                IsDialogVisible = true;
+            }
+            else
+            {
+                ErrorMessage = result;
+            }
+
+           
         }
         catch (Exception)
         {
