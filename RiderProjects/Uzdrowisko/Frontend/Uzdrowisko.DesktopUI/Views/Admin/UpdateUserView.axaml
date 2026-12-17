@@ -20,15 +20,14 @@
                    HorizontalAlignment="Center"
                    Grid.Row="0"
                    Margin="0,0,0,10"/>
-        <Grid Grid.Row="1" 
+        <Grid Grid.Row = "1" ColumnDefinitions="*,400">
+        <StackPanel  
                      VerticalAlignment="Top" 
                      HorizontalAlignment="Stretch"
                      MaxWidth="600"
-                     ColumnDefinitions="*,400"
-                     >
-            <StackPanel Grid.Column="0">
+                     Spacing="12">
                     
-            <StackPanel.Resources>
+                    <StackPanel.Resources>
                         <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#99D0DDD5" />
                         <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#CCD0DDD5" />
                         <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#CCD0DDD5" />
@@ -44,11 +43,7 @@
 
                     
 
-                    <TextBlock Text="{Binding ErrorMessage}" 
-                               Foreground="#FF7A7A" 
-                               FontSize="12"
-                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-
+                    
                     <TextBox Classes="formElement"
                              Watermark="Imię" 
                              Text="{Binding Name}"
@@ -93,11 +88,7 @@
                              Watermark="Kod pocztowy" 
                              Text="{Binding PostalCode}"
                              VerticalContentAlignment="Center" />
-                    <TextBlock Text="Dane zostały zapisane"
-                               IsVisible="{Binding IsDialogVisible}"
-                               Foreground="#FFB4A2"
-                               HorizontalAlignment="Center"></TextBlock>
-                    <Button Content="Uaktualnij dane Pacjenta" 
+                    <Button Content="Zmień dane pacjenta" 
                             Command="{Binding UpdateActionCommand}" 
                             Height="46" 
                             CornerRadius="12" 
@@ -110,9 +101,16 @@
                             FontSize="15" 
                             Margin="0,8,0,0" 
                             Cursor="Hand"/>
+                    <TextBlock Text="{Binding ErrorMessage}" 
+                               Foreground="#FFB4A2"
+                               FontWeight="Bold"
+                               FontSize="12"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
-                    </StackPanel>
-            <Border Grid.Column="1"
+
+                    
+                </StackPanel>
+        <Border  Grid.Column="1"
                         Classes="glassCard"
                         Padding="24"
                         VerticalAlignment="Top">
@@ -141,23 +139,39 @@
                         </StackPanel>
 
                         
-                        <Button Content="Dodaj pobyt"
-                                Command="{Binding AddStayCommand}"
-                                Height="44"
-                                CornerRadius="12"
-                                Background="#34523F"
-                                Foreground="#FFFFFF"
-                                FontWeight="SemiBold"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Center"
-                                VerticalContentAlignment="Center"
-                                FontSize="14"
-                                Margin="0,6,0,0"
-                                Cursor="Hand" />
+                        
                     </StackPanel>
                 </Border>
-                </Grid>
-        
+            </Grid>
+        <Grid Grid.RowSpan="2" IsVisible="{Binding IsDialogVisible}"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+            <Border Background="#34523F" 
+                    CornerRadius="15"
+                    Padding="25"
+                    Width="500"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel Spacing = "15" HorizontalAlignment="Center">
+                    <TextBlock Text="Dane zostały zmienione"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"></TextBlock>
+                    <Button Content="Zamknij okno"
+                            Command="{Binding CloseDialogCommand}"
+                            Height="46" 
+                            CornerRadius="12" 
+                            Background="#223B2A"
+                            Foreground="#FFFFFF"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Stretch" 
+                            HorizontalContentAlignment="Center" 
+                            VerticalContentAlignment="Center"
+                            FontSize="15" 
+                            Margin="0,8,0,0" 
+                            Cursor="Hand"/>
+                </StackPanel>
+                </Border>
+                    </Grid>
         </Grid>
         </ScrollViewer>
 </UserControl>

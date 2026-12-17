@@ -88,6 +88,8 @@ public partial class DashboardViewModel : ViewModelBase
         IsEmpty = DayTreatments.Count == 0;
     }
     [ObservableProperty] private Bitmap? _weatherIcon;
+    [ObservableProperty] private Bitmap? _weatherIconTomorrow;
+    [ObservableProperty] private Bitmap? _weatherIconInTwoDays;
     [ObservableProperty] private string _weatherDetails = "";
     [ObservableProperty] private string _weatherTomorrowDetails = "";
     [ObservableProperty] private string _weatherInTwoDaysDetails = "";
@@ -109,13 +111,20 @@ public partial class DashboardViewModel : ViewModelBase
                 var iconUrl = weather.Current.Condition.IconUrl;
                 if (!string.IsNullOrWhiteSpace(iconUrl))
                 {
-                    var fullUrl = iconUrl.StartsWith("http") ? iconUrl : $"https:{iconUrl}";
-                
                     using var httpClient = new HttpClient();
-                    var imageBytes = await httpClient.GetByteArrayAsync(fullUrl);
-                    using var stream = new MemoryStream(imageBytes);
-                
-                    WeatherIcon = new Bitmap(stream);
+
+                    async Task<Bitmap?> Icon(string? url)
+                    {
+                        if (string.IsNullOrWhiteSpace(url)) return null;
+                        var bytes = await httpClient.GetByteArrayAsync(url.StartsWith("http") ? url : $"https:{url}");
+                        return new Bitmap(new MemoryStream(bytes));
+                    }
+
+                    var days = weather.Forecast?.Days;
+
+                    WeatherIcon = await Icon(weather.Current.Condition.IconUrl);
+                    WeatherIconTomorrow = await Icon(days?.ElementAtOrDefault(1)?.Day?.Condition?.IconUrl);
+                    WeatherIconInTwoDays = await Icon(days?.ElementAtOrDefault(2)?.Day?.Condition?.IconUrl);
                 }
 
                 var forecastDays = weather.Forecast?.Days;

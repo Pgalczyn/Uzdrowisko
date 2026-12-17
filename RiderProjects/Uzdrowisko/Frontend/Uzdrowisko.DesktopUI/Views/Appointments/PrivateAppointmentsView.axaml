@@ -14,10 +14,9 @@
                    Text="Prywatne zabiegi" />
         <Grid ColumnDefinitions="*,*" Margin="30,0" ColumnSpacing="24">
         <Border
-                Grid.Row="1"
                 Classes="glassCard"
                 Padding="24">
-                <Grid RowDefinitions="Auto,Auto,Auto">
+                <Grid RowDefinitions="Auto,Auto,*">
                     <StackPanel Grid.Row="1" Margin="0,0,0,20">
                         <TextBlock Text="ZAPLANOWANE ZABIEGI"
                                    FontSize="11"
@@ -26,7 +25,7 @@
                                    LetterSpacing="1" />
                     </StackPanel>
 
-                    <ScrollViewer Grid.Row="1" MaxHeight="500" Margin="0,80,0,0">
+                    <ScrollViewer Grid.Row="1" Margin="0,80,0,0">
                         <StackPanel>
                             <TextBlock Text="Brak wykupionych prywatnych zabiegów."
                                        IsVisible="{Binding IsEmpty}"
@@ -98,6 +97,7 @@
                         </StackPanel>
                     </ScrollViewer>
                     <Button Grid.Row="2"
+                            
                             Height="40"
                             Padding="16,8"
                             CornerRadius="12"
@@ -107,6 +107,7 @@
                             HorizontalAlignment="Right"
                             HorizontalContentAlignment="Center"
                             VerticalContentAlignment="Center"
+                            VerticalAlignment="Bottom"
                             FontSize="14"
                             Margin="0,20,0,0"
                             Cursor="Hand"

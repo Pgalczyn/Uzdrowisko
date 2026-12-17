@@ -77,6 +77,11 @@ public partial class CalendarViewModel : ViewModelBase
     public async Task LoadAsync(DateTime? day)
     {
         if (day is null) return;
+        if (IsDialogVisible)
+        {
+            CloseDialog();
+            StatusMessage = string.Empty;
+        }
 
         _cts?.Cancel();
         _cts = new CancellationTokenSource();

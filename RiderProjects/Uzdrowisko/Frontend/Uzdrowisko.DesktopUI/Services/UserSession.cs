@@ -33,7 +33,7 @@ public static class UserSession
     }
 
     public static bool IsEmployee => IsLoggedIn && !GetPayload().Contains("Pacjent", StringComparison.OrdinalIgnoreCase);
-    public static bool IsAdmin => IsLoggedIn && GetPayload().Contains("Admin", StringComparison.OrdinalIgnoreCase);
+    public static bool IsAdmin => IsLoggedIn && GetPayload().Contains("Pracownik SPA / Obsługa", StringComparison.OrdinalIgnoreCase);
 
     public static int UserId
     {

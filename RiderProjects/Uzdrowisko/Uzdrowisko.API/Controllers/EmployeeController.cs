@@ -25,7 +25,7 @@ public class EmployeeController: ControllerBase
         }
 
     [HttpPost("register")]
-    // [Authorize(Roles = "Pracownik SPA / Obsługa, Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<EmployeeResponseDto>> RegisterEmployee([FromBody] RegisterEmployeeDto  registerDto)
     {
         if (!string.IsNullOrWhiteSpace(registerDto.Email))
@@ -88,7 +88,7 @@ public class EmployeeController: ControllerBase
     }
     
     [HttpGet]
-    [Authorize(Roles = "Pracownik SPA / Obsługa, Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<List<EmployeeResponseDto>>> GetAllEmployees()
     {
         var employee = await _dbContext.Employees

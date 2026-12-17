@@ -86,6 +86,7 @@ public partial class GenerateScheduleViewModel : ViewModelBase
         _selectedPatient = selectedPatient;
         _goBack = goBack;
         _ = LoadTreatmentsAsync();
+        _selectedCostEvaluator = CostEvaluatorOptions[4];
     }
 
     partial void OnSearchTextChanged(string value)
@@ -178,6 +179,7 @@ public partial class GenerateScheduleViewModel : ViewModelBase
             }
         
             StatusMessage = "Generowanie planu...";
+            
             var selectedIds = SelectedTreatments
                 .SelectMany(t => Enumerable.Repeat(t.TreatmentId, t.Quantity))
                 .ToList();
