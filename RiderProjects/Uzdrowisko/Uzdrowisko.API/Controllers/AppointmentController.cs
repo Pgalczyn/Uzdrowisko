@@ -360,7 +360,7 @@ public class AppointmentController : ControllerBase
             .Include(a => a.Treatment)
             .Include(a => a.Employee)
             .Include(a => a.Room)
-            .Where(a => a.Date >= floodDto.DateFromAfterFlood && a.Date <= floodDto.DateToAfterFlood)
+            .Where(a => a.Date >= floodDto.DateFromAfterFlood && a.Date <= floodDto.DateToAfterFlood && a.Status != "Anulowane" && a.Status != "Usuniety")
             .OrderBy(a => a.Date)
             .ThenBy(a => a.TimeFrom)
             .ToListAsync();
