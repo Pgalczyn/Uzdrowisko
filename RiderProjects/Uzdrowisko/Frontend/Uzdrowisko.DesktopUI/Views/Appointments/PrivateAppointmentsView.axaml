@@ -75,6 +75,15 @@
                                                                    FontWeight="Medium"
                                                                    Foreground="#E8F1EC" />
                                                     </StackPanel>
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Text="Lekarz:"
+                                                                   FontSize="12"
+                                                                   Foreground="{StaticResource SpaTextMuted}" />
+                                                        <TextBlock Text="{Binding EmployeeFullName}"
+                                                                   FontSize="12"
+                                                                   FontWeight="Medium"
+                                                                   Foreground="#E8F1EC" />
+                                                    </StackPanel>
                                                     <TextBlock Text="{Binding RoomDisplay}"
                                                                FontSize="11"
                                                                Foreground="{StaticResource SpaTextMuted}" />

@@ -135,8 +135,8 @@ public partial class CalendarViewModel : ViewModelBase
         }
         else
         {
-            _isDialogVisible = false;
-            _statusMessage = string.Empty;
+            IsDialogVisible = false;
+            StatusMessage = string.Empty;
             _navigateTo(new ChangeAppointmentDateViewModel(_treatmentService, _service, _genScheduleService,
                 goBack: () => _navigateTo(this), appointmentItem));
         }
@@ -148,6 +148,7 @@ public partial class CalendarViewModel : ViewModelBase
     public void ClosePostponeDialog()
     {
         IsPostponeDialogVisible = false;
+        StatusMessage = string.Empty;
         SelectedTime = null;
     }
 }
