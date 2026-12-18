@@ -21,7 +21,7 @@ public partial class ChangePasswordViewModel : ViewModelBase
     private readonly int _userId;
     private readonly bool _isPatient;
 
-    [ObservableProperty] private string _errorMessage = string.Empty;
+    [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private string _successMessage = string.Empty;
 
     [ObservableProperty] private string _email = string.Empty;
@@ -45,7 +45,7 @@ public partial class ChangePasswordViewModel : ViewModelBase
     [RelayCommand]
     public async Task UpdateAction()
     {
-        ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
         SuccessMessage = string.Empty;
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
@@ -59,11 +59,11 @@ public partial class ChangePasswordViewModel : ViewModelBase
                 var result = await _patientService.ChangePasswordItemAsync(_userId, _newPasswordDto, ct);
                 if (result == null)
                 {
-                    SuccessMessage = "Hasło zostało zmienione!";
+                    StatusMessage = "Hasło zostało zmienione!";
                 }
                 else
                 {
-                    ErrorMessage = result;
+                    StatusMessage = result;
                 }
             }
             else
@@ -71,11 +71,11 @@ public partial class ChangePasswordViewModel : ViewModelBase
                 var result = await _employeeService.ChangePasswordItemAsync(_userId, _newPasswordDto, ct);
                 if (result == null)
                 {
-                    SuccessMessage = "Hasło zostało zmienione!";
+                    StatusMessage = "Hasło zostało zmienione!";
                 }
                 else
                 {
-                    ErrorMessage = result;
+                    StatusMessage = result;
                 }
             }
 
@@ -83,7 +83,7 @@ public partial class ChangePasswordViewModel : ViewModelBase
         }
         catch (Exception)
         {
-            ErrorMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
+            StatusMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
         }
     }
     

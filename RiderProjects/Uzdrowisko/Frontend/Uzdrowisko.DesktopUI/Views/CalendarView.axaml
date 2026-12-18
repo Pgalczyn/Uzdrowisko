@@ -107,9 +107,15 @@
                                                                    FontWeight="Medium"
                                                                    Foreground="#E8F1EC" />
                                                     </StackPanel>
-                                                    <TextBlock Text="{Binding RoomDisplay}"
-                                                               FontSize="11"
-                                                               Foreground="{StaticResource SpaTextMuted}" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Text="Gabinet:"
+                                                                   FontSize="12"
+                                                                   Foreground="{StaticResource SpaTextMuted}" />
+                                                        <TextBlock Text="{Binding RoomNumber}"
+                                                                   FontSize="12"
+                                                                   FontWeight="Medium"
+                                                                   Foreground="#E8F1EC" />
+                                                    </StackPanel>
                                                 </StackPanel>
                                                 <TextBlock Grid.Column="2"
                                                            Text="›"

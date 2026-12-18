@@ -86,6 +86,8 @@ public class AppointmentService : IAppointmentService
     {
         var all = await GetAllAppointments();
         var targetDate = DateOnly.FromDateTime(day);
-        return all.Where(a => a.Date == targetDate).ToList();
+        return all.Where(a => a.Date == targetDate)
+            .Where(a=> a.Status != "Anulowane")
+            .ToList();
     }
 }

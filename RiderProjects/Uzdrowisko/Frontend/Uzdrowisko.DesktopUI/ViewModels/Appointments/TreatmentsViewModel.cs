@@ -67,6 +67,8 @@ public partial class TreatmentsViewModel : ViewModelBase
         _transactionsService = transactionsService;
         _navigateTo = navigateTo; 
         _ = LoadTreatmentsAsync();
+        
+        SelectedCostEvaluator = CostEvaluatorOptions[4];
     }
 
     

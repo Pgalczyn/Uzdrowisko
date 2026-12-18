@@ -34,7 +34,7 @@ public class AppointmentController : ControllerBase
     {
         var appointments = await _dbContext.Appointments
             .AsNoTracking()
-            .Where(a=> a.Status !="Anulowane" && a.Status !="Usuniety")
+            .Where(a=> a.Status !="Anulowane")
             .Select(a => new AppointmentResponseDto()
             {
                 Id = a.Id,

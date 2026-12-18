@@ -9,22 +9,23 @@
              x:DataType="vm:ChooseAppointmentDateViewModel"
              x:Name="RootControl">
 
-    <Grid ColumnDefinitions="*,*"  Margin="30" ColumnSpacing="20" RowSpacing="20">
-        <Grid Grid.Column="0" RowDefinitions="Auto, Auto,*"  RowSpacing="20">
-            
-            <TextBlock Grid.Row="0" Text="Lista dostępnych terminów zabiegów" 
-                       Classes="pageHeader"/>
-            <Button Grid.Row = "1"
-                    CornerRadius="12" 
-                    Background="#34523F" 
+    <Grid ColumnDefinitions="*,*" Margin="30" ColumnSpacing="20" RowSpacing="20">
+        <Grid Grid.Column="0" RowDefinitions="Auto, Auto,*" RowSpacing="20">
+
+            <TextBlock Grid.Row="0" Text="Lista dostępnych terminów zabiegów"
+                       Classes="pageHeader" />
+            <Button Grid.Row="1"
+                    CornerRadius="12"
+                    Background="#34523F"
                     Content="Wyjdź"
                     Foreground="White"
-                    Command="{Binding GoBackCommand}"></Button>
+                    Command="{Binding GoBackCommand}">
+            </Button>
             <Border Grid.Row="2"
                     Classes="glassCard"
                     Padding="24">
                 <StackPanel>
-                <ScrollViewer>
+                    <ScrollViewer>
                         <ListBox ItemsSource="{Binding SelectedPrescribedTreatments}"
                                  SelectedItem="{Binding SelectedTreatment}"
                                  Background="Transparent">
@@ -74,21 +75,22 @@
                             </ListBox.Styles>
                         </ListBox>
                     </ScrollViewer>
-                <Button Content="Zarezerwuj"
-                        Command="{Binding BookAppointmentsCommand}"
-                        Height="50"
-                        CornerRadius="12"
-                        Background="#34523F"
-                        Foreground="#FFFFFF"
-                        FontWeight="SemiBold"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        FontSize="15"
-                        Margin="0,8,0,0"
-                        Cursor="Hand" /></StackPanel>
-                </Border>
-            </Grid>
+                    <Button Content="Zarezerwuj"
+                            Command="{Binding BookAppointmentsCommand}"
+                            Height="50"
+                            CornerRadius="12"
+                            Background="#34523F"
+                            Foreground="#FFFFFF"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            FontSize="15"
+                            Margin="0,8,0,0"
+                            Cursor="Hand" />
+                </StackPanel>
+            </Border>
+        </Grid>
         <Grid Grid.Column="1" RowDefinitions="Auto, *" RowSpacing="20">
             <Border Grid.Row="0"
                     Classes="glassCard"
@@ -98,127 +100,143 @@
                     <LayoutTransformControl.LayoutTransform>
                         <ScaleTransform ScaleX="0.75" ScaleY="0.75" />
                     </LayoutTransformControl.LayoutTransform>
-                <Calendar  SelectionMode="SingleDate"
-                           SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
-                           Foreground="White"
-                           Background="Transparent"
-                           BorderBrush="Transparent"
-                           BorderThickness="0"
-                           HorizontalAlignment="Center">
-                    <Calendar.Resources>
-                        <Color x:Key="SystemAccentColor">#5E9E75</Color>
+                    <Calendar SelectionMode="SingleDate"
+                              SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
+                              Foreground="White"
+                              Background="Transparent"
+                              BorderBrush="Transparent"
+                              BorderThickness="0"
+                              HorizontalAlignment="Center">
+                        <Calendar.Resources>
+                            <Color x:Key="SystemAccentColor">#5E9E75</Color>
 
-                        <SolidColorBrush x:Key="CalendarViewCalendarItemRevealBackground" Color="Transparent" />
-                        <SolidColorBrush x:Key="CalendarViewOutOfScopeBackground" Color="Transparent" />
-                        <SolidColorBrush x:Key="CalendarViewCalendarItemForeground" Color="White" />
-                        <SolidColorBrush x:Key="CalendarViewTodayForeground" Color="White" />
-                        <SolidColorBrush x:Key="CalendarViewForeground" Color="White" />
-                        <SolidColorBrush x:Key="CalendarViewOutOfScopeForeground" Color="#50FFFFFF" />
-                        <SolidColorBrush x:Key="CalendarViewHoverBorderBrush" Color="#40FFFFFF" />
-                        <SolidColorBrush x:Key="CalendarViewPressedBorderBrush" Color="#60FFFFFF" />
-                        <SolidColorBrush x:Key="CalendarViewSelectedBorderBrush" Color="Transparent" />
-                        <SolidColorBrush x:Key="CalendarViewSelectedHoverBorderBrush" Color="Transparent" />
-                        <SolidColorBrush x:Key="CalendarViewSelectedPressedBorderBrush" Color="Transparent" />
-                    </Calendar.Resources>
-                
+                            <SolidColorBrush x:Key="CalendarViewCalendarItemRevealBackground" Color="Transparent" />
+                            <SolidColorBrush x:Key="CalendarViewOutOfScopeBackground" Color="Transparent" />
+                            <SolidColorBrush x:Key="CalendarViewCalendarItemForeground" Color="White" />
+                            <SolidColorBrush x:Key="CalendarViewTodayForeground" Color="White" />
+                            <SolidColorBrush x:Key="CalendarViewForeground" Color="White" />
+                            <SolidColorBrush x:Key="CalendarViewOutOfScopeForeground" Color="#50FFFFFF" />
+                            <SolidColorBrush x:Key="CalendarViewHoverBorderBrush" Color="#40FFFFFF" />
+                            <SolidColorBrush x:Key="CalendarViewPressedBorderBrush" Color="#60FFFFFF" />
+                            <SolidColorBrush x:Key="CalendarViewSelectedBorderBrush" Color="Transparent" />
+                            <SolidColorBrush x:Key="CalendarViewSelectedHoverBorderBrush" Color="Transparent" />
+                            <SolidColorBrush x:Key="CalendarViewSelectedPressedBorderBrush" Color="Transparent" />
+                        </Calendar.Resources>
 
-                    <Calendar.Styles>
-                        <Style
-                            Selector="CalendarDayButton /template/ Border#Root, CalendarDayButton /template/ Border#Border">
-                            <Setter Property="CornerRadius" Value="20" />
-                        </Style>
 
-                        <Style Selector="CalendarDayButton:today /template/ Border#Root">
-                            <Setter Property="Background" Value="Transparent" />
-                        </Style>
-                        <Style Selector="CalendarDayButton:today /template/ Border#Border">
-                            <Setter Property="BorderBrush" Value="#81C784" />
-                        </Style>
+                        <Calendar.Styles>
+                            <Style
+                                Selector="CalendarDayButton /template/ Border#Root, CalendarDayButton /template/ Border#Border">
+                                <Setter Property="CornerRadius" Value="20" />
+                            </Style>
 
-                        <Style Selector="CalendarDayButton:selected /template/ Border#Root">
-                            <Setter Property="Background" Value="{DynamicResource SystemAccentColor}" />
-                        </Style>
-                    </Calendar.Styles>
-                </Calendar>
-                    </LayoutTransformControl>
-            
+                            <Style Selector="CalendarDayButton:today /template/ Border#Root">
+                                <Setter Property="Background" Value="Transparent" />
+                            </Style>
+                            <Style Selector="CalendarDayButton:today /template/ Border#Border">
+                                <Setter Property="BorderBrush" Value="#81C784" />
+                            </Style>
+
+                            <Style Selector="CalendarDayButton:selected /template/ Border#Root">
+                                <Setter Property="Background" Value="{DynamicResource SystemAccentColor}" />
+                            </Style>
+                        </Calendar.Styles>
+                    </Calendar>
+                </LayoutTransformControl>
+
             </Border>
-            <Border  Grid.Row="1"
+            <Border Grid.Row="1"
                     Classes="glassCard"
                     Padding="24">
                 <ScrollViewer MaxHeight="400">
-                    <ListBox ItemsSource="{Binding TreatmentTimes}"
+                    <ListBox ItemsSource="{Binding TreatmentTimesDisplay}"
                              SelectedItem="{Binding SelectedTime}"
                              Background="Transparent">
                         <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="models:AppointmentItem">
-                                <Border Classes="treatmentCard" Background="#25382D" CornerRadius="6" Padding="10,8" Margin="0,3">
-                                    <Grid ColumnDefinitions="Auto, 110, *" ColumnSpacing="16">
+                            <DataTemplate x:DataType="vm:AppointmentGroup">
+                                <Border Classes="treatmentCard" Background="#25382D"
+                                        CornerRadius="6" Padding="10,8" Margin="0,3">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                         <RadioButton Grid.Column="0"
-                                                     IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Mode=OneWay}"
+                                                     VerticalAlignment="Top"
                                                      IsHitTestVisible="False"
-                                                     VerticalAlignment="Center" />
+                                                     IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Mode=OneWay}" />
 
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <TextBlock Text="{Binding TimeRangeDisplay}"
-                                                       FontWeight="Bold"
-                                                       FontSize="14"
-                                                       Foreground="#FFFFFF"
-                                                       HorizontalAlignment="Center" />
-                                            <Border Background="#25FFFFFF"
-                                                    CornerRadius="8"
-                                                    Padding="6,2"
-                                                    Margin="0,4,0,0"
-                                                    HorizontalAlignment="Center">
-                                                <TextBlock Text="{Binding DurationDisplay}"
-                                                           FontSize="11"
-                                                           Foreground="#D0E3D7"
-                                                           HorizontalAlignment="Center" />
-                                            </Border>
-                                        </StackPanel>
-
-                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <TextBlock Text="Lekarz:"
-                                                           FontSize="12"
-                                                           Foreground="{StaticResource SpaTextMuted}" />
-                                                <TextBlock Text="{Binding EmployeeFullName}"
-                                                           FontSize="12"
-                                                           FontWeight="Medium"
-                                                           Foreground="#E8F1EC" />
-                                            </StackPanel>
-                                            <!-- <TextBlock Text="{Binding RoomDisplay}" -->
-                                            <!--            FontSize="11" -->
-                                            <!--            Foreground="{StaticResource SpaTextMuted}" /> -->
-                                        </StackPanel>
+                                        <Expander Grid.Column="1" Background="#25382D" BorderThickness="0" HorizontalAlignment="Stretch">
+                                            <Expander.Header>
+                                                <TextBlock Text="{Binding TimeRange}"
+                                                           FontWeight="Bold" FontSize="14" Foreground="White" />
+                                            </Expander.Header>
+                                            <ListBox ItemsSource="{Binding Items}"
+                                                     SelectedItem="{Binding SelectedItem}"
+                                                     Background="#25382D"
+                                                     BorderThickness="0">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:AppointmentItem">
+                                                        <StackPanel Orientation="Horizontal" Spacing="16">
+                                                            <TextBlock Text="{Binding TimeRangeDisplay}"
+                                                                       FontWeight="Bold" Foreground="White" />
+                                                            <Border Background="#25FFFFFF" CornerRadius="8"
+                                                                    Padding="6,2">
+                                                                <TextBlock Text="{Binding DurationDisplay}"
+                                                                           FontSize="11" Foreground="#D0E3D7" />
+                                                            </Border>
+                                                            <TextBlock Text="Lekarz:" FontSize="12"
+                                                                       Foreground="{StaticResource SpaTextMuted}" />
+                                                            <TextBlock Text="{Binding EmployeeFullName}" FontSize="12"
+                                                                       Foreground="#E8F1EC" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                            <Expander.Styles>
+                                                <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
+                                                    <Setter Property="Background" Value="#34523F" />
+                                                    <Setter Property="Foreground" Value="White" />
+                                                </Style>
+                                                <Style Selector="Expander /template/ ToggleButton#ExpanderHeader Path#ExpandCollapseChevron">
+                                                    <Setter Property="Stroke" Value="White" />
+                                                </Style>
+                                                <Style Selector="Expander /template/ Border#ExpanderContent">
+                                                    <Setter Property="Background" Value="#1B2A21" />
+                                                    <Setter Property="BorderThickness" Value="0" />
+                                                </Style>
+                                                <Style Selector="ListBoxItem">
+                                                    <Setter Property="Padding" Value="8,6" />
+                                                    <Setter Property="CornerRadius" Value="6" />
+                                                </Style>
+                                                <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                                                    <Setter Property="Background" Value="#34523F" />
+                                                </Style>
+                                                <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                                                    <Setter Property="Background" Value="#81C784" />
+                                                </Style>
+                                                <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
+                                                    <Setter Property="Background" Value="#81C784" />
+                                                </Style>
+                                                <Style Selector="ListBoxItem /template/ ContentPresenter">
+                                                    <Setter Property="CornerRadius" Value="6" />
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                </Style>
+                                            </Expander.Styles>
+                                        </Expander>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
-                        <ListBox.Styles>
-                            <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
-                                <Setter Property="Background" Value="Transparent" />
-                            </Style>
-                            <Style Selector="ListBoxItem:selected Border.treatmentCard">
-                                <Setter Property="Background" Value="#402D5A43" />
-                                <Setter Property="BorderBrush" Value="{StaticResource SpaAccent}" />
-                                <Setter Property="BorderThickness" Value="1.5" />
-                            </Style>
-                        </ListBox.Styles>
                     </ListBox>
                 </ScrollViewer>
-                
+
             </Border>
-            
-            
-       
-    </Grid>
-        <Border  Grid.ColumnSpan="2"
-            IsVisible="{Binding IsDialogVisible}"
-            HorizontalAlignment="Stretch"
-            CornerRadius="16"
-            VerticalAlignment="Stretch">
-            <Border Background="#1f2c24" 
+
+
+        </Grid>
+        <Border Grid.ColumnSpan="2"
+                IsVisible="{Binding IsDialogVisible}"
+                HorizontalAlignment="Stretch"
+                CornerRadius="16"
+                VerticalAlignment="Stretch">
+            <Border Background="#1f2c24"
                     CornerRadius="15"
                     Padding="25"
                     Width="400"
@@ -229,28 +247,28 @@
                                FontWeight="Bold"
                                FontSize="16"
                                Foreground="White"
-                               HorizontalAlignment="Center"/>
-                    <TextBlock  Text = "Zapłać za zabiegi w recepcji"
-                                FontWeight="SemiBold"
-                                FontSize="10"
-                                Foreground="White"
-                                HorizontalAlignment="Center"
-                    ></TextBlock>
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Zapłać za zabiegi w recepcji"
+                               FontWeight="SemiBold"
+                               FontSize="10"
+                               Foreground="White"
+                               HorizontalAlignment="Center">
+                    </TextBlock>
 
-                    
+
                     <Button Content="Wyjdź"
                             Command="{Binding CloseDialogCommand}"
-                            Height="40" 
-                            CornerRadius="8" 
+                            Height="40"
+                            CornerRadius="8"
                             Background="Transparent"
                             Foreground="#D0E3D7"
-                            HorizontalAlignment="Stretch" 
-                            HorizontalContentAlignment="Center" 
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
                             VerticalContentAlignment="Center"
-                            FontSize="14" 
-                            Cursor="Hand"/>
+                            FontSize="14"
+                            Cursor="Hand" />
                 </StackPanel>
             </Border>
         </Border>
-        </Grid>
+    </Grid>
 </UserControl>
