@@ -163,7 +163,7 @@ public class EmployeeService : IEmployeeService
             var body = await response.Content.ReadAsStringAsync(ct);
             Console.WriteLine("AAAAAAAHHH");
             Console.WriteLine(body);
-            return string.IsNullOrWhiteSpace(body) ? $"Błąd ({(int)response.StatusCode})" : body.Trim('"');
+            return ValidationErrors.ExtractValidationErrors(body);
         }
         catch (HttpRequestException)
         {

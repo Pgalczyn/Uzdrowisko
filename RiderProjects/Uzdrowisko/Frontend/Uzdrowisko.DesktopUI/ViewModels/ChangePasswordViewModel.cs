@@ -50,7 +50,7 @@ public partial class ChangePasswordViewModel : ViewModelBase
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
-        var _newPasswordDto = new ChangePasswordDto(_userId, _newPassword);
+        var _newPasswordDto = new ChangePasswordDto { UserId = _userId, NewPassword = _newPassword};
         
         try
         {

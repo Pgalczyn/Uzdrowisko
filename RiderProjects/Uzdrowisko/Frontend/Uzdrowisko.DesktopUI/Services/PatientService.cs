@@ -168,9 +168,7 @@ public class PatientService : IPatientService
             
 
             var body = await response.Content.ReadAsStringAsync(ct);
-            Console.WriteLine(body);
-            Console.WriteLine($"{(int)response.StatusCode} {body} czy to wgl działa");
-            return string.IsNullOrWhiteSpace(body) ? $"Błąd ({(int)response.StatusCode})" : body.Trim('"');
+            return ValidationErrors.ExtractValidationErrors(body);
         }
         catch (HttpRequestException)
         {
