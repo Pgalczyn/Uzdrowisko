@@ -72,7 +72,7 @@ public class AppointmentController : ControllerBase
             Date = createAppointmentDto.Date,
             TimeFrom = createAppointmentDto.TimeFrom,
             TimeTo = createAppointmentDto.TimeTo,
-            Status = createAppointmentDto.Status ?? "Zaplanowano",
+            Status = createAppointmentDto.Status ?? "Zaplanowane",
             Notes = createAppointmentDto.Notes
         };
         

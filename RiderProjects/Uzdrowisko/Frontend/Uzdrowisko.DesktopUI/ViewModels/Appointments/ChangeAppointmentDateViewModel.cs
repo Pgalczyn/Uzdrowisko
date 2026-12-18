@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
@@ -30,6 +31,8 @@ public partial class ChangeAppointmentDateViewModel : ViewModelBase
     private CancellationTokenSource? _cts;
     private AppointmentItem _selectedAppointment;
     private readonly Action _goBack;
+    
+    [ObservableProperty] private IEnumerable<AppointmentGroup> _treatmentTimesDisplay;
 
     public ObservableCollection<AppointmentItem> TreatmentTimes { get; } = new();
     public ObservableCollection<TreatmentSlotViewModel> SelectedPrescribedTreatments { get; } = new();
@@ -77,6 +80,18 @@ public partial class ChangeAppointmentDateViewModel : ViewModelBase
 
     partial void OnSelectedTimeChanged(AppointmentItem? value)
     {
+        foreach (var g in TreatmentTimesDisplay ?? Enumerable.Empty<AppointmentGroup>())
+        {
+            if (value is null || !g.Items.Contains(value))
+            {
+                if (g.SelectedItem is not null) g.SelectedItem = null;
+            }
+            else if (g.SelectedItem != value)
+            {
+                g.SelectedItem = value;
+            }
+        }
+
         if (value is null || SelectedTreatment is null) return;
 
         SelectedTreatment.ChosenAppointment = value;
@@ -121,12 +136,25 @@ public partial class ChangeAppointmentDateViewModel : ViewModelBase
                 TreatmentTimes.Add(slot);
             }
 
+            TreatmentTimesDisplay = TreatmentTimes
+                .GroupBy(a => a.TimeRangeDisplay)
+                .OrderBy(g => g.Key)
+                .Select(g => new AppointmentGroup(
+                    g.Key,
+                    g.GroupBy(a => a.EmployeeFullName)
+                        .Select(d => d.First())
+                        .OrderBy(a => a.EmployeeFullName)
+                        .ToList(),
+                    item => SelectedTime = item))
+                .ToList();
+
             var chosen = current.ChosenAppointment;
             if (chosen is not null && current.ChosenDate?.Date == SelectedDate.Value.Date)
             {
-                SelectedTime = TreatmentTimes.FirstOrDefault(t => t.TimeRangeDisplay == chosen.TimeRangeDisplay);
+                var match = TreatmentTimes.FirstOrDefault(t =>
+                    t.TimeRangeDisplay == chosen.TimeRangeDisplay && t.EmployeeFullName == chosen.EmployeeFullName);
+                if (match is not null) SelectedTime = match;
             }
-            
         }
         catch (OperationCanceledException)
         {

@@ -163,10 +163,13 @@ public class PatientService : IPatientService
         _httpClient.EnsureAuthHeader();
         try
         {
-            var response = await _httpClient.PatchAsJsonAsync($"api/patient/{userId}/password", dto, ct);
+            var response = await _httpClient.PatchAsJsonAsync($"api/patients/{userId}/password", dto, ct);
             if (response.IsSuccessStatusCode) return null;
+            
 
             var body = await response.Content.ReadAsStringAsync(ct);
+            Console.WriteLine(body);
+            Console.WriteLine($"{(int)response.StatusCode} {body} czy to wgl działa");
             return string.IsNullOrWhiteSpace(body) ? $"Błąd ({(int)response.StatusCode})" : body.Trim('"');
         }
         catch (HttpRequestException)
