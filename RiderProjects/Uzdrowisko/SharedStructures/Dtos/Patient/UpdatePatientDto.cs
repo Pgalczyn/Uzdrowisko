@@ -12,6 +12,11 @@ public class UpdatePatientDto
     public string? Surname { get; set; }
     
     public DateOnly? DateOfBirth { get; set; }
+    
+    
+    [Required(ErrorMessage = "Numer PESEL jest wymagany.")]
+    [RegularExpression(@"^\d{11}$", ErrorMessage = "PESEL musi składać się z dokładnie 11 cyfr.")]
+    public required string Pesel { get; set; }
 
     [Phone(ErrorMessage = "Niepoprawny format numeru telefonu.")]
     [MaxLength(20)]

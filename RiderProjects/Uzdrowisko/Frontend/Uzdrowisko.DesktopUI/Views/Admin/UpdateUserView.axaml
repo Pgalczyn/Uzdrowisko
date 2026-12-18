@@ -15,7 +15,7 @@
             Foreground="White"
             Content="Wyjdź"
             Command="{Binding GoBackCommand}"></Button>
-        <TextBlock Text="Wprowadź dane Pacjenta" 
+        <TextBlock Text="Edytuj dane Pacjenta" 
                    Classes="pageHeader"
                    HorizontalAlignment="Center"
                    Grid.Row="0"
@@ -64,10 +64,14 @@
                              Text="{Binding Pesel}"
                              VerticalContentAlignment="Center" />
 
-                    <TextBox Classes="formElement"
-                             Watermark="Data urodzenia" 
-                             Text="{Binding DateOfBirth}"
-                             VerticalContentAlignment="Center" />
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Data urodzenia"
+                                   FontSize="12"
+                                   Foreground="#D0E3D7" />
+                        <CalendarDatePicker SelectedDate="{Binding DateOfBirth, Mode=TwoWay}"
+                                            HorizontalAlignment="Stretch"
+                                            Classes="formElement"/>
+                    </StackPanel>
 
                     <TextBox Classes="formElement"
                              Watermark="Numer telefonu" 
@@ -88,7 +92,7 @@
                              Watermark="Kod pocztowy" 
                              Text="{Binding PostalCode}"
                              VerticalContentAlignment="Center" />
-                    <Button Content="Zmień dane pacjenta" 
+                    <Button Content="Zmień dane Pacjenta" 
                             Command="{Binding UpdateActionCommand}" 
                             Height="46" 
                             CornerRadius="12" 

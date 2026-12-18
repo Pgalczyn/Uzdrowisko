@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SharedStructures.Dtos.Employee;
 using Uzdrowisko.DesktopUI.Models;
+using Uzdrowisko.DesktopUI.Services;
 using Uzdrowisko.DesktopUI.Services.Abstractions;
 
 namespace Uzdrowisko.DesktopUI.ViewModels;
@@ -18,8 +19,8 @@ public partial class UpdateEmployeeViewModel : ViewModelBase
     private readonly Action _goBack;
     private readonly int _employeeId; 
 
-    public IReadOnlyList<string> Roles { get; } = new[] { "Lekarz", "Fizjoterapeuta", "Sekretarka", "Admin" };
-
+    
+    public ObservableCollection<RoleItem> Roles { get; } = new();
     [ObservableProperty] private string _errorMessage = string.Empty;
     [ObservableProperty] private string _successMessage = string.Empty;
 
@@ -31,26 +32,48 @@ public partial class UpdateEmployeeViewModel : ViewModelBase
     [ObservableProperty] private string _address = string.Empty;
     [ObservableProperty] private string _city = string.Empty;
     [ObservableProperty] private string _postalCode = string.Empty;
-    [ObservableProperty] private string? _selectedRole;
     [ObservableProperty] private bool _isDialogVisible;
-    public List<RoleItem> SelectedRoles { get; } = new();
+    
+    private readonly IRoleService _roleService;
+    public ObservableCollection<RoleItem> SelectedRoles { get; } = new();
     
     private CancellationTokenSource? _cts;
-    public UpdateEmployeeViewModel(EmployeeItem employeeToEdit, IEmployeeService employeeService, Action goBack)
+    public UpdateEmployeeViewModel(EmployeeItem employeeToEdit, IEmployeeService employeeService,IRoleService roleService, Action goBack)
     {
         _employeeService = employeeService;
+        _roleService = roleService;
         _goBack = goBack;
         _employeeId = employeeToEdit.Id;
         Name = employeeToEdit.Name;
         Surname = employeeToEdit.Surname;
         Email = employeeToEdit.Email;
         PhoneNumber = employeeToEdit.PhoneNumber;
-        SelectedRoles =  employeeToEdit.Roles;
+        foreach (var r in employeeToEdit.Roles)
+            SelectedRoles.Add(r);
         Address = employeeToEdit.Address;
         City = employeeToEdit.City;
         PostalCode = employeeToEdit.PostalCode;
+        _ = LoadRolesAsync();
     }
 
+    [RelayCommand]
+    public void RemoveSelectedRoleCommand(RoleItem roleItem)
+    {
+        SelectedRoles.Remove(roleItem);
+    }
+
+    private async Task LoadRolesAsync()
+    {
+        var roles = await _roleService.GetAllRolesItemsAsync();
+        Roles.Clear();
+        foreach (RoleItem r in roles) Roles.Add(r);
+    }
+    [RelayCommand]
+    public void CloseDialog()
+    {
+        IsDialogVisible = false;
+        GoBack();
+    }
     [RelayCommand]
     public async Task UpdateAction()
     {
@@ -65,29 +88,38 @@ public partial class UpdateEmployeeViewModel : ViewModelBase
         {
             parsedDate = dt;
         }
-        var dto = new UpdateEmployeeDto
-        {
-            Name = Name,
-            Surname = Surname,
-            Email = Email,
-            PhoneNumber = PhoneNumber,
-            DateOfBirth = parsedDate,
-            RoleIds = selectedRoleIds,
-            Address = null,
-            City = null,
-            PostalCode = null,
-        };
 
-        try
+        
+        if (Name != string.Empty && Surname != string.Empty && Email != string.Empty)
         {
-            await _employeeService.UpdateEmployeeItemAsync(_employeeId, dto,ct);
-            
-            SuccessMessage = "Dane pracownika zostały pomyślnie zaktualizowane!";
-            IsDialogVisible = true;
+            var dto = new UpdateEmployeeDto
+            {
+                Name = Name,
+                Surname = Surname,
+                Email = Email,
+                PhoneNumber = PhoneNumber,
+                DateOfBirth = parsedDate,
+                RoleIds = selectedRoleIds,
+                Address = Address,
+                City = City,
+                PostalCode = PostalCode,
+            };
+
+            try
+            {
+                await _employeeService.UpdateEmployeeItemAsync(_employeeId, dto, ct);
+
+                SuccessMessage = "Dane pracownika zostały pomyślnie zaktualizowane!";
+                IsDialogVisible = true;
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
+            }
         }
-        catch (Exception ex)
+        else
         {
-            ErrorMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
+            ErrorMessage = "Uzupełnij brakujące dane";
         }
     }
 

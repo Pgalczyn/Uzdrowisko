@@ -138,6 +138,7 @@ public partial class AdminViewModel : ViewModelBase
             (selectedEmployee) => _navigateTo(new UpdateEmployeeViewModel(
                 selectedEmployee,
                 _employeeService, 
+                _roleService,
                 () => OpenEmployeeView()
             ))
         ));
