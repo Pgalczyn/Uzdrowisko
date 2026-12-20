@@ -4,15 +4,13 @@ using Algorithm.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.JsonWebTokens;
+using QuestPDF.Fluent;
 using SharedStructures.Dtos.Appointment;
 using SharedStructures.Dtos.Flood;
-using SharedStructures.Dtos.PrescribedTreatments;
-using SharedStructures.Dtos.Treatment;
+using Uzdrowisko.API.PDF_Generation;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
-using SharedStructures.Dtos.PrescribedTreatments;
-using SharedStructures.Dtos.Transaction;
+
 
 namespace Uzdrowisko.API.Controllers;
 
@@ -139,6 +137,73 @@ public class AppointmentController : ControllerBase
         }
         return Ok(appointment);
 
+    }
+
+
+    [HttpGet("{patientId:int}")]
+    public async Task<ActionResult<List<AppointmentResponseDto>>> GeneratePdfByPatientId(int patientId)
+    {
+        var appointments = await _dbContext.Appointments
+            .Where(a => 
+                        a.Date >= a.Schedule.Stay.DateFrom 
+                        && a.Date <= a.Schedule.Stay.DateTo
+                        && a.Schedule.Stay.PatientId == patientId
+                        && a.Schedule.Stay.Active == true)
+            .Select(a => new AppointmentResponseDto
+            {
+                Id = a.Id,
+                ScheduleId = a.ScheduleId,
+                TreatmentId = a.TreatmentId,
+                TreatmentName = a.Treatment.Name,
+                TreatmentDurationMinutes = a.Treatment.DurationMinutes,
+                PatientId = a.Schedule.Stay.PatientId,
+                PatientFullName = a.Schedule.Stay.Patient.Name + " " + a.Schedule.Stay.Patient.Surname,
+                EmployeeId = a.EmployeeId,
+                EmployeeFullName = a.Employee != null ? (a.Employee.Name + " " + a.Employee.Surname) : string.Empty,
+                RoomId = a.RoomId,
+                RoomName = a.Room != null ? a.Room.Name : string.Empty,
+                RoomNumber = a.Room != null ? a.Room.Number : string.Empty,
+                Date = a.Date,
+                TimeFrom = a.TimeFrom,
+                TimeTo = a.TimeTo,
+                Status = a.Status,
+                Notes = a.Notes
+            })
+            .ToListAsync();
+        
+        var stay = await _dbContext.Stays
+            .Where(s => s.PatientId == patientId && s.Active == true)
+            .OrderByDescending(s => s.DateFrom)
+            .Select(s => new
+            {
+                s.Id,
+                s.DateFrom,
+                DateTo = s.DateTo.AddDays(-1),
+                PatientFullName = s.Patient.Name + " " + s.Patient.Surname
+            })
+            .FirstOrDefaultAsync();
+        
+        if (stay is null)
+            return NotFound("Brak aktywnego pobytu dla podanego pacjenta.");
+        
+        var pdfData = new PatientSchedulePdfData
+        {
+            StayId = stay.Id,
+            PatientFullName = stay.PatientFullName,
+            DateFrom = stay.DateFrom,
+            DateTo = stay.DateTo,
+            StartWorkMinutes = _scheduler.StartWorkHour,
+            EndWorkMinutes = _scheduler.EndWorkHour,
+            TimeBlockLengthMinutes = _scheduler.TimeBlockLength,
+            BufferTimeMinutes = _scheduler.BufferTime,
+            Appointments = appointments
+        };
+
+        var pdfBytes = new PatientScheduleDocument(pdfData).GeneratePdf();
+        var fileName = $"plan-zabiegow-{patientId}-{stay.DateFrom:yyyyMMdd}-{stay.DateTo:yyyyMMdd}.pdf";
+
+        return File(pdfBytes, "application/pdf", fileName);
+    
     }
 
     [HttpDelete("{id:int}")]
