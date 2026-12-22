@@ -11,6 +11,8 @@ public class RoomItem
     public string? Name { get; set; }
 
     public string? Location { get; set; }
+    public int? TreatmentId { get; set; }
+    public int? Capacity { get; set; }
 
     public bool Active { get; set; }
     
@@ -29,6 +31,8 @@ public class RoomItem
             Number = dto.Number,
             Name = dto.Name,
             Location = dto.Location,
+            TreatmentId =  dto.TreatmentId,
+            Capacity = dto.Capacity,
             Active = dto.Active
         };
     }

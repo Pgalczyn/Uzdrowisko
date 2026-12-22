@@ -52,7 +52,14 @@
                         FontWeight="SemiBold"
                         Foreground="#FFFFFF"
                         Classes="adminCardButton" />
-
+                <Button Content="Zarządzaj pokojami"
+                        Command="{Binding OpenEditRoomsViewCommand}"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        FontSize="22"
+                        FontWeight="SemiBold"
+                        Foreground="#FFFFFF"
+                        Classes="adminCardButton" />
             </StackPanel>
 
             <StackPanel Grid.Column="0" Grid.Row="2" Spacing="15" Margin="0,0,25,0" VerticalAlignment="Top"

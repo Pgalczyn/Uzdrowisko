@@ -51,6 +51,7 @@ public partial class AdminViewModel : ViewModelBase
     [ObservableProperty] private DateTime _selectedDay = DateTime.Today;
     [ObservableProperty] private string _weekRangeText = "";
     [ObservableProperty] private bool _isEmpty;
+    private IRoomService _roomService;
 
     public AdminViewModel(
         IPatientService patientService, 
@@ -63,6 +64,7 @@ public partial class AdminViewModel : ViewModelBase
         IPrescribedTreatmentService prescribedTreatmentService,
         IFloodService floodService,
         IRoleService roleService,
+        IRoomService roomService,
         Action<ViewModelBase> navigateTo)
     {
         _patientService = patientService;
@@ -76,6 +78,7 @@ public partial class AdminViewModel : ViewModelBase
         _floodService = floodService;
         _roleService = roleService;
         _navigateTo = navigateTo;
+        _roomService = roomService;
         isConfirmDialogVisible = false;
         isEmergencyDialogVisible = false;
         BuildWeek();
@@ -151,6 +154,24 @@ public partial class AdminViewModel : ViewModelBase
             _treatmentService,
             _navigateTo,
 
+            () => _navigateTo(this)
+
+        ));
+    }
+    [RelayCommand]
+    private void OpenEditRoomsView()
+    {
+        _navigateTo(new RoomsViewModel(
+            _roomService,
+            () => _navigateTo(new AddRoomViewModel(
+                _roomService,
+                () => OpenEditRoomsView() 
+            )),
+            (selectedRoom) => _navigateTo(new EditRoomViewModel(
+                    selectedRoom,
+                    _roomService,
+                    () => OpenEditRoomsView()
+                )),
             () => _navigateTo(this)
 
         ));

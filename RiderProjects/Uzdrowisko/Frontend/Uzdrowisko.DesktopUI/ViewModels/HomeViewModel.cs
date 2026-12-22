@@ -25,8 +25,9 @@ public partial class HomeViewModel : ViewModelBase
     private ITransactionsService _transactionsService;
     private readonly IFloodService _floodService;
     private IRoleService _roleService;
+    private IRoomService _roomService;
 
-    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService, IPrescribedTreatmentService prescribedTreatmentService, ITransactionsService transactionsService, IFloodService floodService,IRoleService roleService)
+    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService, IPrescribedTreatmentService prescribedTreatmentService, ITransactionsService transactionsService, IFloodService floodService,IRoleService roleService, IRoomService roomService)
     {
         _logout = logout;
         _appointmentService = appointmentService;
@@ -41,6 +42,7 @@ public partial class HomeViewModel : ViewModelBase
         _transactionsService = transactionsService;
         _floodService= floodService;
         _roleService = roleService;
+        _roomService = roomService;
         CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,_treatmentService,_genScheduleService,targetViewModel => CurrentSubPage = targetViewModel);
     }
 
@@ -88,6 +90,7 @@ public partial class HomeViewModel : ViewModelBase
             _prescribedTreatmentService,
             _floodService,
             _roleService,
+            _roomService,
             targetViewModel => CurrentSubPage = targetViewModel
         );
     }

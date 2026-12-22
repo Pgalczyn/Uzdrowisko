@@ -1,0 +1,120 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Uzdrowisko.DesktopUI.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Uzdrowisko.Views.AddRoomView"
+             x:DataType="vm:AddRoomViewModel">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Grid RowSpacing="15" RowDefinitions="Auto, *" Margin="30" HorizontalAlignment="Stretch">
+        <Button
+            CornerRadius="12" 
+            Background="#34523F" 
+            HorizontalContentAlignment="Left"
+            Foreground="White"
+            Content="Wyjdź"
+            Command="{Binding GoBackCommand}"></Button>
+        <TextBlock Text="Wprowadź dane gabinetu" 
+                   Classes="pageHeader"
+                   HorizontalAlignment="Center"
+                   Grid.Row="0"
+                   Margin="0,0,0,10"/>
+        <Grid Grid.Row = "1" ColumnDefinitions="*,400">
+        <StackPanel  
+                     VerticalAlignment="Top" 
+                     HorizontalAlignment="Stretch"
+                     MaxWidth="600"
+                     Spacing="12">
+                    
+                    <StackPanel.Resources>
+                        <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#99D0DDD5" />
+                        <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#CCD0DDD5" />
+                        <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#CCD0DDD5" />
+                        <SolidColorBrush x:Key="TextControlBackground" Color="#4018261E" />
+                        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#5518261E" />
+                        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#5018261E" />
+
+                        <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFFFFF" />
+                        <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFFF" />
+                    </StackPanel.Resources>
+                    
+
+            
+                    
+                    
+
+                    
+                    <TextBox Classes="formElement"
+                             Watermark="Nazwa pokoju" 
+                             Text="{Binding Name}"
+                             VerticalContentAlignment="Center" />
+                    <TextBox Classes="formElement"
+                             Watermark="Numer pokoju" 
+                             Text="{Binding Number}"
+                             VerticalContentAlignment="Center" />
+                    <TextBox Classes="formElement"
+                             Watermark="Lokalizacja" 
+                             Text="{Binding Location}"
+                             VerticalContentAlignment="Center" />
+                    <TextBox Classes="formElement"
+                             Watermark="Pojemność" 
+                             Text="{Binding Capacity}"
+                             VerticalContentAlignment="Center" />
+
+                    <Button Content="Dodaj pokój" 
+                            Command="{Binding AddRoomActionCommand}" 
+                            Height="46" 
+                            CornerRadius="12" 
+                            Background="#34523F" 
+                            Foreground="#FFFFFF"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Stretch" 
+                            HorizontalContentAlignment="Center" 
+                            VerticalContentAlignment="Center"
+                            FontSize="15" 
+                            Margin="0,8,0,0" 
+                            Cursor="Hand"/>
+                    <TextBlock Text="{Binding ErrorMessage}" 
+                               Foreground="#FFB4A2"
+                               FontWeight="Bold"
+                               FontSize="12"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+
+                    
+                </StackPanel>
+            </Grid>
+        <Grid Grid.RowSpan="2" IsVisible="{Binding IsDialogVisible}"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+            <Border Background="#34523F" 
+                    CornerRadius="15"
+                    Padding="25"
+                    Width="500"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel Spacing = "15" HorizontalAlignment="Center">
+                    <TextBlock Text="Pokój został dodany"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"></TextBlock>
+                    <Button Content="Zamknij okno"
+                            Command="{Binding CloseDialogCommand}"
+                            Height="46" 
+                            CornerRadius="12" 
+                            Background="#223B2A"
+                            Foreground="#FFFFFF"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Stretch" 
+                            HorizontalContentAlignment="Center" 
+                            VerticalContentAlignment="Center"
+                            FontSize="15" 
+                            Margin="0,8,0,0" 
+                            Cursor="Hand"/>
+                </StackPanel>
+                </Border>
+                    </Grid>
+        </Grid>
+        </ScrollViewer>
+</UserControl>

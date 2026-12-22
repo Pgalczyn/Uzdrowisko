@@ -112,6 +112,18 @@
         <DependentUpon>UpdateUserView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Views\Admin\RoomsView.axaml.cs">
+        <DependentUpon>EditRoomsView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Views\Admin\AddRoomView.axaml.cs">
+        <DependentUpon>AddRoomView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Views\Admin\EditRoomView.axaml.cs">
+        <DependentUpon>EditRoomView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>
