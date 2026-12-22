@@ -9,6 +9,9 @@ using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities.Abstractions;
 using Uzdrowisko.Infrastructure.DataBase.Services;
 using Algorithm; 
+using QuestPDF.Infrastructure;
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 

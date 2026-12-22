@@ -62,7 +62,7 @@ public class GenScheduleController: ControllerBase
         }
 
         var fromDate = stay.DateFrom;
-        var toDate = stay.DateTo;
+        var toDate = stay.DateTo.AddDays(-1);
 
         var appointments = await _dbContext.Appointments
             .Include(a => a.Schedule)
@@ -207,7 +207,7 @@ public class GenScheduleController: ControllerBase
             patientSchedule,
             treatment,
             date,
-            date.AddDays(1)
+            date.AddDays(-1)
         );
         var patientBusy = appointments
             .Where(a => a.Schedule.Stay.PatientId == patientId)
