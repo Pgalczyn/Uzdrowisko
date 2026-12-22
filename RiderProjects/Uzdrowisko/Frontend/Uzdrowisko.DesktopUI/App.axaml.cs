@@ -76,6 +76,7 @@ public partial class App : Application
         services.AddTransient<ITransactionsService, TransactionService>();
         services.AddTransient<IFloodService, FloodService>();
         services.AddTransient<IRoleService, RoleService>();
+        services.AddTransient<IGenPdfSchedule, GenPdfScheduleService>();
         services.AddTransient<MainViewModel>();
         services.AddTransient<HomeViewModel>();
 

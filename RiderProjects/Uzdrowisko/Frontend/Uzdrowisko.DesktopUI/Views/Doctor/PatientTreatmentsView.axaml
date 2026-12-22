@@ -14,8 +14,21 @@
         <TextBlock Text="Zabiegi Pacjenta"
                    Classes="pageHeader"
                    Grid.ColumnSpan="2" />
+        <Button Grid.Column="1" Content="Wygeneruj plan w formacie PDF"
+                Command="{Binding GeneratePdfScheduleForPatientCommand}"
+                Height="40"
+                CornerRadius="8"
+                Background="#223B2A"
+                Foreground="#FFFFFF"
+                FontWeight="SemiBold"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                FontSize="14"
+                Margin="0,8,0,0"
+                Cursor="Hand" />
 
-        <Border Grid.Row="1" Grid.Column="0"
+        <Border Grid.Row="1" Grid.ColumnSpan="2"
                 Classes="glassCard"
                 Padding="24">
             <Grid RowDefinitions="Auto,*">

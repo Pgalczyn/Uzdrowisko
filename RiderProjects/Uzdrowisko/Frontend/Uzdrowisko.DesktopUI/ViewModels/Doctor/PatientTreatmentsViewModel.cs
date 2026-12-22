@@ -29,6 +29,8 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
     [ObservableProperty] private AppointmentItem? _selectedTime;
     private readonly Action _goBack;
     private readonly IPrescribedTreatmentService _prescribedTreatmentService;
+    
+    private readonly IGenPdfSchedule _pdfService;
 
     public ObservableCollection<AppointmentItem> AllTreatments { get; } = new();
     public ObservableCollection<AppointmentItem> AvailableTimes { get; } = new();
@@ -39,6 +41,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         IGenSchedule genScheduleService,
         Action<ViewModelBase> navigateTo,
         IPrescribedTreatmentService prescribedTreatmentService,
+        IGenPdfSchedule pdfService,
         PatientItem? selectedPatient = null,
         Action? goBack = null)
     {
@@ -49,6 +52,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         _selectedPatient = selectedPatient;
         _goBack = goBack;
         _prescribedTreatmentService = prescribedTreatmentService;
+        _pdfService = pdfService;
         _ = LoadAllAsync();
     }
     [RelayCommand]
@@ -167,6 +171,25 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
     {
         IsPostponeDialogVisible = false;
         SelectedTime = null;
+    }
+    [RelayCommand]
+    public async void GeneratePdfScheduleForPatient()
+    {
+        
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        try
+        {
+            var patientId = _selectedPatient.Id;
+            var (isSuccess, errorMessage) = await _pdfService.GenPdfSchedule(patientId, ct);
+            Console.WriteLine(errorMessage);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = ex.Message;
+        }
     }
 
 

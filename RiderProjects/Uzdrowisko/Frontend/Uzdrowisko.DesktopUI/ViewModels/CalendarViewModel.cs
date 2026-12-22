@@ -15,6 +15,7 @@ namespace Uzdrowisko.DesktopUI.ViewModels;
 public partial class CalendarViewModel : ViewModelBase
 {
     private readonly IAppointmentService _service;
+    private readonly IGenPdfSchedule _pdfService;
     private CancellationTokenSource? _cts;
     
     private readonly Action<ViewModelBase> _navigateTo;
@@ -30,19 +31,24 @@ public partial class CalendarViewModel : ViewModelBase
     
     [ObservableProperty] private AppointmentItem? _selectedAppointment;
     [ObservableProperty] private AppointmentItem? _selectedTime;
+    
     private ITreatmentService _treatmentService;
     private IGenSchedule _genScheduleService;
+    [ObservableProperty] private bool _isPatient;
 
     public ObservableCollection<AppointmentItem> DayTreatments { get; } = new();
     public ObservableCollection<AppointmentItem> AvailableTimes { get; } = new();
 
-    public CalendarViewModel(IAppointmentService service,ITreatmentService treatmentService,IGenSchedule genScheduleService,Action<ViewModelBase> navigateTo)
+    public CalendarViewModel(IAppointmentService service,ITreatmentService treatmentService,IGenSchedule genScheduleService,IGenPdfSchedule pdfService,Action<ViewModelBase> navigateTo)
     {
         _service = service;
         _treatmentService = treatmentService;
         _genScheduleService = genScheduleService;
+        _pdfService = pdfService;
         _navigateTo = navigateTo;
         _ = LoadAsync(SelectedDate);
+        IsPatient = !UserSession.IsEmployee;
+
     }
 
     partial void OnSelectedDateChanged(DateTime? value) => _ = LoadAsync(value);
@@ -147,6 +153,24 @@ public partial class CalendarViewModel : ViewModelBase
         }
     }
 
+    [RelayCommand]
+    public async void GeneratePdfSchedule() // tylko dla pacjentów
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        try
+        {
+            var patientId = UserSession.UserId;
+            var (isSuccess, errorMessage) = await _pdfService.GenPdfSchedule(patientId, ct);
+            Console.WriteLine(errorMessage);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = ex.Message;
+        }
+    }
     
 
     [RelayCommand]
