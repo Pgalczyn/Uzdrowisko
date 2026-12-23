@@ -75,6 +75,12 @@
                             </ListBox.Styles>
                         </ListBox>
                     </ScrollViewer>
+                    <TextBlock Text="{Binding StatusMessage}"
+                               Foreground="#FF8A80"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               Margin="0,8,0,0"
+                               IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                     <Button Content="Zarezerwuj"
                             Command="{Binding BookAppointmentsCommand}"
                             Height="50"
@@ -123,7 +129,6 @@
                             <SolidColorBrush x:Key="CalendarViewSelectedPressedBorderBrush" Color="Transparent" />
                         </Calendar.Resources>
 
-
                         <Calendar.Styles>
                             <Style
                                 Selector="CalendarDayButton /template/ Border#Root, CalendarDayButton /template/ Border#Border">
@@ -143,93 +148,82 @@
                         </Calendar.Styles>
                     </Calendar>
                 </LayoutTransformControl>
-
             </Border>
             <Border Grid.Row="1"
                     Classes="glassCard"
                     Padding="24">
                 <ScrollViewer MaxHeight="400">
                     <ListBox ItemsSource="{Binding TreatmentTimesDisplay}"
-                             SelectedItem="{Binding SelectedTime}"
+                             SelectionMode="Single"
                              Background="Transparent">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:AppointmentGroup">
                                 <Border Classes="treatmentCard" Background="#25382D"
                                         CornerRadius="6" Padding="10,8" Margin="0,3">
-                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                        <RadioButton Grid.Column="0"
-                                                     VerticalAlignment="Top"
-                                                     IsHitTestVisible="False"
-                                                     IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}, Mode=OneWay}" />
-
-                                        <Expander Grid.Column="1" Background="#25382D" BorderThickness="0" HorizontalAlignment="Stretch">
-                                            <Expander.Header>
-                                                <TextBlock Text="{Binding TimeRange}"
-                                                           FontWeight="Bold" FontSize="14" Foreground="White" />
-                                            </Expander.Header>
-                                            <ListBox ItemsSource="{Binding Items}"
-                                                     SelectedItem="{Binding SelectedItem}"
-                                                     Background="#25382D"
-                                                     BorderThickness="0">
-                                                <ListBox.ItemTemplate>
-                                                    <DataTemplate x:DataType="models:AppointmentItem">
-                                                        <StackPanel Orientation="Horizontal" Spacing="16">
-                                                            <TextBlock Text="{Binding TimeRangeDisplay}"
-                                                                       FontWeight="Bold" Foreground="White" />
-                                                            <Border Background="#25FFFFFF" CornerRadius="8"
-                                                                    Padding="6,2">
-                                                                <TextBlock Text="{Binding DurationDisplay}"
-                                                                           FontSize="11" Foreground="#D0E3D7" />
-                                                            </Border>
-                                                            <TextBlock Text="Lekarz:" FontSize="12"
-                                                                       Foreground="{StaticResource SpaTextMuted}" />
-                                                            <TextBlock Text="{Binding EmployeeFullName}" FontSize="12"
-                                                                       Foreground="#E8F1EC" />
-                                                        </StackPanel>
-                                                    </DataTemplate>
-                                                </ListBox.ItemTemplate>
-                                            </ListBox>
-                                            <Expander.Styles>
-                                                <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
-                                                    <Setter Property="Background" Value="#34523F" />
-                                                    <Setter Property="Foreground" Value="White" />
-                                                </Style>
-                                                <Style Selector="Expander /template/ ToggleButton#ExpanderHeader Path#ExpandCollapseChevron">
-                                                    <Setter Property="Stroke" Value="White" />
-                                                </Style>
-                                                <Style Selector="Expander /template/ Border#ExpanderContent">
-                                                    <Setter Property="Background" Value="#1B2A21" />
-                                                    <Setter Property="BorderThickness" Value="0" />
-                                                </Style>
-                                                <Style Selector="ListBoxItem">
-                                                    <Setter Property="Padding" Value="8,6" />
-                                                    <Setter Property="CornerRadius" Value="6" />
-                                                </Style>
-                                                <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
-                                                    <Setter Property="Background" Value="#34523F" />
-                                                </Style>
-                                                <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
-                                                    <Setter Property="Background" Value="#81C784" />
-                                                </Style>
-                                                <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
-                                                    <Setter Property="Background" Value="#81C784" />
-                                                </Style>
-                                                <Style Selector="ListBoxItem /template/ ContentPresenter">
-                                                    <Setter Property="CornerRadius" Value="6" />
-                                                    <Setter Property="Background" Value="Transparent" />
-                                                </Style>
-                                            </Expander.Styles>
-                                        </Expander>
-                                    </Grid>
+                                    <Expander Background="#25382D" BorderThickness="0" HorizontalAlignment="Stretch">
+                                        <Expander.Header>
+                                            <TextBlock Text="{Binding TimeRange}"
+                                                       FontWeight="Bold" FontSize="14" Foreground="White" />
+                                        </Expander.Header>
+                                        <ListBox ItemsSource="{Binding Items}"
+                                                 SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                                                 Background="#25382D"
+                                                 BorderThickness="0">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate x:DataType="models:AppointmentItem">
+                                                    <StackPanel Orientation="Horizontal" Spacing="16">
+                                                        <TextBlock Text="{Binding TimeRangeDisplay}"
+                                                                   FontWeight="Bold" Foreground="White" />
+                                                        <Border Background="#25FFFFFF" CornerRadius="8"
+                                                                Padding="6,2">
+                                                            <TextBlock Text="{Binding DurationDisplay}"
+                                                                       FontSize="11" Foreground="#D0E3D7" />
+                                                        </Border>
+                                                        <TextBlock Text="Lekarz:" FontSize="12"
+                                                                   Foreground="{StaticResource SpaTextMuted}" />
+                                                        <TextBlock Text="{Binding EmployeeFullName}" FontSize="12"
+                                                                   Foreground="#E8F1EC" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                        <Expander.Styles>
+                                            <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
+                                                <Setter Property="Background" Value="#34523F" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </Style>
+                                            <Style Selector="Expander /template/ ToggleButton#ExpanderHeader Path#ExpandCollapseChevron">
+                                                <Setter Property="Stroke" Value="White" />
+                                            </Style>
+                                            <Style Selector="Expander /template/ Border#ExpanderContent">
+                                                <Setter Property="Background" Value="#1B2A21" />
+                                                <Setter Property="BorderThickness" Value="0" />
+                                            </Style>
+                                            <Style Selector="ListBoxItem">
+                                                <Setter Property="Padding" Value="8,6" />
+                                                <Setter Property="CornerRadius" Value="6" />
+                                            </Style>
+                                            <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                                                <Setter Property="Background" Value="#34523F" />
+                                            </Style>
+                                            <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                                                <Setter Property="Background" Value="#81C784" />
+                                            </Style>
+                                            <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
+                                                <Setter Property="Background" Value="#81C784" />
+                                            </Style>
+                                            <Style Selector="ListBoxItem /template/ ContentPresenter">
+                                                <Setter Property="CornerRadius" Value="6" />
+                                                <Setter Property="Background" Value="Transparent" />
+                                            </Style>
+                                        </Expander.Styles>
+                                    </Expander>
                                 </Border>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </ScrollViewer>
-
             </Border>
-
-
         </Grid>
         <Border Grid.ColumnSpan="2"
                 IsVisible="{Binding IsDialogVisible}"
@@ -252,10 +246,7 @@
                                FontWeight="SemiBold"
                                FontSize="10"
                                Foreground="White"
-                               HorizontalAlignment="Center">
-                    </TextBlock>
-
-
+                               HorizontalAlignment="Center" />
                     <Button Content="Wyjdź"
                             Command="{Binding CloseDialogCommand}"
                             Height="40"

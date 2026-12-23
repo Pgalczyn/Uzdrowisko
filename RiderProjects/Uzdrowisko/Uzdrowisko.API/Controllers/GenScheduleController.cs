@@ -162,7 +162,7 @@ public class GenScheduleController: ControllerBase
         }
     }
     [HttpGet("possible")]
-    // [Authorize(Roles = "Pacjent")] przy przekładaniu zabiegów pracownicy też mogą to wylistować
+    [Authorize(Roles = "Pacjent")]
     public async Task<IActionResult> GetPossibleAppointments(
         [FromQuery] int treatmentId,
         [FromQuery] DateOnly date)

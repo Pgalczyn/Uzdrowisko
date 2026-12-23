@@ -228,11 +228,11 @@
                         <TextBlock Text="{Binding SelectedAppointment.PatientFullName, StringFormat='Pacjent: {0}'}"
                                    Foreground="#D0E3D7" HorizontalAlignment="Center" />
                     </StackPanel>
-                    <Button Content="Przenieś zabieg"
+                    <Button Content="Odwołaj zabieg"
+                            Command="{Binding RemoveAppointmentCommand}"
+                            CommandParameter="{Binding SelectedAppointment}"
                             Height="40"
                             CornerRadius="8"
-                            Command="{Binding OpenPostponeDialogCommand}"
-                            CommandParameter="{Binding SelectedAppointment}"
                             Background="#223B2A"
                             Foreground="#FFFFFF"
                             FontWeight="SemiBold"
@@ -242,11 +242,13 @@
                             FontSize="14"
                             Margin="0,8,0,0"
                             Cursor="Hand" />
-                    <Button Content="Odwołaj zabieg"
-                            Command="{Binding RemoveAppointmentCommand}"
-                            CommandParameter="{Binding SelectedAppointment}"
+                    <!-- pacjenci mogą przenosić swoje zabiegi -->
+                    <Button Content="Przenieś zabieg" 
                             Height="40"
                             CornerRadius="8"
+                            Command="{Binding OpenPostponeDialogCommand}"
+                            CommandParameter="{Binding SelectedAppointment}"
+                            IsVisible="{Binding IsPatient}"
                             Background="#223B2A"
                             Foreground="#FFFFFF"
                             FontWeight="SemiBold"

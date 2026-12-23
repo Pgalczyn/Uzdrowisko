@@ -169,11 +169,13 @@ public partial class AdminViewModel : ViewModelBase
             _roomService,
             () => _navigateTo(new AddRoomViewModel(
                 _roomService,
+                _treatmentService,
                 () => OpenEditRoomsView() 
             )),
             (selectedRoom) => _navigateTo(new EditRoomViewModel(
                     selectedRoom,
                     _roomService,
+                    _treatmentService,
                     () => OpenEditRoomsView()
                 )),
             () => _navigateTo(this)

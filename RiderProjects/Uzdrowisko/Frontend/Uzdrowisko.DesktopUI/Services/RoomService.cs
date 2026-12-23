@@ -28,7 +28,9 @@ public class RoomService : IRoomService
             var dtos = await _httpClient.GetFromJsonAsync<List<RoomResponseDto>>($"api/Room", ct);
             if (dtos == null) return Array.Empty<RoomItem>();
             
-            return dtos.Select(RoomItem.FromDto).ToList();
+            return dtos.Select(RoomItem.FromDto)
+                .Where(r => r.Active)
+                .ToList();
         }
         catch (HttpRequestException)
         {

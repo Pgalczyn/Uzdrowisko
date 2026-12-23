@@ -18,7 +18,7 @@
         </Style>
     </UserControl.Styles>
     <Grid>
-        <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto, Auto,*" Margin="30">
+        <Grid RowDefinitions="Auto, Auto,*" Margin="30">
 
             <TextBlock Text="Panel Lekarza"
                        Classes="pageHeader"

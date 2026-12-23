@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
@@ -30,12 +31,17 @@ public partial class EditRoomViewModel : ViewModelBase
     [ObservableProperty] public int? _treatmentId;
     private string SuccessMessage;
     [ObservableProperty] private bool _IsDialogVisible;
+    private ITreatmentService _treatmentService;
+    
+    [ObservableProperty] public List<TreatmentItem> _availableTreatments;
+    [ObservableProperty] private TreatmentItem _selectedTreatment;
 
 
-    public EditRoomViewModel(RoomItem selectedRoom, IRoomService roomService, Action goBack)
+    public EditRoomViewModel(RoomItem selectedRoom, IRoomService roomService, ITreatmentService treatmentService, Action goBack)
     {
         _selectedRoom = selectedRoom;
         _roomService = roomService;
+        _treatmentService = treatmentService;
         _goBack = goBack;
         _name = selectedRoom.Name;
         _location = selectedRoom.Location;
@@ -44,6 +50,22 @@ public partial class EditRoomViewModel : ViewModelBase
         _treatmentId = selectedRoom.TreatmentId;
         _IsDialogVisible = false;
 
+        _ = LoadAvailableTreatmentsAsync();
+    }
+
+
+    public async Task LoadAvailableTreatmentsAsync()
+    {
+        try
+        {
+            SelectedTreatment = await _treatmentService.GetTreatmentItemAsync((int)TreatmentId);
+            var available = await _treatmentService.GetAllTreatmentsItemsAsync();
+            AvailableTreatments = available.ToList();
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Nie udało się załadować zabiegów!";
+        }
     }
 
 
@@ -75,10 +97,10 @@ public partial class EditRoomViewModel : ViewModelBase
             var dto = new UpdateRoomDto()
             {
                 Name = Name,
-                Capacity = _capacity,
-                Location = _location,
-                Number = _number,
-                TreatmentId = _treatmentId
+                Capacity = Capacity,
+                Location = Location,
+                Number = Number,
+                TreatmentId = TreatmentId
             };
 
             try

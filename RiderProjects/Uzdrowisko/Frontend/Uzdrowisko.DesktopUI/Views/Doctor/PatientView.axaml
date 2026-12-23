@@ -10,7 +10,7 @@
              x:Name="RootControl">
 
     <Grid>
-        <Grid RowDefinitions="Auto, *" HorizontalAlignment="Left" Margin="30">
+        <Grid RowDefinitions="Auto, *" HorizontalAlignment="Stretch" Margin="30">
             
             <TextBlock Text="Lista Pacjentów" 
                        Classes="pageHeader"/>

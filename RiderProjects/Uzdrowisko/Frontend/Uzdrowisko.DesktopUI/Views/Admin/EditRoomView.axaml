@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Uzdrowisko.DesktopUI.ViewModels"
+             xmlns:models="clr-namespace:Uzdrowisko.DesktopUI.Models"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Uzdrowisko.Views.EditRoomView"
              x:DataType="vm:EditRoomViewModel">
@@ -61,6 +62,16 @@
                              Watermark="Pojemność" 
                              Text="{Binding Capacity}"
                              VerticalContentAlignment="Center" />
+                    <ComboBox ItemsSource="{Binding AvailableTreatments}"
+                              SelectedItem="{Binding SelectedTreatment, Mode=TwoWay}"
+                              PlaceholderText="Zabieg"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:TreatmentItem">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
 
                     <Button Content="Dodaj pokój" 
                             Command="{Binding SaveChangesCommand}" 
