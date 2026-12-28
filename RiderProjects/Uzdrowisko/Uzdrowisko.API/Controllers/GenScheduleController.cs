@@ -207,7 +207,7 @@ public class GenScheduleController: ControllerBase
             patientSchedule,
             treatment,
             date,
-            date.AddDays(-1)
+            date
         );
         var patientBusy = appointments
             .Where(a => a.Schedule.Stay.PatientId == patientId)

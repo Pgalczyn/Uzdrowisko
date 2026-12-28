@@ -223,7 +223,7 @@ public class AppointmentController : ControllerBase
         return NoContent();
     }
     [HttpGet("private/{id}")]
-    [Authorize(Roles = "Pacjent")]
+    // [Authorize(Roles = "Pacjent")]
     public async Task<ActionResult<List<AppointmentResponseDto>>> GetAllPrivateAppointmentById(int id)
     {
         var treatmentIds = await _dbContext.Transactions

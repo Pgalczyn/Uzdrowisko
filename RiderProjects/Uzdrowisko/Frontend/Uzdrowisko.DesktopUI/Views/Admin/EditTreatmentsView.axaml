@@ -9,7 +9,7 @@
              x:DataType="vm:EditTreatmentsViewModel"
              x:Name="RootControl">
 
-    <Grid RowSpacing="20" RowDefinitions="Auto,*" ColumnDefinitions="*, 340" ColumnSpacing="24">
+    <Grid RowSpacing="20" RowDefinitions="Auto,*" HorizontalAlignment="Stretch">
 
         <TextBlock Text="Lista zabiegów"
                    Classes="pageHeader"

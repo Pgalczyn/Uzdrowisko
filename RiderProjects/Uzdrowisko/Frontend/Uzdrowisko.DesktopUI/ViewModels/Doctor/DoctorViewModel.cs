@@ -87,6 +87,7 @@ public partial class DoctorViewModel : ViewModelBase
                 _appointmentService,
                 _treatmentService,
                 _genScheduleService,
+                _stayService,
                 _navigateTo,
                 _prescribedTreatmentService, 
                 _pdfService,

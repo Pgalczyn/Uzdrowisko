@@ -50,40 +50,46 @@ public partial class ChangePasswordViewModel : ViewModelBase
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
-        var _newPasswordDto = new ChangePasswordDto { UserId = _userId, NewPassword = _newPassword};
-        
-        try
+        var newPasswordDto = new ChangePasswordDto { UserId = _userId, NewPassword = NewPassword};
+        if (NewPassword.Equals(NewPasswordRepeated))
         {
-            if (_isPatient)
+            try
             {
-                var result = await _patientService.ChangePasswordItemAsync(_userId, _newPasswordDto, ct);
-                if (result == null)
+                if (_isPatient)
                 {
-                    StatusMessage = "Hasło zostało zmienione!";
+                    var result = await _patientService.ChangePasswordItemAsync(_userId, newPasswordDto, ct);
+                    if (result == null)
+                    {
+                        StatusMessage = "Hasło zostało zmienione!";
+                    }
+                    else
+                    {
+                        StatusMessage = result;
+                    }
                 }
                 else
                 {
-                    StatusMessage = result;
+                    var result = await _employeeService.ChangePasswordItemAsync(_userId, newPasswordDto, ct);
+                    if (result == null)
+                    {
+                        StatusMessage = "Hasło zostało zmienione!";
+                    }
+                    else
+                    {
+                        StatusMessage = result;
+                    }
                 }
+
+
             }
-            else
+            catch (Exception)
             {
-                var result = await _employeeService.ChangePasswordItemAsync(_userId, _newPasswordDto, ct);
-                if (result == null)
-                {
-                    StatusMessage = "Hasło zostało zmienione!";
-                }
-                else
-                {
-                    StatusMessage = result;
-                }
+                StatusMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
             }
-
-
         }
-        catch (Exception)
+        else
         {
-            StatusMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
+            StatusMessage = "Hasła się nie zgadzają.";
         }
     }
     

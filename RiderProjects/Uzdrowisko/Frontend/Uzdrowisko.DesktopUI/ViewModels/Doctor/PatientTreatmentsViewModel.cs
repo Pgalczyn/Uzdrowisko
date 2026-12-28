@@ -17,7 +17,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
     private readonly ITreatmentService _treatmentService;
     private readonly IGenSchedule _genScheduleService;
     private readonly Action<ViewModelBase> _navigateTo;
-    private readonly PatientItem? _selectedPatient;
+    [ObservableProperty] private PatientItem? _selectedPatient;
     private CancellationTokenSource? _cts;
 
     [ObservableProperty] private bool _isLoading;
@@ -31,6 +31,8 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
     private readonly IPrescribedTreatmentService _prescribedTreatmentService;
     
     private readonly IGenPdfSchedule _pdfService;
+    private readonly IStayService _stayService;
+    [ObservableProperty] private bool _isMessageDialogVisible;
 
     public ObservableCollection<AppointmentItem> AllTreatments { get; } = new();
     public ObservableCollection<AppointmentItem> AvailableTimes { get; } = new();
@@ -39,6 +41,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         IAppointmentService service,
         ITreatmentService treatmentService,
         IGenSchedule genScheduleService,
+        IStayService stayService,
         Action<ViewModelBase> navigateTo,
         IPrescribedTreatmentService prescribedTreatmentService,
         IGenPdfSchedule pdfService,
@@ -48,11 +51,13 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         _service = service;
         _treatmentService = treatmentService;
         _genScheduleService = genScheduleService;
+        _stayService = stayService;
         _navigateTo = navigateTo;
         _selectedPatient = selectedPatient;
         _goBack = goBack;
         _prescribedTreatmentService = prescribedTreatmentService;
         _pdfService = pdfService;
+        _isMessageDialogVisible = false;
         _ = LoadAllAsync();
     }
     [RelayCommand]
@@ -130,19 +135,38 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void GoToGenerateSchedule()
+    public async void GoToGenerateSchedule()
     {
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
         var patient = _selectedPatient ?? new PatientItem { Id = UserSession.UserId };
-        _navigateTo(new GenerateScheduleViewModel(
-            _treatmentService,
-            _prescribedTreatmentService,
-            _genScheduleService,
-            patient,
-            () =>
-            {
-                _navigateTo(this);
-                _ = LoadAllAsync();
-            }));
+        var stay = await _stayService.GetStayByPatient(patient.Id, ct);
+        if (stay != null)
+        {
+            _navigateTo(new GenerateScheduleViewModel(
+                _treatmentService,
+                _prescribedTreatmentService,
+                _genScheduleService,
+                patient,
+                () =>
+                {
+                    _navigateTo(this);
+                    _ = LoadAllAsync();
+                }));
+        }
+        else
+        {
+            IsMessageDialogVisible = true;
+            StatusMessage = "Pacjent nie ma zaplanowanego pobytu!";
+        }
+       
+    }
+
+    [RelayCommand]
+    public void CloseMessageDialog()
+    {
+        IsMessageDialogVisible = false;
     }
 
     
@@ -184,7 +208,11 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         {
             var patientId = _selectedPatient.Id;
             var (isSuccess, errorMessage) = await _pdfService.GenPdfSchedule(patientId, ct);
-            Console.WriteLine(errorMessage);
+            if (!isSuccess)
+            {
+                StatusMessage = errorMessage;
+                IsMessageDialogVisible = true;
+            }
         }
         catch (Exception ex)
         {

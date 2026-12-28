@@ -18,6 +18,8 @@ public partial class UserViewModel : ViewModelBase
     private readonly Action _goBack;
     private readonly Action _goToRegister;
     private CancellationTokenSource? _cts;
+    
+    [ObservableProperty] private bool _isMessageDialogVisible;
 
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _isDialogVisible;
@@ -28,6 +30,7 @@ public partial class UserViewModel : ViewModelBase
     private List<PatientItem> _allPatients = new();
     
     private readonly IGenPdfSchedule _pdfService;
+    [ObservableProperty] private string? _statusMessage;
 
     partial void OnSearchTextChanged(string value) => FilterPatients();
 
@@ -62,7 +65,8 @@ public partial class UserViewModel : ViewModelBase
         _goToPendingPayments = goToPendingPayments;
         _pdfService = pdfService;
         _ = LoadAllUsersAsync();
-        
+        IsMessageDialogVisible = false;
+
     }
 
     [RelayCommand]
@@ -95,6 +99,11 @@ public partial class UserViewModel : ViewModelBase
             if (!ct.IsCancellationRequested) IsLoading = false;
         }
     }
+    [RelayCommand]
+    public void CloseMessageDialog()
+    {
+        IsMessageDialogVisible = false;
+    }
 
     [RelayCommand]
     public void OpenRemoveDialog(PatientItem patient)
@@ -121,6 +130,9 @@ public partial class UserViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            
+            IsMessageDialogVisible = true;
+            StatusMessage = "Błąd usuwania pacjenta";
             System.Diagnostics.Debug.WriteLine($"Błąd usuwania pacjenta: {ex.Message}");
         }
         finally
@@ -140,7 +152,11 @@ public partial class UserViewModel : ViewModelBase
         {
             var patientId = patientItem.Id;
             var (isSuccess, errorMessage) = await _pdfService.GenPdfSchedule(patientId, ct);
-            Console.WriteLine(errorMessage);
+            if (!isSuccess)
+            {
+                StatusMessage = errorMessage;
+                IsMessageDialogVisible = true;
+            }
         }
         catch (Exception ex)
         {
