@@ -55,28 +55,37 @@ public partial class CalendarViewModel : ViewModelBase
     [RelayCommand]
     public async Task RemoveAppointmentAsync()
     {
+        
         if (SelectedAppointment == null) return;
         
-        _cts?.Cancel();
-        _cts = new CancellationTokenSource();
-        var ct = _cts.Token;
-        
-        try
+        if (SelectedAppointment.Date <= DateOnly.FromDateTime(DateTime.Today))
         {
-            IsLoading = true;
-            await _service.DeleteAppointmentAsync(SelectedAppointment.Id, ct);
-            DayTreatments.Remove(SelectedAppointment);
-            IsEmpty = DayTreatments.Count == 0;
-            SelectedAppointment = null;
-            CloseDialog();
+            StatusMessage = "Zmiana rezerwacji jest możliwa na dzień przed terminem.";
+            return;
         }
-        catch (Exception ex)
+        else
         {
-            System.Diagnostics.Debug.WriteLine($"Błąd usuwania wizyty: {ex.Message}");
-        }
-        finally
-        {
-            IsLoading = false;
+            _cts?.Cancel();
+            _cts = new CancellationTokenSource();
+            var ct = _cts.Token;
+
+            try
+            {
+                IsLoading = true;
+                await _service.DeleteAppointmentAsync(SelectedAppointment.Id, ct);
+                DayTreatments.Remove(SelectedAppointment);
+                IsEmpty = DayTreatments.Count == 0;
+                SelectedAppointment = null;
+                CloseDialog();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Błąd usuwania wizyty: {ex.Message}");
+            }
+            finally
+            {
+                IsLoading = false;
+            }
         }
     }
 
@@ -130,11 +139,13 @@ public partial class CalendarViewModel : ViewModelBase
     {
         SelectedAppointment = appointmentItem;
         IsDialogVisible = true;
+        StatusMessage = string.Empty;
     }
     [RelayCommand]
     public void CloseDialog()
     {
         IsDialogVisible = false;
+        StatusMessage = string.Empty;
     }
     
     [RelayCommand]

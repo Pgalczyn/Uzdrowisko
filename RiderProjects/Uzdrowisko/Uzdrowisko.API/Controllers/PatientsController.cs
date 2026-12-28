@@ -187,17 +187,27 @@ public class PatientsController : ControllerBase
     }
     [Authorize]
     [HttpPatch("{id}/password")]
+    
     public async Task<IActionResult> ChangePassword(int id, [FromBody] ChangePasswordDto dto)
     {
         if (User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString() && !User.IsInRole("Admin"))
             return Forbid();
 
+        
         var patient = await _dbContext.Patients.FindAsync(id);
+        
         if (patient == null) return NotFound();
-
-        patient.PasswordHash = new PasswordHasher<Patient>().HashPassword(patient, dto.NewPassword);
-        await _dbContext.SaveChangesAsync();
-        return NoContent();
+        var isValid = _passwordService.VerifyHashedPassword(patient, dto.OldPassword);
+        if (isValid)
+        {
+            patient.PasswordHash = new PasswordHasher<Patient>().HashPassword(patient, dto.NewPassword);
+            await _dbContext.SaveChangesAsync();
+            return NoContent();
+        }
+        else
+        {
+            return Forbid();
+        }
     }
     
 }

@@ -160,65 +160,67 @@ public partial class ChooseAppointmentDateViewModel : ViewModelBase
         SelectedTime = null;
         TreatmentTimes.Clear();
         if (SelectedTreatment is null || SelectedDate is null) return;
-
-        _cts?.Cancel();
-        _cts?.Dispose();
-        _cts = new CancellationTokenSource();
-        var ct = _cts.Token;
-
-        try
+        if (SelectedDate > DateTime.Today)
         {
-            var treatmentId = SelectedTreatment.TreatmentId;
-            var dateOnly = DateOnly.FromDateTime(SelectedDate.Value);
-            var current = SelectedTreatment;
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = new CancellationTokenSource();
+            var ct = _cts.Token;
 
-            var available = await _genScheduleService.GetPossibleAppointmentsAsync(
-                treatmentId, dateOnly, ct);
-
-            if (ct.IsCancellationRequested) return;
-
-            var busy = SelectedPrescribedTreatments
-                .Where(t => t != current
-                            && t.ChosenAppointment is not null
-                            && t.ChosenDate?.Date == SelectedDate.Value.Date)
-                .Select(t => t.ChosenAppointment!)
-                .ToList();
-
-            var availableSlots = available
-                .Where(s => !busy.Any(b => s.TimeFrom < b.TimeTo && b.TimeFrom < s.TimeTo))
-                .ToList();
-
-            foreach (var slot in availableSlots)
+            try
             {
-                TreatmentTimes.Add(slot);
+                var treatmentId = SelectedTreatment.TreatmentId;
+                var dateOnly = DateOnly.FromDateTime(SelectedDate.Value);
+                var current = SelectedTreatment;
+
+                var available = await _genScheduleService.GetPossibleAppointmentsAsync(
+                    treatmentId, dateOnly, ct);
+
+                if (ct.IsCancellationRequested) return;
+
+                var busy = SelectedPrescribedTreatments
+                    .Where(t => t != current
+                                && t.ChosenAppointment is not null
+                                && t.ChosenDate?.Date == SelectedDate.Value.Date)
+                    .Select(t => t.ChosenAppointment!)
+                    .ToList();
+
+                var availableSlots = available
+                    .Where(s => !busy.Any(b => s.TimeFrom < b.TimeTo && b.TimeFrom < s.TimeTo))
+                    .ToList();
+
+                foreach (var slot in availableSlots)
+                {
+                    TreatmentTimes.Add(slot);
+                }
+
+                TreatmentTimesDisplay = TreatmentTimes
+                    .GroupBy(a => a.TimeRangeDisplay)
+                    .OrderBy(g => g.Key)
+                    .Select(g => new AppointmentGroup(
+                        g.Key,
+                        g.GroupBy(a => a.EmployeeFullName)
+                            .Select(d => d.First())
+                            .OrderBy(a => a.EmployeeFullName)
+                            .ToList(),
+                        item => SelectedTime = item))
+                    .ToList();
+
+                var chosen = current.ChosenAppointment;
+                if (chosen is not null && current.ChosenDate?.Date == SelectedDate.Value.Date)
+                {
+                    var match = TreatmentTimes.FirstOrDefault(t =>
+                        t.TimeRangeDisplay == chosen.TimeRangeDisplay && t.EmployeeFullName == chosen.EmployeeFullName);
+                    if (match is not null) SelectedTime = match;
+                }
             }
-
-            TreatmentTimesDisplay = TreatmentTimes
-                .GroupBy(a => a.TimeRangeDisplay)
-                .OrderBy(g => g.Key)
-                .Select(g => new AppointmentGroup(
-                    g.Key,
-                    g.GroupBy(a => a.EmployeeFullName)
-                        .Select(d => d.First())
-                        .OrderBy(a => a.EmployeeFullName)
-                        .ToList(),
-                    item => SelectedTime = item))
-                .ToList();
-
-            var chosen = current.ChosenAppointment;
-            if (chosen is not null && current.ChosenDate?.Date == SelectedDate.Value.Date)
+            catch (OperationCanceledException)
             {
-                var match = TreatmentTimes.FirstOrDefault(t =>
-                    t.TimeRangeDisplay == chosen.TimeRangeDisplay && t.EmployeeFullName == chosen.EmployeeFullName);
-                if (match is not null) SelectedTime = match;
             }
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Nie udało się pobrać terminów: {ex.Message}";
+            catch (Exception ex)
+            {
+                StatusMessage = $"Nie udało się pobrać terminów: {ex.Message}";
+            }
         }
     }
 

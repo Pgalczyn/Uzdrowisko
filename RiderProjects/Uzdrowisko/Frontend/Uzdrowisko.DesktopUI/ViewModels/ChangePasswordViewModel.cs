@@ -30,6 +30,8 @@ public partial class ChangePasswordViewModel : ViewModelBase
 
     private CancellationTokenSource? _cts;
     [ObservableProperty] private string _newPasswordRepeated;
+    [ObservableProperty] private string _oldPassword;
+    [ObservableProperty] public bool _isMessageDialogVisible;
 
     public ChangePasswordViewModel(
         IEmployeeService employeeService,
@@ -39,6 +41,7 @@ public partial class ChangePasswordViewModel : ViewModelBase
         _employeeService = employeeService;
         _userId = UserSession.UserId;
         _isPatient = !UserSession.IsEmployee;
+        _isMessageDialogVisible = false;
 
     }
 
@@ -50,7 +53,7 @@ public partial class ChangePasswordViewModel : ViewModelBase
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
-        var newPasswordDto = new ChangePasswordDto { UserId = _userId, NewPassword = NewPassword};
+        var newPasswordDto = new ChangePasswordDto { UserId = _userId,OldPassword = OldPassword,NewPassword = NewPassword};
         if (NewPassword.Equals(NewPasswordRepeated))
         {
             try
@@ -60,7 +63,8 @@ public partial class ChangePasswordViewModel : ViewModelBase
                     var result = await _patientService.ChangePasswordItemAsync(_userId, newPasswordDto, ct);
                     if (result == null)
                     {
-                        StatusMessage = "Hasło zostało zmienione!";
+                        IsMessageDialogVisible = true;
+                        StatusMessage = string.Empty;
                     }
                     else
                     {
@@ -72,7 +76,8 @@ public partial class ChangePasswordViewModel : ViewModelBase
                     var result = await _employeeService.ChangePasswordItemAsync(_userId, newPasswordDto, ct);
                     if (result == null)
                     {
-                        StatusMessage = "Hasło zostało zmienione!";
+                        IsMessageDialogVisible = true;
+                        StatusMessage = string.Empty;
                     }
                     else
                     {
@@ -97,5 +102,14 @@ public partial class ChangePasswordViewModel : ViewModelBase
     [RelayCommand]
     private void GoBack() => _goBack();
 
+    [RelayCommand]
+    public void CloseMessageDialog()
+    {
+        IsMessageDialogVisible = false;
+        OldPassword = string.Empty;
+        NewPassword = string.Empty;
+        NewPasswordRepeated = string.Empty;
+        
+    }
     
 }

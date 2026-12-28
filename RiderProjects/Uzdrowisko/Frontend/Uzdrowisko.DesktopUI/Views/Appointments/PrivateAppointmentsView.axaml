@@ -22,11 +22,11 @@
                                    FontWeight="SemiBold"
                                    Foreground="{StaticResource SpaTextMuted}"
                                    LetterSpacing="1" />
-                    <ScrollViewer Grid.Row="1"  Margin="0,80,0,0">
+                    <ScrollViewer Grid.Row="1"  Margin="0,20,0,0">
                         <StackPanel>
                             <TextBlock Text="Brak wykupionych prywatnych zabiegów."
                                        IsVisible="{Binding IsEmpty}"
-                                       Foreground="{StaticResource SpaTextMuted}"
+                                       Foreground="White"
                                        FontSize="14"
                                        HorizontalAlignment="Center"
                                        Margin="0,40,0,0" />
@@ -150,6 +150,13 @@
                                FontWeight="SemiBold"
                                Foreground="{StaticResource SpaTextMuted}"
                                LetterSpacing="1" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Text="Brak oczekujących płatności"
+                        Foreground="White"
+                        LetterSpacing="1"
+                        VerticalAlignment="Center"
+                        IsVisible="{Binding IsPaymentEmpty}"></TextBlock>
                     <ScrollViewer MaxHeight="400">
                     <ItemsControl ItemsSource="{Binding PendingTransactions}">
                                 <ItemsControl.ItemTemplate>
