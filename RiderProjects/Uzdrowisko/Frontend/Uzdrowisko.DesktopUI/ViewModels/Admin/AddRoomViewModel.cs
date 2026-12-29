@@ -86,7 +86,7 @@ public partial class AddRoomViewModel : ViewModelBase
         }
         else
         {
-            SuccessMessage = "Pokój został dodany.";
+            IsDialogVisible = true;
         }
     }
 
@@ -94,9 +94,10 @@ public partial class AddRoomViewModel : ViewModelBase
     public void CloseDialog()
     {
         IsDialogVisible = false;
-        _goBack.Invoke();
+        GoBack();
     }
 
     [RelayCommand]
     private void GoBack() => _goBack();
+    
 }

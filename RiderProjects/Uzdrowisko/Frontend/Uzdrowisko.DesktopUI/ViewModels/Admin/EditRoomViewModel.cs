@@ -106,8 +106,6 @@ public partial class EditRoomViewModel : ViewModelBase
             try
             {
                 await _roomService.UpdateRoomItemAsync(_selectedRoom.Id,dto, ct);
-
-                StatusMessage = "Informacje o pokoju zostały zaktualizowane!";
                 IsDialogVisible = true;
             }
             catch (Exception ex)
@@ -123,6 +121,13 @@ public partial class EditRoomViewModel : ViewModelBase
         {
             IsLoading = false;
         }
+    }
+    [RelayCommand]
+    public void CloseDialog()
+    {
+        IsDialogVisible = false;
+        StatusMessage = string.Empty;
+        GoBack();
     }
 
     

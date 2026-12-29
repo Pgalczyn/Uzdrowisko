@@ -66,6 +66,7 @@ public class RoomController : ControllerBase
             .Select(r => new RoomResponseDto
             {
                 Id = id,
+                Number = r.Number,
                 Name = r.Name,
                 Location = r.Location,
                 Capacity = r.Capacity,
@@ -91,6 +92,7 @@ public class RoomController : ControllerBase
             .Select(r => new RoomResponseDto
             {
                 Id = r.Id,
+                Number = r.Number,
                 Name = r.Name,
                 Location = r.Location,
                 Capacity = r.Capacity,
