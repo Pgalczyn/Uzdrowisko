@@ -55,7 +55,7 @@ public partial class DoctorViewModel : ViewModelBase
         BuildWeek();
         _ = LoadAsync(SelectedDay);
     }
-    
+
     [RelayCommand] 
     private void OpenPatientView()
     {

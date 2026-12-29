@@ -205,8 +205,7 @@
                                Foreground="White"
                                HorizontalAlignment="Center"/>
                     <TextBlock  Text = "Zapłać za zabiegi w recepcji"
-                                FontWeight="SemiBold"
-                                FontSize="10"
+                                FontSize="12"
                                 Foreground="White"
                                 IsVisible="{Binding IsOk}"
                                 HorizontalAlignment="Center"
@@ -217,7 +216,7 @@
                             Command="{Binding CloseDialogCommand}"
                             Height="40" 
                             CornerRadius="8" 
-                            Background="Transparent"
+                            Background="#34523F"
                             Foreground="#D0E3D7"
                             HorizontalAlignment="Stretch" 
                             HorizontalContentAlignment="Center" 

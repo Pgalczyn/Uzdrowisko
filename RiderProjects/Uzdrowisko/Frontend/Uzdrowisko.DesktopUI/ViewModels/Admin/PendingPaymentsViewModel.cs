@@ -77,7 +77,7 @@ public partial class PendingPaymentsViewModel : ViewModelBase
                 {
                     PendingTransactions.Add(item);
                     RemainingBalance += item.Price;
-                    Console.WriteLine(RemainingBalance);
+                    // Console.WriteLine(RemainingBalance);
                 }
             }
 
@@ -86,11 +86,11 @@ public partial class PendingPaymentsViewModel : ViewModelBase
                 foreach (var appointment in appointments)
                 {
                     PrivateTreatments.Add(appointment);
-                    Console.WriteLine(appointments);
+                    // Console.WriteLine(appointments);
                     
                 }
             }
-            Console.WriteLine(string.Join(", ", PendingTransactions));
+            // Console.WriteLine(string.Join(", ", PendingTransactions));
             IsEmpty = PendingTransactions.Count == 0;
         }
         catch (OperationCanceledException)

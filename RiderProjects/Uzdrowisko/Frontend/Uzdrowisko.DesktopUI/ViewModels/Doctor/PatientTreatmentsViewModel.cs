@@ -28,6 +28,7 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
     [ObservableProperty] private AppointmentItem? _selectedAppointment;
     [ObservableProperty] private AppointmentItem? _selectedTime;
     private readonly Action _goBack;
+    [ObservableProperty] private bool _isDoctor;
     private readonly IPrescribedTreatmentService _prescribedTreatmentService;
     
     private readonly IGenPdfSchedule _pdfService;
@@ -58,6 +59,8 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         _prescribedTreatmentService = prescribedTreatmentService;
         _pdfService = pdfService;
         _isMessageDialogVisible = false;
+        
+        _isDoctor = UserSession.IsDoctor;
         _ = LoadAllAsync();
     }
     [RelayCommand]
@@ -93,7 +96,6 @@ public partial class PatientTreatmentsViewModel : ViewModelBase
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
-
         try
         {
             IsLoading = true;

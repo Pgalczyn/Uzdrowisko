@@ -91,8 +91,6 @@ public partial class PrivateAppointmentsViewModel : ViewModelBase
                 foreach (var appointment in appointments)
                 {
                     PrivateTreatments.Add(appointment);
-                    Console.WriteLine(appointments);
-                    
                 }
             }
             Console.WriteLine(string.Join(", ", PendingTransactions));

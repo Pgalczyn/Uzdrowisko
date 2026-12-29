@@ -139,7 +139,7 @@
                             Command="{Binding CloseDialogCommand}"
                             Height="40" 
                             CornerRadius="8" 
-                            Background="Transparent"
+                            Background="#34523F"
                             Foreground="#D0E3D7"
                             HorizontalAlignment="Stretch" 
                             HorizontalContentAlignment="Center" 

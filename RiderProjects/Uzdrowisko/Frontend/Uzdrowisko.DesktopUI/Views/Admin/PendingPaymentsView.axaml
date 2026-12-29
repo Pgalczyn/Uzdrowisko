@@ -13,7 +13,7 @@
         <TextBlock Classes="pageHeader"
                    DockPanel.Dock="Top"
                    Text="Prywatne zabiegi" />
-        <StackPanel Orientation="Vertical">
+        <StackPanel Orientation="Vertical" Spacing="20">
         <Button
             CornerRadius="12" 
             Background="#34523F" 

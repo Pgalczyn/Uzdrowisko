@@ -227,12 +227,10 @@ public partial class ChangeAppointmentDateViewModel : ViewModelBase
                 if (!isSuccess)
                 {
                     StatusMessage = "Błąd podczas zmiany rezerwacji - nie można anulować poprzedniej wizyty.";
-                    Console.WriteLine("nie działaa");
                 }
                 else
                 {
                     StatusMessage = "Rezerwacja została zmieniona";
-                    Console.WriteLine("Zacznij działąć w końcu");
                     IsDialogVisible = true;
                 }
             }

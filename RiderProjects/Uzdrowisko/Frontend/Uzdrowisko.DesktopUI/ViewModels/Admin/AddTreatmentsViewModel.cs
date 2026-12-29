@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
@@ -36,6 +37,12 @@ public partial class AddTreatmentsViewModel : ViewModelBase
     [ObservableProperty] private int _newRequiredRoleId = 1;
     [ObservableProperty] private string _newFlag = "0_S_1";
     [ObservableProperty] private string _searchText = string.Empty;
+
+    [ObservableProperty] private ObservableCollection<RoleItem> _roles = new();
+
+    [ObservableProperty] private RoleItem _requiredRole;
+
+    private readonly IRoleService _roleService;
     // [ObservableProperty] private TreatmentItem? _selectedTreatment;
     
 
@@ -52,10 +59,12 @@ public partial class AddTreatmentsViewModel : ViewModelBase
 
     public AddTreatmentsViewModel(
         ITreatmentService treatmentService,
+        IRoleService roleService,
         Action<ViewModelBase> navigateTo,
         Action? goBack = null)
     {
         _treatmentService = treatmentService;
+        _roleService = roleService;
         _navigateTo = navigateTo;
         _goBack = goBack;
         _ = LoadAllAsync();
@@ -64,7 +73,7 @@ public partial class AddTreatmentsViewModel : ViewModelBase
     [RelayCommand]
     private void GoBack()
     {
-        _navigateTo(new EditTreatmentsViewModel(_treatmentService, _navigateTo, _goBack));
+        _navigateTo(new EditTreatmentsViewModel(_treatmentService,_roleService, _navigateTo, _goBack));
     }
 
     [RelayCommand]
@@ -77,18 +86,27 @@ public partial class AddTreatmentsViewModel : ViewModelBase
 
             var items = await _treatmentService.GetAllTreatmentsItemsAsync();
             AllTreatments.Clear();
-
             if (items != null)
             {
-                foreach (var t in items.OrderBy(t => t.Name))
+                foreach (var t in items.Where(t => t != null).OrderBy(t => t.Name ?? string.Empty))
                 {
                     AllTreatments.Add(t);
                 }
             }
 
+            var rolesItemsAsync = await _roleService.GetAllRolesItemsAsync();
+
+            Roles.Clear();
+            if (rolesItemsAsync != null)
+            {
+                foreach (var roleItem in rolesItemsAsync.Where(r => r != null))
+                {
+                    Roles.Add(roleItem);
+                }
+            }
+
             IsEmpty = AllTreatments.Count == 0;
             FilterTreatments();
-            
         }
         catch (Exception ex)
         {
@@ -99,14 +117,14 @@ public partial class AddTreatmentsViewModel : ViewModelBase
             IsLoading = false;
         }
     }
-
     
 
     [RelayCommand]
-    public void CloseAddDialog()
+    public void CloseDialog()
     {
-        IsAddDialogVisible = false;
-        IsAddDialogOff = true;
+        IsDialogVisible = false;
+        StatusMessage = string.Empty;
+        GoBack();
     }
     partial void OnSearchTextChanged(string value) => FilterTreatments();
 
@@ -164,8 +182,13 @@ public partial class AddTreatmentsViewModel : ViewModelBase
 
         int.TryParse(NewPrice, out var price);
         NewFlag = SelectedRules.Count > 0
-            ? string.Join(";", SelectedRules.Select(r => $"{r.RelationId}_S_{r.id}"))
+            ? string.Join("&", SelectedRules.Select(r => $"{r.RelationId}_S_{r.id}"))
             : string.Empty;
+        if (NewFlag.Length >= 50)
+        {
+            StatusMessage = "Zmniejsz liczbę zależności!";
+            return;
+        }
 
         try
         {
@@ -187,10 +210,8 @@ public partial class AddTreatmentsViewModel : ViewModelBase
             };
 
             await _treatmentService.CreateTreatmentItemAsync(newTreatment, ct);
-            StatusMessage = "Zabieg został dodany!";
-            await Task.Delay(1200);
-            _goBack?.Invoke();
-            
+            IsDialogVisible = true;
+
         }
         catch (Exception ex)
         {
@@ -202,6 +223,5 @@ public partial class AddTreatmentsViewModel : ViewModelBase
         }
     }
 
-    
     
 }

@@ -161,8 +161,6 @@ public class EmployeeService : IEmployeeService
             if (response.IsSuccessStatusCode) return null;
 
             var body = await response.Content.ReadAsStringAsync(ct);
-            Console.WriteLine("AAAAAAAHHH");
-            Console.WriteLine(body);
             return ValidationErrors.ExtractValidationErrors(body);
         }
         catch (HttpRequestException)

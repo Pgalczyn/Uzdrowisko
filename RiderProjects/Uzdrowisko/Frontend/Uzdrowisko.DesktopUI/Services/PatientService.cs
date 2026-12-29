@@ -127,7 +127,7 @@ public class PatientService : IPatientService
                 return null;
 
             var body = await response.Content.ReadAsStringAsync(ct);
-            Console.WriteLine($"{(int)response.StatusCode} {body}");
+            // Console.WriteLine($"{(int)response.StatusCode} {body}");
 
             return string.IsNullOrWhiteSpace(body)
                 ? $"Błąd serwera ({(int)response.StatusCode})."

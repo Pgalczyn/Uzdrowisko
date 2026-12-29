@@ -249,7 +249,6 @@ public class GenScheduleController: ControllerBase
     public async Task<IActionResult> BookSelectedAppointments( [FromBody] List<CreateAppointmentDto>? selectedAppointments)
     {
         var patientId = GetUserIdFromToken();
-        Console.WriteLine("AAA");
 
         if (selectedAppointments == null || !selectedAppointments.Any())
         {

@@ -156,6 +156,7 @@ public partial class AdminViewModel : ViewModelBase
     {
         _navigateTo(new EditTreatmentsViewModel(
             _treatmentService,
+            _roleService,
             _navigateTo,
 
             () => _navigateTo(this)
@@ -231,7 +232,7 @@ public partial class AdminViewModel : ViewModelBase
                 StatusMessage = "Rezerwowanie wybranych terminów...";
 
                 var isSuccess = await _floodService.RescheduleAppointmentsFlood(floodDto, ct);
-                Console.WriteLine(isSuccess);
+                // Console.WriteLine(isSuccess);
                 if (!isSuccess)
                 {
                     StatusMessage = $"Błąd podczas przenoszenia zabiegów.";
