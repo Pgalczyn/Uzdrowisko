@@ -20,7 +20,7 @@ public class RoomController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<RoomResponseDto>> Create([FromBody] CreateRoomDto dtoRoom)
     {
         var roomExists = await _dbContext.Rooms.AnyAsync(r => r.Number == dtoRoom.Number);
@@ -35,6 +35,8 @@ public class RoomController : ControllerBase
             Name = dtoRoom.Name,
             Location = dtoRoom.Location,
             Capacity = dtoRoom.Capacity,
+            TreatmentId = dtoRoom.TreatmentId,
+            Active = true
         };
         
         _dbContext.Rooms.Add(newRoom);
@@ -46,6 +48,8 @@ public class RoomController : ControllerBase
             Name = newRoom.Name,
             Location = newRoom.Location,
             Capacity = newRoom.Capacity,
+            TreatmentId = newRoom.TreatmentId,
+            Active = newRoom.Active
         };
         return CreatedAtAction(nameof(GetRoomById), new { id = newRoom.Id }, response);
 
@@ -53,6 +57,7 @@ public class RoomController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<RoomResponseDto>> GetRoomById(int id)
     {
         var room = await _dbContext.Rooms
@@ -64,6 +69,8 @@ public class RoomController : ControllerBase
                 Name = r.Name,
                 Location = r.Location,
                 Capacity = r.Capacity,
+                TreatmentId = r.TreatmentId,
+                Active = r.Active
             })
             .FirstOrDefaultAsync();
         
@@ -76,6 +83,7 @@ public class RoomController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<List<RoomResponseDto>>> GetAllRooms()
     {
         var room = await _dbContext.Rooms
@@ -86,6 +94,8 @@ public class RoomController : ControllerBase
                 Name = r.Name,
                 Location = r.Location,
                 Capacity = r.Capacity,
+                TreatmentId = r.TreatmentId,
+                Active = r.Active
             })
             .ToListAsync();
         
@@ -93,7 +103,7 @@ public class RoomController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> DeleteRoomById(int id)
     {
         var room = await _dbContext.Rooms.FindAsync(id);
@@ -110,6 +120,7 @@ public class RoomController : ControllerBase
     }
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> PatchRoom(int id, [FromBody] UpdateRoomDto dtoRoom)
     {
         var room = await _dbContext.Rooms.FirstOrDefaultAsync(r => r.Number == dtoRoom.Number);
@@ -141,6 +152,11 @@ public class RoomController : ControllerBase
         if (dtoRoom.Active != null)
         {
             room.Active =  dtoRoom.Active.Value;
+        }
+
+        if (dtoRoom.TreatmentId != null)
+        {
+            room.TreatmentId = dtoRoom.TreatmentId.Value;
         }
         
         await  _dbContext.SaveChangesAsync();

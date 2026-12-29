@@ -26,7 +26,6 @@ public class AppointmentResponseDto
     public string Status { get; set; } = string.Empty;
     public string? Notes { get; set; }
 
-    // Właściwości pomocnicze wyliczane na bieżąco dla widoków XAML
     public string TimeRangeDisplay => $"{TimeFrom:HH\\:mm} - {TimeTo:HH\\:mm}";
     public string LocationDisplay => RoomNumber != null ? $"Gabinet {RoomNumber}" : "Brak przypisanej sali";
     public string StaffDisplay => EmployeeFullName ?? "Do przydzielenia";

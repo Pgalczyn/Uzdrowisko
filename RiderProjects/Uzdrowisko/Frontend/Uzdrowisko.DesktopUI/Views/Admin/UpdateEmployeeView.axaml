@@ -3,11 +3,13 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Uzdrowisko.DesktopUI.ViewModels"
+             xmlns:models="clr-namespace:Uzdrowisko.DesktopUI.Models"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Uzdrowisko.Views.UpdateEmployeeView"
              x:DataType="vm:UpdateEmployeeViewModel">
     
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        
         <Grid RowSpacing="15" RowDefinitions="Auto, *" Margin="30" HorizontalAlignment="Stretch">
             <Button
                 CornerRadius="12" 
@@ -63,20 +65,78 @@
                              VerticalContentAlignment="Center" />
 
 
-                    <TextBox Classes="formElement"
-                             Watermark="Data urodzenia" 
-                             Text="{Binding DateOfBirth}"
-                             VerticalContentAlignment="Center" />
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Data urodzenia"
+                                   FontSize="12"
+                                   Foreground="#D0E3D7" />
+                        <CalendarDatePicker SelectedDate="{Binding DateOfBirth, Mode=TwoWay}"
+                                            HorizontalAlignment="Stretch"
+                                            Classes="formElement"/>
+                    </StackPanel>
 
                     <TextBox Classes="formElement"
                              Watermark="Numer telefonu" 
                              Text="{Binding PhoneNumber}"
                              VerticalContentAlignment="Center" />
 
-                    <TextBlock Text="Dane zostały zapisane"
-                               IsVisible="{Binding IsDialogVisible}"
-                               Foreground="Red"
-                               HorizontalAlignment="Center"></TextBlock>
+                    <TextBox Classes="formElement"
+                             Watermark="Adres" 
+                             Text="{Binding Address}"
+                             VerticalContentAlignment="Center" />
+
+                    <TextBox Classes="formElement"
+                             Watermark="Miasto" 
+                             Text="{Binding City}"
+                             VerticalContentAlignment="Center" />
+
+                    <TextBox Classes="formElement"
+                             Watermark="Kod pocztowy" 
+                             Text="{Binding PostalCode}"
+                             VerticalContentAlignment="Center" />
+                    <Button Content="Zmień role pracownika"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Background="#34523F" Foreground="White"
+                            CornerRadius="10" Padding="10,8">
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <ListBox ItemsSource="{Binding Roles}"
+                                         SelectionMode="Multiple,Toggle"
+                                         SelectedItems="{Binding SelectedRoles}"
+                                         MinWidth="260" MaxHeight="300">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:RoleItem">
+                                            <TextBlock Text="{Binding RoleName}" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    
+                    <ItemsControl ItemsSource="{Binding SelectedRoles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="models:RoleItem">
+                                
+                                <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="2,2">
+                                    <Grid ColumnDefinitions="*,*">
+                                        <TextBlock Text="{Binding RoleName}" Foreground="White" VerticalAlignment="Center" FontSize="12"
+                                                   FontWeight="SemiBold"/>
+                                        <Button Grid.Column="1" Content="x" Foreground="#FFB4A2" HorizontalAlignment="Right"
+                                                Command="{Binding $parent[UserControl].((vm:UpdateEmployeeViewModel)DataContext).RemoveSelectedRoleCommand}"
+                                                CommandParameter="{Binding}"  ></Button>
+                                            
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    
                     <Button Content="Uaktualnij dane Pracownika" 
                             Command="{Binding UpdateActionCommand}" 
                             Height="46" 
@@ -93,6 +153,35 @@
                     
                     
                 </StackPanel>
+            <Grid Grid.RowSpan="2" IsVisible="{Binding IsDialogVisible}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+                <Border Background="#34523F" 
+                        CornerRadius="15"
+                        Padding="25"
+                        Width="500"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center">
+                    <StackPanel Spacing = "15" HorizontalAlignment="Center">
+                        <TextBlock Text="Dane zostały zmienione"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"></TextBlock>
+                        <Button Content="Zamknij okno"
+                                Command="{Binding CloseDialogCommand}"
+                                Height="46" 
+                                CornerRadius="12" 
+                                Background="#223B2A"
+                                Foreground="#FFFFFF"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Stretch" 
+                                HorizontalContentAlignment="Center" 
+                                VerticalContentAlignment="Center"
+                                FontSize="15" 
+                                Margin="0,8,0,0" 
+                                Cursor="Hand"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
         </ScrollViewer>
 </UserControl>

@@ -1,6 +1,9 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SharedStructures.Dtos;
 using SharedStructures.Dtos.Patient;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
@@ -22,7 +25,7 @@ public class PatientsController : ControllerBase
         }
 
     [HttpPost("register")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    //[Authorize(Roles = "Pracownik SPA / Obsługa,Admin")]
     public async Task<ActionResult<PatientResponseDto>> Register([FromBody] CreatePatientDto dtoPatient)
     {
         var peselExists = await _dbContext.Patients.AnyAsync(p => p.Pesel == dtoPatient.Pesel);
@@ -74,6 +77,7 @@ public class PatientsController : ControllerBase
         return CreatedAtAction(nameof(GetPatientById), new { id = newPatient.Id }, responseDto);
     }
     [HttpGet]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz,Admin,Fizjoterapeuta")]
     public async Task<ActionResult<List<PatientResponseDto>>> GetAllPatients()
     {
         var patient = await _dbContext.Patients
@@ -94,6 +98,7 @@ public class PatientsController : ControllerBase
     
     
     [HttpGet("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<PatientResponseDto>> GetPatientById(int id)
     {
         var patient = await _dbContext.Patients
@@ -119,7 +124,7 @@ public class PatientsController : ControllerBase
     
     
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> DeletePatientById(int id)
     {
         var patient = await _dbContext.Patients.FindAsync(id);
@@ -136,47 +141,62 @@ public class PatientsController : ControllerBase
     }
 
     [HttpPatch("{id}")]
-    public async Task<IActionResult> PatchPatient(int id,[FromBody] UpdatePatientDto patchDto)
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+    public async Task<IActionResult> PatchPatient(int id, [FromBody] UpdatePatientDto patchDto)
     {
-        var patient = await _dbContext.Patients.FirstOrDefaultAsync(p => p.Id == id); 
+        var patient = await _dbContext.Patients.FirstOrDefaultAsync(p => p.Id == id);
         if (patient == null)
         {
-            return NotFound($"Pacjent o takim id {id} nie istnieje");
+            return NotFound($"Pacjent o id {id} nie istnieje.");
         }
-        
 
-        
-        if (patchDto.Name != null)
-            patient.Name = patchDto.Name;
+        if (!string.IsNullOrWhiteSpace(patchDto.Email))
+        {
+            var emailTaken =
+                await _dbContext.Patients.AnyAsync(p => p.Email == patchDto.Email && p.Id != id) ||
+                await _dbContext.Employees.AnyAsync(e => e.Email == patchDto.Email);
 
-        if (patchDto.Surname != null)
-            patient.Surname = patchDto.Surname;
+            if (emailTaken)
+            {
+                return Conflict($"Adres e-mail '{patchDto.Email}' jest już zajęty w systemie.");
+            }
+        }
 
-        if (patchDto.PhoneNumber != null)
-            patient.PhoneNumber = patchDto.PhoneNumber;
-
-        if (patchDto.Email != null)
-            patient.Email = patchDto.Email;
-
-        if (patchDto.Address != null)
-            patient.Address = patchDto.Address;
-
-        if (patchDto.City != null)
-            patient.City = patchDto.City;
-
-        if (patchDto.PostalCode != null)
-            patient.PostalCode = patchDto.PostalCode;
-
-        if (patchDto.DateOfBirth.HasValue)
-            patient.DateOfBirth = patchDto.DateOfBirth.Value;
-
-        if (patchDto.Active.HasValue)
-            patient.Active = patchDto.Active.Value;
-
+        patient.Name = patchDto.Name ?? patient.Name;
+        patient.Surname = patchDto.Surname ?? patient.Surname;
+        patient.PhoneNumber = patchDto.PhoneNumber ?? patient.PhoneNumber;
+        patient.Email = patchDto.Email ?? patient.Email;
+        patient.Address = patchDto.Address ?? patient.Address;
+        patient.City = patchDto.City ?? patient.City;
+        patient.PostalCode = patchDto.PostalCode ?? patient.PostalCode;
+        patient.DateOfBirth = patchDto.DateOfBirth ?? patient.DateOfBirth;
+        patient.Active = patchDto.Active ?? patient.Active;
         patient.UpdatedAt = DateTime.UtcNow;
 
         await _dbContext.SaveChangesAsync();
 
+        return Ok(new PatientResponseDto
+        {
+            Id = patient.Id,
+            Pesel = patient.Pesel,
+            Name = patient.Name,
+            Surname = patient.Surname,
+            PhoneNumber = patient.PhoneNumber,
+            CreatedAt = patient.CreatedAt
+        });
+    }
+    [Authorize]
+    [HttpPatch("{id}/password")]
+    public async Task<IActionResult> ChangePassword(int id, [FromBody] ChangePasswordDto dto)
+    {
+        if (User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString() && !User.IsInRole("Admin"))
+            return Forbid();
+
+        var patient = await _dbContext.Patients.FindAsync(id);
+        if (patient == null) return NotFound();
+
+        patient.PasswordHash = new PasswordHasher<Patient>().HashPassword(patient, dto.NewPassword);
+        await _dbContext.SaveChangesAsync();
         return NoContent();
     }
     

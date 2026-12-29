@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -21,10 +23,36 @@ public partial class EmployeeViewModel : ViewModelBase
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _isDialogVisible;
     [ObservableProperty] private EmployeeItem? _selectedEmployee;
+    [ObservableProperty] private string _searchText = string.Empty;
+    private List<EmployeeItem> _allEmployees = new();
+
+    partial void OnSearchTextChanged(string value)
+    {
+        FilterEmployees();
+    }
+
+    private void FilterEmployees()
+    {
+        var query = SearchText?.Trim();
+
+        IEnumerable<EmployeeItem> filtered = _allEmployees;
+
+        if (!string.IsNullOrEmpty(query))
+            filtered = _allEmployees.Where(e =>
+                (e.Name?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.Surname?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                $"{e.Name} {e.Surname}".Contains(query, StringComparison.OrdinalIgnoreCase));
+
+        EmployeeListItemDtos.Clear();
+        foreach (var e in filtered)
+            EmployeeListItemDtos.Add(e);
+    }
+
 
     public ObservableCollection<EmployeeItem> EmployeeListItemDtos { get; } = new();
 
-    public EmployeeViewModel(IEmployeeService service, Action goBack, Action goToRegister, Action<EmployeeItem> goToEdit)
+    public EmployeeViewModel(IEmployeeService service, Action goBack, Action goToRegister,
+        Action<EmployeeItem> goToEdit)
     {
         _employeeService = service;
         _goBack = goBack;
@@ -44,16 +72,16 @@ public partial class EmployeeViewModel : ViewModelBase
         {
             IsLoading = true;
             var items = await _employeeService.GetAllEmployeesAsync(ct);
+            _allEmployees = items?.ToList() ?? new List<EmployeeItem>();
+            FilterEmployees();;
             EmployeeListItemDtos.Clear();
             if (items != null)
-            {
                 foreach (var item in items)
-                {
                     EmployeeListItemDtos.Add(item);
-                }
-            }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException)
+        {
+        }
         finally
         {
             if (!ct.IsCancellationRequested) IsLoading = false;
@@ -66,22 +94,26 @@ public partial class EmployeeViewModel : ViewModelBase
         SelectedEmployee = employee;
         IsDialogVisible = true;
     }
+
     [RelayCommand]
-    private void GoToEdit(EmployeeItem employee) => _goToEdit(employee);
+    private void GoToEdit(EmployeeItem employee)
+    {
+        _goToEdit(employee);
+    }
 
     [RelayCommand]
     public async Task RemoveEmployeeAsync()
     {
         if (SelectedEmployee == null) return;
-        
+
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
-        
+
         try
         {
             IsLoading = true;
-            await _employeeService.DeleteEmployeeItemAsync(SelectedEmployee.Id, ct); 
+            await _employeeService.DeleteEmployeeItemAsync(SelectedEmployee.Id, ct);
             EmployeeListItemDtos.Remove(SelectedEmployee);
             CloseRemoveDialog();
         }
@@ -102,8 +134,14 @@ public partial class EmployeeViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void GoBack() => _goBack();
+    private void GoBack()
+    {
+        _goBack();
+    }
 
     [RelayCommand]
-    private void GoToRegister() => _goToRegister();
+    private void GoToRegister()
+    {
+        _goToRegister();
+    }
 }

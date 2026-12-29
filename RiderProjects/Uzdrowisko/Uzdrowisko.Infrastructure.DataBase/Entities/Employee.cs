@@ -23,11 +23,13 @@ public class Employee : IHasPassword
     public string? Address { get; set; }
     [MaxLength(20)]
     public string? City { get; set; }
-    [MaxLength(20)]
-    public required string Role { get; set; }
+
     [MaxLength(20)]
     public string? PostalCode { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
     public required bool Active { get; set; } = true;
+    
+    public ICollection<Roles> RolesCollection{ get; set; } = new List<Roles>();
+
 }

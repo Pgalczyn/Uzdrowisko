@@ -20,7 +20,7 @@ public class TreatmentController: ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<TreatmentResponseDto>> CreateTreatment(
         [FromBody] CreateTreatmentDto createTreatmentDto)
     {
@@ -36,7 +36,10 @@ public class TreatmentController: ControllerBase
             Name = createTreatmentDto.Name,
             Description = createTreatmentDto.Description,
             DurationMinutes = createTreatmentDto.DurationMinutes,
-            Type = createTreatmentDto.Type
+            Type = createTreatmentDto.Type,
+            Price = createTreatmentDto.Price,
+            RequiredRoleId = createTreatmentDto.RequiredRoleId,
+            Flag = createTreatmentDto.Flag
         };
         
         _dbContext.Treatments.Add(newTreatment);
@@ -47,7 +50,10 @@ public class TreatmentController: ControllerBase
             Id = newTreatment.Id,
             Name = newTreatment.Name,
             Description = newTreatment.Description,
-            Type = newTreatment.Type
+            Type = newTreatment.Type,
+            Price = newTreatment.Price,
+            RequiredRoleId = newTreatment.RequiredRoleId,
+            Flag = newTreatment.Flag
         };
         return CreatedAtAction(nameof(GetTreatmentById), new { id = newTreatment.Id }, response);
 
@@ -55,6 +61,7 @@ public class TreatmentController: ControllerBase
 
 
     [HttpGet("{id}")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<TreatmentResponseDto>> GetTreatmentById(int id)
     {
         var treatment = await _dbContext.Treatments
@@ -67,6 +74,9 @@ public class TreatmentController: ControllerBase
                 Description = t.Description,
                 Type = t.Type,
                 DurationMinutes = t.DurationMinutes,
+                Price = t.Price,
+                RequiredRoleId = t.RequiredRoleId,
+                Flag = t.Flag
             })
             .FirstOrDefaultAsync();
         if (treatment == null)
@@ -78,7 +88,7 @@ public class TreatmentController: ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> DeleteTreatmentById(int id)
     {
         var treatment = await _dbContext.Treatments.FindAsync(id);
@@ -94,6 +104,7 @@ public class TreatmentController: ControllerBase
         return NoContent();
     }
     [HttpGet]
+    // [Authorize(Roles = "Pracownik SPA / Obsługa,Lekarz")]
     public async Task<ActionResult<List<TreatmentResponseDto>>> GetAllTreatments()
     {
         var treatments = await _dbContext.Treatments
@@ -105,7 +116,10 @@ public class TreatmentController: ControllerBase
                 Description = t.Description,
                 DurationMinutes = t.DurationMinutes,
                 Type = t.Type,
-                Active = t.Active
+                Active = t.Active,
+                Price = t.Price,
+                RequiredRoleId = t.RequiredRoleId,
+                Flag = t.Flag
             })
             .ToListAsync();
 
@@ -114,6 +128,8 @@ public class TreatmentController: ControllerBase
 
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
+
     public async Task<IActionResult> PatchTreatment(int id, [FromBody] UpdateTreatmentDto treatmentDto)
     {
         var treatment = await _dbContext.Treatments.FirstOrDefaultAsync(t => t.Id == id);
@@ -141,7 +157,21 @@ public class TreatmentController: ControllerBase
         {
             treatment.Name = treatmentDto.Name;
         }
-        
+
+        if (treatmentDto.Price != null)
+        {
+            treatment.Price = treatmentDto.Price.Value;
+        }
+
+        if (treatmentDto.RequiredRoleId != null)
+        {
+            treatment.RequiredRoleId = treatmentDto.RequiredRoleId.Value;
+        }
+
+        if (treatmentDto.Flag != null)
+        {
+            treatment.Flag = treatmentDto.Flag;
+        }
         await  _dbContext.SaveChangesAsync();
         return NoContent();
     }

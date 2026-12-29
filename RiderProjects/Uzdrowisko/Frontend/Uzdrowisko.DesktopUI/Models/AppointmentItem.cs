@@ -25,7 +25,7 @@ public class AppointmentItem
     public TimeOnly TimeFrom { get; set; }
     public TimeOnly TimeTo { get; set; }
 
-    public string Status { get; set; } = "Zaplanowana";
+    public string Status { get; set; } = "Zaplanowane";
 
     public string? Notes { get; set; }
 

@@ -15,12 +15,13 @@
             Foreground="White"
             Content="Wyjdź"
             Command="{Binding GoBackCommand}"></Button>
-        <TextBlock Text="Wprowadź dane Pacjenta" 
+        <TextBlock Text="Edytuj dane Pacjenta" 
                    Classes="pageHeader"
                    HorizontalAlignment="Center"
                    Grid.Row="0"
                    Margin="0,0,0,10"/>
-        <StackPanel Grid.Row="1" 
+        <Grid Grid.Row = "1" ColumnDefinitions="*,400">
+        <StackPanel  
                      VerticalAlignment="Top" 
                      HorizontalAlignment="Stretch"
                      MaxWidth="600"
@@ -42,11 +43,7 @@
 
                     
 
-                    <TextBlock Text="{Binding ErrorMessage}" 
-                               Foreground="#FF7A7A" 
-                               FontSize="12"
-                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-
+                    
                     <TextBox Classes="formElement"
                              Watermark="Imię" 
                              Text="{Binding Name}"
@@ -67,10 +64,14 @@
                              Text="{Binding Pesel}"
                              VerticalContentAlignment="Center" />
 
-                    <TextBox Classes="formElement"
-                             Watermark="Data urodzenia" 
-                             Text="{Binding DateOfBirth}"
-                             VerticalContentAlignment="Center" />
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Data urodzenia"
+                                   FontSize="12"
+                                   Foreground="#D0E3D7" />
+                        <CalendarDatePicker SelectedDate="{Binding DateOfBirth, Mode=TwoWay}"
+                                            HorizontalAlignment="Stretch"
+                                            Classes="formElement"/>
+                    </StackPanel>
 
                     <TextBox Classes="formElement"
                              Watermark="Numer telefonu" 
@@ -91,11 +92,7 @@
                              Watermark="Kod pocztowy" 
                              Text="{Binding PostalCode}"
                              VerticalContentAlignment="Center" />
-                    <TextBlock Text="Dane zostały zapisane"
-                               IsVisible="{Binding IsDialogVisible}"
-                               Foreground="Red"
-                               HorizontalAlignment="Center"></TextBlock>
-                    <Button Content="Uaktualnij dane Pacjenta" 
+                    <Button Content="Zmień dane Pacjenta" 
                             Command="{Binding UpdateActionCommand}" 
                             Height="46" 
                             CornerRadius="12" 
@@ -108,10 +105,77 @@
                             FontSize="15" 
                             Margin="0,8,0,0" 
                             Cursor="Hand"/>
+                    <TextBlock Text="{Binding ErrorMessage}" 
+                               Foreground="#FFB4A2"
+                               FontWeight="Bold"
+                               FontSize="12"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
 
                     
                 </StackPanel>
-        
+        <Border  Grid.Column="1"
+                        Classes="glassCard"
+                        Padding="24"
+                        VerticalAlignment="Top">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="Pobyt Pacjenta"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="White" />
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Data rozpoczęcia"
+                                       FontSize="12"
+                                       Foreground="#D0E3D7" />
+                            <CalendarDatePicker SelectedDate="{Binding StayDateFrom, Mode=TwoWay}"
+                                                HorizontalAlignment="Stretch"
+                                                Watermark="Wybierz datę od" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Data zakończenia"
+                                       FontSize="12"
+                                       Foreground="#D0E3D7" />
+                            <CalendarDatePicker SelectedDate="{Binding StayDateTo, Mode=TwoWay}"
+                                                HorizontalAlignment="Stretch"
+                                                Watermark="Wybierz datę do" />
+                        </StackPanel>
+
+                        
+                        
+                    </StackPanel>
+                </Border>
+            </Grid>
+        <Grid Grid.RowSpan="2" IsVisible="{Binding IsDialogVisible}"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+            <Border Background="#34523F" 
+                    CornerRadius="15"
+                    Padding="25"
+                    Width="500"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel Spacing = "15" HorizontalAlignment="Center">
+                    <TextBlock Text="Dane zostały zmienione"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"></TextBlock>
+                    <Button Content="Zamknij okno"
+                            Command="{Binding CloseDialogCommand}"
+                            Height="46" 
+                            CornerRadius="12" 
+                            Background="#223B2A"
+                            Foreground="#FFFFFF"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Stretch" 
+                            HorizontalContentAlignment="Center" 
+                            VerticalContentAlignment="Center"
+                            FontSize="15" 
+                            Margin="0,8,0,0" 
+                            Cursor="Hand"/>
+                </StackPanel>
+                </Border>
+                    </Grid>
         </Grid>
         </ScrollViewer>
 </UserControl>

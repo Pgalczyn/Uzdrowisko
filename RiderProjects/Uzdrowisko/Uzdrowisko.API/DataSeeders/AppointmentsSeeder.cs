@@ -7,7 +7,7 @@ namespace Uzdrowisko.API.DataSeeders;
 
 public static class AppointmentsSeeder
 {
-    private const string AppointmentStatus = "Zaplanowana";
+    private const string AppointmentStatus = "Zaplanowane";
 
     private const string? StayStatus = null;
 

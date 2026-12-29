@@ -67,6 +67,16 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Padding" Value="16,0" />
     </Style>
+    <Style Selector="CalendarDatePicker.formElement">
+        <Setter Property="Height" Value="46" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Background" Value="#950E1C13" />
+        <Setter Property="BorderBrush" Value="#45FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="16,0" />
+    </Style>
     <Style Selector="Button.adminCardButton">
         <Setter Property="Background" Value="#1A2B20"/>
         <Setter Property="Foreground" Value="White"/>

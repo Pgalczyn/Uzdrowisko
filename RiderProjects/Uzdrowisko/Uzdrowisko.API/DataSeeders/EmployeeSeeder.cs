@@ -12,7 +12,7 @@ public static class EmployeeSeeder
     public static async Task SeedAsync(UzdrowiskoDbContext dbContext, ILogger logger,
         IPasswordService passwordService)
     {
-        await SeedDefaultAdmin(dbContext, logger, passwordService);
+     //   await SeedDefaultAdmin(dbContext, logger, passwordService);
         
         //await SeedDefaultEmployees(dbContext, logger, passwordService);
         await SeedEmployeesFromCsv(dbContext, logger, passwordService);
@@ -26,18 +26,27 @@ public static class EmployeeSeeder
         {
             return;
         }
+
+        var role = new Roles
+        {
+            RoleName = "Lekarz",
+            RoleDescription =
+                "Lekarz uzdrowiskowy przeprowadzający badania kwalifikacyjne, konsultacje oraz zlecający zabiegi.",
+            IsActive = true
+        };
         
         var defaultAdmin = new Employee
         {
             Name = "Anna",
             Surname = "Nowak",
             Email = emailDefaultAdmin,
-            Role = "Admin",
+            //Role = "Admin",
             DateOfBirth = new DateOnly(2000,10,1),
             PhoneNumber = "123456789",
             Active = true,
             PasswordHash = string.Empty,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            RolesCollection = new List<Roles>{role}
         };
         
         defaultAdmin.PasswordHash = passwordService.HashPassword(defaultAdmin, "Sekretarka123!");
@@ -48,6 +57,7 @@ public static class EmployeeSeeder
         logger.LogInformation("Konto początkowe {Email} zostało utworzone.", emailDefaultAdmin);
     }
 
+    /*
     private static async Task SeedDefaultEmployees(UzdrowiskoDbContext dbContext, ILogger logger,
         IPasswordService passwordService)
     {
@@ -126,6 +136,7 @@ public static class EmployeeSeeder
             logger.LogInformation("Transakcja 2 zatwierdzona: Dodano {Count} nowych pracowników.", employeesToAdd.Count);
         }
     }
+    */
 
     private static async Task SeedEmployeesFromCsv(UzdrowiskoDbContext dbContext, ILogger logger,
         IPasswordService passwordService)
@@ -148,16 +159,16 @@ public static class EmployeeSeeder
             .Skip(1)
             .Where(s => !string.IsNullOrWhiteSpace(s))
             .Select(l => l.Split(';'))
-            .Where(columns => columns.Length > 2)
+            .Where(columns => columns.Length >= 7)
             .Select(columns => new
             {
                 Name = columns[0].Trim(),
                 Surname = columns[1].Trim(),
                 Email = columns[2].Trim(),
-                Role = columns[3].Trim(),
-                DateOfBirth = DateOnly.ParseExact(columns[4].Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture),
-                PhoneNumber = columns[5].Trim(),
-                Password = columns[6].Trim()
+                DateOfBirth = DateOnly.ParseExact(columns[3].Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture),
+                PhoneNumber = columns[4].Trim(),
+                Password = columns[5].Trim(),
+                Roles = columns[6].Trim()
             })
             .ToList();
         var emailsInFile = parsedRecords.Select(r => r.Email).ToList();
@@ -165,6 +176,9 @@ public static class EmployeeSeeder
             .Where(e => emailsInFile.Contains(e.Email))
             .Select(e => e.Email)
             .ToListAsync();
+
+        var rolesByName = await dbContext.Roles
+            .ToDictionaryAsync(r => r.RoleName);
 
         var employeesToAdd = new List<Employee>();
         foreach (var record in parsedRecords)
@@ -174,17 +188,23 @@ public static class EmployeeSeeder
                 continue;
             }
 
+            var employeeRoles = record.Roles
+                .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(rolesByName.ContainsKey)
+                .Select(roleName => rolesByName[roleName])
+                .ToList();
+
             var newEmployee = new Employee
             {
                 Name = record.Name,
                 Surname = record.Surname,
                 Email = record.Email,
-                Role = record.Role,
                 DateOfBirth = record.DateOfBirth,
                 PhoneNumber = record.PhoneNumber,
                 Active = true,
                 CreatedAt = DateTime.UtcNow,
-                PasswordHash = string.Empty
+                PasswordHash = string.Empty,
+                RolesCollection = employeeRoles
             };
 
             newEmployee.PasswordHash = passwordService.HashPassword(newEmployee, record.Password);

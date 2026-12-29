@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using SharedStructures.Dtos.Employee;
+using SharedStructures.Dtos.Role;
+using Uzdrowisko.Infrastructure.DataBase.Entities;
 
 namespace Uzdrowisko.DesktopUI.Models;
 
@@ -15,7 +19,8 @@ public class EmployeeItem
     public string? Address { get; set; }
     public string? City { get; set; }
     public string? PostalCode { get; set; }
-    public string? Role { get; set; }
+    
+    public List<RoleItem> Roles { get; set; } = new();
 
     public bool Active { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -26,9 +31,7 @@ public class EmployeeItem
     public string FullAddress => $"{Address}, {City}, {PostalCode}";
 
     public string StatusDisplay => Active ? "Aktywny" : "Nieaktywny";
-
-    public string RoleDisplay => string.IsNullOrWhiteSpace(Role) ? "Brak roli" : Role;
-
+    
     public static EmployeeItem FromDto(EmployeeResponseDto dto)
     {
         return new EmployeeItem
@@ -42,9 +45,9 @@ public class EmployeeItem
             Address = dto.Address,
             City = dto.City,
             PostalCode = dto.PostalCode,
-            Role = dto.Role,
             Active = dto.Active,
-            CreatedAt = dto.CreatedAt
+            CreatedAt = dto.CreatedAt,
+            Roles = dto.Qualifications.Select(x => RoleItem.FromDto(x)).ToList()
         };
     }
 }

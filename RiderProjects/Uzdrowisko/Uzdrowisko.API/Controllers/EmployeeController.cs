@@ -1,7 +1,11 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SharedStructures.Dtos;
 using SharedStructures.Dtos.Employee;
+using SharedStructures.Dtos.Role;
 using Uzdrowisko.Infrastructure.DataBase.Context;
 using Uzdrowisko.Infrastructure.DataBase.Entities;
 using Uzdrowisko.Infrastructure.DataBase.Entities.Abstractions;
@@ -24,7 +28,7 @@ public class EmployeeController: ControllerBase
         }
 
     [HttpPost("register")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<EmployeeResponseDto>> RegisterEmployee([FromBody] RegisterEmployeeDto  registerDto)
     {
         if (!string.IsNullOrWhiteSpace(registerDto.Email))
@@ -37,6 +41,19 @@ public class EmployeeController: ControllerBase
                 return Conflict($"Adres e-mail '{registerDto.Email}' jest już zajęty w systemie.");
             }
         }
+        
+        var distinctRoleIds = registerDto.EmployeeRoleIds.Distinct().ToList();
+        var roles = distinctRoleIds.Count > 0
+            ? await _dbContext.Roles
+                .Where(r => distinctRoleIds.Contains(r.Id) && r.IsActive)
+                .ToListAsync()
+            : new List<Roles>();
+
+        if (roles.Count != distinctRoleIds.Count)
+        {
+            return BadRequest("Jedna lub więcej wybranych kwalifikacji nie istnieje lub jest nieaktywna.");
+        }
+
 
         var newEmployee = new Employee
         {
@@ -46,8 +63,8 @@ public class EmployeeController: ControllerBase
             PhoneNumber = registerDto.PhoneNumber,
             DateOfBirth = registerDto.DateOfBirth,
             PasswordHash = string.Empty,
-            Role = registerDto.Role,
-            Active = true
+            Active = true,
+            RolesCollection = roles
 
         };
         newEmployee.PasswordHash= _passwordService.HashPassword(newEmployee,registerDto.Password);
@@ -62,12 +79,19 @@ public class EmployeeController: ControllerBase
             Name = newEmployee.Name,
             Surname = newEmployee.Surname,
             PhoneNumber = newEmployee.PhoneNumber,
-            CreatedAt = newEmployee.CreatedAt
+            CreatedAt = newEmployee.CreatedAt,
+            Qualifications = roles.Select(r => new RoleDto
+            {
+                Id = r.Id,
+                RoleName = r.RoleName
+            }).ToList()
+            
         };
         return CreatedAtAction(nameof(GetEmployeeById), new { id = responseDto.Id }, responseDto);
     }
     
     [HttpGet]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<List<EmployeeResponseDto>>> GetAllEmployees()
     {
         var employee = await _dbContext.Employees
@@ -79,7 +103,14 @@ public class EmployeeController: ControllerBase
                 Email = p.Email,
                 Surname = p.Surname,
                 PhoneNumber = p.PhoneNumber,
-                CreatedAt = p.CreatedAt
+                CreatedAt = p.CreatedAt,
+                Qualifications = p.RolesCollection
+                    .Select(r => new RoleDto
+                    {
+                        Id = r.Id,
+                        RoleName = r.RoleName
+                    })
+                    .ToList()
             })
             .ToListAsync();
         
@@ -89,6 +120,7 @@ public class EmployeeController: ControllerBase
     
     
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<ActionResult<EmployeeResponseDto>> GetEmployeeById(int id)
     {
         var employee = await _dbContext.Employees
@@ -101,7 +133,14 @@ public class EmployeeController: ControllerBase
                 Email = p.Email,
                 Surname = p.Surname,
                 PhoneNumber = p.PhoneNumber,
-                CreatedAt = p.CreatedAt
+                CreatedAt = p.CreatedAt,
+                Qualifications = p.RolesCollection
+                .Select(r => new RoleDto
+                {
+                Id = r.Id,
+                RoleName = r.RoleName
+            })
+            .ToList()
             })
             .FirstOrDefaultAsync();
         
@@ -113,7 +152,7 @@ public class EmployeeController: ControllerBase
     }
     
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Sekretarka,Admin")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> DeleteEmployeeById(int id)
     {
         var employee = await _dbContext.Employees.FindAsync(id);
@@ -130,6 +169,7 @@ public class EmployeeController: ControllerBase
     }
 
     [HttpPatch("{id}")]
+    [Authorize(Roles = "Pracownik SPA / Obsługa")]
     public async Task<IActionResult> PatchEmployee(int id, [FromBody] UpdateEmployeeDto patchDto)
     {
         var employee = await _dbContext.Employees.FirstOrDefaultAsync(p => p.Id == id); 
@@ -175,8 +215,26 @@ public class EmployeeController: ControllerBase
         if (patchDto.Active.HasValue)
             employee.Active = patchDto.Active.Value;
         
-        if (patchDto.Role != null)
-            employee.Role = patchDto.Role;
+        if (patchDto.RoleIds != null)
+        {
+            var distinctRoleIds = patchDto.RoleIds.Distinct().ToList();
+            var updatedRoles = distinctRoleIds.Count > 0
+                ? await _dbContext.Roles
+                    .Where(r => distinctRoleIds.Contains(r.Id) && r.IsActive)
+                    .ToListAsync()
+                : new List<Roles>();
+
+            if (updatedRoles.Count != distinctRoleIds.Count)
+            {
+                return BadRequest("Jedna lub więcej wybranych kwalifikacji nie istnieje lub jest nieaktywna.");
+            }
+            
+            employee.RolesCollection.Clear();
+            foreach (var role in updatedRoles)
+            {
+                employee.RolesCollection.Add(role);
+            }
+        }
 
         employee.UpdatedAt = DateTime.UtcNow;
 
@@ -202,7 +260,7 @@ public class EmployeeController: ControllerBase
             Name = "Anna",
             Surname = "Nowak",
             Email = adminEmail,
-            Role = "Admin",
+           // Role = "Admin",
             DateOfBirth = new DateOnly(2000,10,1),
             PhoneNumber = "123456789",
             Active = true,
@@ -215,7 +273,21 @@ public class EmployeeController: ControllerBase
         _dbContext.Employees.Add(initialEmployee);
         await _dbContext.SaveChangesAsync();
         
-        return Ok(new { message = $"Utworzono pracownika: {adminEmail}", role = initialEmployee.Role });
+        return Ok(new { message = $"Utworzono pracownika: {adminEmail}"});
+    }
+    [Authorize]
+    [HttpPatch("{id}/password")]
+    public async Task<IActionResult> ChangePassword(int id, [FromBody] ChangePasswordDto dto)
+    {
+        if (User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString() && !User.IsInRole("Admin"))
+            return Forbid();
+
+        var employee = await _dbContext.Employees.FindAsync(id);
+        if (employee == null) return NotFound();
+
+        employee.PasswordHash = new PasswordHasher<Employee>().HashPassword(employee, dto.NewPassword);
+        await _dbContext.SaveChangesAsync();
+        return NoContent();
     }
     
 }

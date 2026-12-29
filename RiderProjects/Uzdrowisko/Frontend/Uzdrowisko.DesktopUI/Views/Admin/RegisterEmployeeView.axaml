@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Uzdrowisko.DesktopUI.ViewModels"
+             xmlns:models="clr-namespace:Uzdrowisko.DesktopUI.Models"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Uzdrowisko.Views.RegisterEmployeeView"
              x:DataType="vm:RegisterEmployeeViewModel">
@@ -42,11 +43,7 @@
 
                     
 
-                    <TextBlock Text="{Binding ErrorMessage}" 
-                               Foreground="#FF7A7A" 
-                               FontSize="12"
-                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-
+                    
                     <TextBox Classes="formElement"
                              Watermark="Imię" 
                              Text="{Binding Name}"
@@ -63,17 +60,78 @@
                              VerticalContentAlignment="Center" />
 
 
-                    <TextBox Classes="formElement"
-                             Watermark="Data urodzenia" 
-                             Text="{Binding DateOfBirth}"
-                             VerticalContentAlignment="Center" />
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Data urodzenia"
+                                   FontSize="12"
+                                   Foreground="#D0E3D7" />
+                        <CalendarDatePicker SelectedDate="{Binding DateOfBirth, Mode=TwoWay}"
+                                            HorizontalAlignment="Stretch"
+                                            Classes="formElement"/>
+                    </StackPanel>
 
                     <TextBox Classes="formElement"
                              Watermark="Numer telefonu" 
                              Text="{Binding PhoneNumber}"
                              VerticalContentAlignment="Center" />
 
+                    <TextBox Classes="formElement"
+                             Watermark="Adres" 
+                             Text="{Binding Address}"
+                             VerticalContentAlignment="Center" />
+
+                    <TextBox Classes="formElement"
+                             Watermark="Miasto" 
+                             Text="{Binding City}"
+                             VerticalContentAlignment="Center" />
+
+                    <TextBox Classes="formElement"
+                             Watermark="Kod pocztowy" 
+                             Text="{Binding PostalCode}"
+                             VerticalContentAlignment="Center" />
+                    <Button Content="{Binding SelectedRolesText}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Background="#34523F" Foreground="White"
+                            CornerRadius="10" Padding="10,8">
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <ListBox ItemsSource="{Binding Roles}"
+                                         SelectionMode="Multiple,Toggle"
+                                         SelectedItems="{Binding SelectedRoles}"
+                                         MinWidth="260" MaxHeight="300">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:RoleItem">
+                                            <TextBlock Text="{Binding RoleName}" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
                     
+                    <ItemsControl ItemsSource="{Binding SelectedRoles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="models:RoleItem">
+                                
+                                <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="2,2">
+                                    <Grid ColumnDefinitions="*,*">
+                                        <TextBlock Text="{Binding RoleName}" Foreground="White" VerticalAlignment="Center" FontSize="12"
+                                                   FontWeight="SemiBold"/>
+                                        <Button Grid.Column="1" Content="x" Foreground="#FFB4A2" HorizontalAlignment="Right"
+                                                Command="{Binding $parent[UserControl].((vm:RegisterEmployeeViewModel)DataContext).RemoveSelectedRoleCommand}"
+                                                CommandParameter="{Binding}"  ></Button>
+                                            
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                
                     <Button Content="Zarejestruj Pracownika" 
                             Command="{Binding RegisterActionCommand}" 
                             Height="46" 
@@ -87,10 +145,19 @@
                             FontSize="15" 
                             Margin="0,8,0,0" 
                             Cursor="Hand"/>
+                    <TextBlock Text="{Binding ErrorMessage}" 
+                               Foreground="#FFB4A2"
+                               FontWeight="Bold"
+                               FontSize="12"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+                    
 
                     
                 </StackPanel>
-        <Grid IsVisible="{Binding IsDialogVisible}">
+        <Grid Grid.RowSpan="2" IsVisible="{Binding IsDialogVisible}"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
             <Border Background="#34523F" 
                     CornerRadius="15"
                     Padding="25"
