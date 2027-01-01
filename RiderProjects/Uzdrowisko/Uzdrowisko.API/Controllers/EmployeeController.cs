@@ -282,12 +282,21 @@ public class EmployeeController: ControllerBase
         if (User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString() && !User.IsInRole("Admin"))
             return Forbid();
 
+        
         var employee = await _dbContext.Employees.FindAsync(id);
+        
         if (employee == null) return NotFound();
-
-        employee.PasswordHash = new PasswordHasher<Employee>().HashPassword(employee, dto.NewPassword);
-        await _dbContext.SaveChangesAsync();
-        return NoContent();
+        var isValid = _passwordService.VerifyHashedPassword(employee, dto.OldPassword);
+        if (isValid)
+        {
+            employee.PasswordHash = new PasswordHasher<Employee>().HashPassword(employee, dto.NewPassword);
+            await _dbContext.SaveChangesAsync();
+            return NoContent();
+        }
+        else
+        {
+            return Forbid();
+        }
     }
     
 }

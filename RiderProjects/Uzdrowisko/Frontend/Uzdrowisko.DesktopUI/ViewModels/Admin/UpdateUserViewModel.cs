@@ -46,7 +46,6 @@ public partial class UpdateUserViewModel : ViewModelBase
         _stayService = stayService;
         _goBack = goBack;
         _patientId = patientToEdit.Id;
-
         Name = patientToEdit.Name;
         Surname = patientToEdit.Surname;
         Email = patientToEdit.Email;
@@ -74,36 +73,45 @@ public partial class UpdateUserViewModel : ViewModelBase
             parsedDate = dt;
         }
 
-        var dto = new UpdatePatientDto
+        if (Name != string.Empty && Surname != string.Empty && Email != string.Empty &&Pesel != string.Empty)
         {
-            Name = Name,
-            Surname = Surname,
-            Email = Email,
-            DateOfBirth = parsedDate,
-            PhoneNumber = PhoneNumber,
-            Address = Address,
-            City = City,
-            PostalCode = PostalCode
-        };
 
-        try
-        {
-            var result = await _patientService.UpdatePatientItemAsync(_patientId, dto, ct);
-            if (result == null)
+            var dto = new UpdatePatientDto
             {
-                SuccessMessage = "Dane pacjenta zostały pomyślnie zaktualizowane!";
-                IsDialogVisible = true;
-            }
-            else
-            {
-                ErrorMessage = result;
-            }
+                Name = Name,
+                Surname = Surname,
+                Email = Email,
+                DateOfBirth = parsedDate,
+                Pesel = Pesel,
+                PhoneNumber = PhoneNumber,
+                Address = Address,
+                City = City,
+                PostalCode = PostalCode
+            };
 
-           
+            try
+            {
+                var result = await _patientService.UpdatePatientItemAsync(_patientId, dto, ct);
+                if (result == null)
+                {
+                    SuccessMessage = "Dane pacjenta zostały pomyślnie zaktualizowane!";
+                    IsDialogVisible = true;
+                }
+                else
+                {
+                    ErrorMessage = result;
+                }
+
+
+            }
+            catch (Exception)
+            {
+                ErrorMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
+            }
         }
-        catch (Exception)
+        else
         {
-            ErrorMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
+            ErrorMessage = "Uzupełnij brakujące dane";
         }
     }
 

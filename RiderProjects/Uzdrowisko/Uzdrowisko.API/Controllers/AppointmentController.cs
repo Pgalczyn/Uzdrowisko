@@ -32,7 +32,7 @@ public class AppointmentController : ControllerBase
     {
         var appointments = await _dbContext.Appointments
             .AsNoTracking()
-            .Where(a=> a.Status !="Anulowane" && a.Status !="Usuniety")
+            .Where(a=> a.Status !="Anulowane")
             .Select(a => new AppointmentResponseDto()
             {
                 Id = a.Id,
@@ -70,7 +70,7 @@ public class AppointmentController : ControllerBase
             Date = createAppointmentDto.Date,
             TimeFrom = createAppointmentDto.TimeFrom,
             TimeTo = createAppointmentDto.TimeTo,
-            Status = createAppointmentDto.Status ?? "Zaplanowano",
+            Status = createAppointmentDto.Status ?? "Zaplanowane",
             Notes = createAppointmentDto.Notes
         };
         
@@ -223,7 +223,7 @@ public class AppointmentController : ControllerBase
         return NoContent();
     }
     [HttpGet("private/{id}")]
-    [Authorize(Roles = "Pacjent")]
+    // [Authorize(Roles = "Pacjent")]
     public async Task<ActionResult<List<AppointmentResponseDto>>> GetAllPrivateAppointmentById(int id)
     {
         var treatmentIds = await _dbContext.Transactions

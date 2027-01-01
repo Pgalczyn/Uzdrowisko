@@ -36,6 +36,7 @@ public class RoomController : ControllerBase
             Location = dtoRoom.Location,
             Capacity = dtoRoom.Capacity,
             TreatmentId = dtoRoom.TreatmentId,
+            Active = true
         };
         
         _dbContext.Rooms.Add(newRoom);
@@ -48,6 +49,7 @@ public class RoomController : ControllerBase
             Location = newRoom.Location,
             Capacity = newRoom.Capacity,
             TreatmentId = newRoom.TreatmentId,
+            Active = newRoom.Active
         };
         return CreatedAtAction(nameof(GetRoomById), new { id = newRoom.Id }, response);
 
@@ -64,10 +66,12 @@ public class RoomController : ControllerBase
             .Select(r => new RoomResponseDto
             {
                 Id = id,
+                Number = r.Number,
                 Name = r.Name,
                 Location = r.Location,
                 Capacity = r.Capacity,
                 TreatmentId = r.TreatmentId,
+                Active = r.Active
             })
             .FirstOrDefaultAsync();
         
@@ -88,10 +92,12 @@ public class RoomController : ControllerBase
             .Select(r => new RoomResponseDto
             {
                 Id = r.Id,
+                Number = r.Number,
                 Name = r.Name,
                 Location = r.Location,
                 Capacity = r.Capacity,
                 TreatmentId = r.TreatmentId,
+                Active = r.Active
             })
             .ToListAsync();
         

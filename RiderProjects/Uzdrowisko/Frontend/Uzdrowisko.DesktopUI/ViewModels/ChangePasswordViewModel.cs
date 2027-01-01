@@ -21,7 +21,7 @@ public partial class ChangePasswordViewModel : ViewModelBase
     private readonly int _userId;
     private readonly bool _isPatient;
 
-    [ObservableProperty] private string _errorMessage = string.Empty;
+    [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private string _successMessage = string.Empty;
 
     [ObservableProperty] private string _email = string.Empty;
@@ -30,6 +30,8 @@ public partial class ChangePasswordViewModel : ViewModelBase
 
     private CancellationTokenSource? _cts;
     [ObservableProperty] private string _newPasswordRepeated;
+    [ObservableProperty] private string _oldPassword;
+    [ObservableProperty] public bool _isMessageDialogVisible;
 
     public ChangePasswordViewModel(
         IEmployeeService employeeService,
@@ -39,51 +41,60 @@ public partial class ChangePasswordViewModel : ViewModelBase
         _employeeService = employeeService;
         _userId = UserSession.UserId;
         _isPatient = !UserSession.IsEmployee;
+        _isMessageDialogVisible = false;
 
     }
 
     [RelayCommand]
     public async Task UpdateAction()
     {
-        ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
         SuccessMessage = string.Empty;
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
-        var _newPasswordDto = new ChangePasswordDto(_userId, _newPassword);
-        
-        try
+        var newPasswordDto = new ChangePasswordDto { UserId = _userId,OldPassword = OldPassword,NewPassword = NewPassword};
+        if (NewPassword.Equals(NewPasswordRepeated))
         {
-            if (_isPatient)
+            try
             {
-                var result = await _patientService.ChangePasswordItemAsync(_userId, _newPasswordDto, ct);
-                if (result == null)
+                if (_isPatient)
                 {
-                    SuccessMessage = "Hasło zostało zmienione!";
+                    var result = await _patientService.ChangePasswordItemAsync(_userId, newPasswordDto, ct);
+                    if (result == null)
+                    {
+                        IsMessageDialogVisible = true;
+                        StatusMessage = string.Empty;
+                    }
+                    else
+                    {
+                        StatusMessage = result;
+                    }
                 }
                 else
                 {
-                    ErrorMessage = result;
+                    var result = await _employeeService.ChangePasswordItemAsync(_userId, newPasswordDto, ct);
+                    if (result == null)
+                    {
+                        IsMessageDialogVisible = true;
+                        StatusMessage = string.Empty;
+                    }
+                    else
+                    {
+                        StatusMessage = result;
+                    }
                 }
+
+
             }
-            else
+            catch (Exception)
             {
-                var result = await _employeeService.ChangePasswordItemAsync(_userId, _newPasswordDto, ct);
-                if (result == null)
-                {
-                    SuccessMessage = "Hasło zostało zmienione!";
-                }
-                else
-                {
-                    ErrorMessage = result;
-                }
+                StatusMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
             }
-
-
         }
-        catch (Exception)
+        else
         {
-            ErrorMessage = "Edycja nie powiodła się. Sprawdź wpisane dane.";
+            StatusMessage = "Hasła się nie zgadzają.";
         }
     }
     
@@ -91,5 +102,14 @@ public partial class ChangePasswordViewModel : ViewModelBase
     [RelayCommand]
     private void GoBack() => _goBack();
 
+    [RelayCommand]
+    public void CloseMessageDialog()
+    {
+        IsMessageDialogVisible = false;
+        OldPassword = string.Empty;
+        NewPassword = string.Empty;
+        NewPasswordRepeated = string.Empty;
+        
+    }
     
 }

@@ -29,6 +29,7 @@ public partial class DoctorViewModel : ViewModelBase
     [ObservableProperty] private bool _isEmpty;
     private CancellationTokenSource _cts;
     private bool IsLoading;
+    private readonly IGenPdfSchedule _pdfService;
     public ObservableCollection<AppointmentItem> DayTreatments { get; } = new();
 
     public DoctorViewModel(
@@ -39,7 +40,8 @@ public partial class DoctorViewModel : ViewModelBase
         Action<ViewModelBase> navigateTo,
         IAppointmentService appointmentService,
         IStayService stayService,
-        IPrescribedTreatmentService prescribedTreatmentService)
+        IPrescribedTreatmentService prescribedTreatmentService,
+        IGenPdfSchedule pdfService)
     {
         _patientService = patientService;
         _employeeService = employeeService;
@@ -49,10 +51,11 @@ public partial class DoctorViewModel : ViewModelBase
         _appointmentService = appointmentService;
         _stayService = stayService;
         _prescribedTreatmentService = prescribedTreatmentService;
+        _pdfService = pdfService;
         BuildWeek();
         _ = LoadAsync(SelectedDay);
     }
-    
+
     [RelayCommand] 
     private void OpenPatientView()
     {
@@ -84,8 +87,10 @@ public partial class DoctorViewModel : ViewModelBase
                 _appointmentService,
                 _treatmentService,
                 _genScheduleService,
+                _stayService,
                 _navigateTo,
                 _prescribedTreatmentService, 
+                _pdfService,
                 selectedPatient,
                 () => OpenPatientView())
         )));

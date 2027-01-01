@@ -37,6 +37,11 @@ public partial class EditSelectedTreatmentViewModel : ViewModelBase
     [ObservableProperty] private string _searchText = string.Empty;
     [ObservableProperty] private int _treatmentId = 0;
     private readonly string _initialFlag;
+    [ObservableProperty] private ObservableCollection<RoleItem> _roles = new();
+
+    [ObservableProperty] private RoleItem _requiredRole;
+
+    private readonly IRoleService _roleService;
 
     public ObservableCollection<TreatmentItem> AvailableTreatments { get; } = new();
     public ObservableCollection<RuleItem> SelectedRules { get; } = new();
@@ -45,17 +50,20 @@ public partial class EditSelectedTreatmentViewModel : ViewModelBase
     {
         public int id { get; init; }
         public string Name { get; init; } = string.Empty;
+        public string RelationType { get; init; } = "G";
         [ObservableProperty] private int _relationId;
     }
     public ObservableCollection<TreatmentItem> AllTreatments { get; } = new();
 
     public EditSelectedTreatmentViewModel(
         ITreatmentService treatmentService,
+        IRoleService roleService,
         Action<ViewModelBase> navigateTo,
         TreatmentItem selectedTreatment,
         Action? goBack = null)
     {
         _treatmentService = treatmentService;
+        _roleService = roleService;
         _navigateTo = navigateTo;
         _goBack = goBack;
         _treatmentId = selectedTreatment.Id;
@@ -72,7 +80,7 @@ public partial class EditSelectedTreatmentViewModel : ViewModelBase
     [RelayCommand]
     private void GoBack()
     {
-        _navigateTo(new EditTreatmentsViewModel(_treatmentService, _navigateTo, _goBack));
+        _navigateTo(new EditTreatmentsViewModel(_treatmentService, _roleService,_navigateTo, _goBack));
     }
 
     [RelayCommand]
@@ -98,6 +106,26 @@ public partial class EditSelectedTreatmentViewModel : ViewModelBase
             ParseExistingFlags(_initialFlag);
             FilterTreatments();
             
+            var rolesItemsAsync = await _roleService.GetAllRolesItemsAsync();
+
+            Roles.Clear();
+            if (rolesItemsAsync != null)
+            {
+                foreach (var roleItem in rolesItemsAsync.Where(r => r != null))
+                {
+                    Roles.Add(roleItem);
+                }
+            }
+
+            try
+            {
+                RequiredRole = await _roleService.GetRoleItemAsync(RequiredRoleId);
+            }
+            catch (Exception ex)
+            {
+                RequiredRole = null;
+            }
+
         }
         catch (Exception ex)
         {
@@ -114,7 +142,7 @@ public partial class EditSelectedTreatmentViewModel : ViewModelBase
         SelectedRules.Clear();
         if (string.IsNullOrWhiteSpace(flagString)) return;
 
-        foreach (var seg in flagString.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var seg in flagString.Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
             var parts = seg.Split('_');
             if (parts.Length == 3 &&
@@ -126,6 +154,7 @@ public partial class EditSelectedTreatmentViewModel : ViewModelBase
                 {
                     id = targetId,
                     Name = target?.Name ?? $"Zabieg #{targetId}",
+                    RelationType = parts[1],
                     RelationId = relationId
                 });
             }
@@ -200,8 +229,14 @@ public partial class EditSelectedTreatmentViewModel : ViewModelBase
         }
 
         Flag = SelectedRules.Count > 0
-            ? string.Join(";", SelectedRules.Select(r => $"{r.RelationId}_S_{r.id}"))
+            ? string.Join("&", SelectedRules.Select(r => $"{r.RelationId}_{r.RelationType}_{r.id}"))
             : string.Empty;
+
+        if (Flag.Length >= 50)
+        {
+            StatusMessage = "Zmniejsz liczbę zależności!";
+            return;
+        }
 
         try
         {
@@ -210,6 +245,7 @@ public partial class EditSelectedTreatmentViewModel : ViewModelBase
             _cts?.Cancel();
             _cts = new CancellationTokenSource();
             var ct = _cts.Token;
+            RequiredRoleId = RequiredRole.Id;
 
             var updatedTreatment = new UpdateTreatmentDto
             {
@@ -222,10 +258,15 @@ public partial class EditSelectedTreatmentViewModel : ViewModelBase
                 Flag = Flag.Trim()
             };
 
-            await _treatmentService.UpdateTreatmentItemAsync(TreatmentId, updatedTreatment, ct);
-            StatusMessage = "Zmiany zostały zapisane!";
-            await Task.Delay(1200);
-            GoBack();
+            var isSuccess = await _treatmentService.UpdateTreatmentItemAsync(TreatmentId, updatedTreatment, ct);
+            if (isSuccess)
+            {
+                IsDialogVisible = true;
+            }
+            else
+            {
+                StatusMessage = "Błąd zapisu zabiegu";
+            }
         }
         catch (Exception ex)
         {
@@ -235,6 +276,13 @@ public partial class EditSelectedTreatmentViewModel : ViewModelBase
         {
             IsLoading = false;
         }
+    }
+    [RelayCommand]
+    public void CloseDialog()
+    {
+        IsDialogVisible = false;
+        StatusMessage = string.Empty;
+        GoBack();
     }
 
     

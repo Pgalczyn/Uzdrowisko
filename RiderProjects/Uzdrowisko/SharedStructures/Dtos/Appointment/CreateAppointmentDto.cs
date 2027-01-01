@@ -29,7 +29,7 @@ public class CreateAppointmentDto : IValidatableObject
     public TimeOnly TimeTo { get; set; }
 
     [MaxLength(30, ErrorMessage = "Status nie może przekraczać 30 znaków.")]
-    public string Status { get; set; } = "Zaplanowana";
+    public string Status { get; set; } = "Zaplanowane";
 
     public string? Notes { get; set; }
 

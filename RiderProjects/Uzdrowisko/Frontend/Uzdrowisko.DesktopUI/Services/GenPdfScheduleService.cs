@@ -7,14 +7,25 @@ using Uzdrowisko.DesktopUI.Services.Abstractions;
 
 namespace Uzdrowisko.DesktopUI.Services;
 
-public class GenPdfScheduleService: IGenPdfSchedule
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
+
+public class GenPdfScheduleService : IGenPdfSchedule
 {
     private readonly HttpClient _httpClient;
-    private readonly IStorageProvider _storageProvider;
-    public GenPdfScheduleService(HttpClient httpClient, IStorageProvider storageProvider)
+    
+
+    public GenPdfScheduleService(HttpClient httpClient)
     {
         _httpClient = httpClient;
-        _storageProvider = storageProvider;
+    }
+
+    private static IStorageProvider? GetStorageProvider()
+    {
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            return desktop.MainWindow?.StorageProvider;
+        return null;
     }
     
     public async Task<(bool IsSuccess, string? ErrorMessage)> GenPdfSchedule(int patientId, CancellationToken ct)
@@ -31,11 +42,12 @@ public class GenPdfScheduleService: IGenPdfSchedule
                                ?? response.Content.Headers.ContentDisposition?.FileName?.Trim('"')
                                ?? "$plan-zabiegow-{patientId}.pdf";
                 
-                if (_storageProvider is null)
-                    throw new InvalidOperationException("Nie znaleziono aktywnego okna aplikacji.");
-
                 
-                var file = await _storageProvider.SaveFilePickerAsync(
+                var storageProvider = GetStorageProvider();
+                if (storageProvider is null)
+                    return (false, "Nie znaleziono aktywnego okna aplikacji.");
+                
+                var file = await storageProvider.SaveFilePickerAsync(
                     new FilePickerSaveOptions
                     {
                         Title = "Zapisz plan zabiegów",

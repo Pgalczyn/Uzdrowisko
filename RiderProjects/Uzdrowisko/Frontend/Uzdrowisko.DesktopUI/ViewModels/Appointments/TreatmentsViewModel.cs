@@ -23,6 +23,9 @@ public partial class TreatmentsViewModel : ViewModelBase
     private readonly ITransactionsService _transactionsService;
     private CancellationTokenSource? _cts;
     
+    [ObservableProperty] private bool _isMessageDialogVisible;
+    
+    
     [ObservableProperty] private string? _statusMessage;
     public ObservableCollection<TreatmentItem> Treatments { get; } = new();
     [ObservableProperty] private bool _isLoading;
@@ -65,8 +68,11 @@ public partial class TreatmentsViewModel : ViewModelBase
         _genScheduleService = genScheduleService;
         _prescribedTreatmentService = prescribedTreatmentService;
         _transactionsService = transactionsService;
-        _navigateTo = navigateTo; 
+        _navigateTo = navigateTo;
+        _isMessageDialogVisible = false;
         _ = LoadTreatmentsAsync();
+        _isDialogVisible = false;
+        SelectedCostEvaluator = CostEvaluatorOptions[4];
     }
 
     
@@ -160,23 +166,23 @@ public partial class TreatmentsViewModel : ViewModelBase
     [RelayCommand]
     public async Task OpenForm()
     {
+        if (!SelectedTreatments.Any())
+        {
+            StatusMessage = "Wybierz przynajmniej jeden zabieg!";
+            return;
+        }
         if (IsCustomDateSelected) _navigateTo(new ChooseAppointmentDateViewModel(_treatmentService, _appointmentService,_genScheduleService, _prescribedTreatmentService,_transactionsService,_navigateTo, SelectedTreatments));
         else
         { 
             await GenerateScheduleAsync();
-            IsDialogVisible = true;
+            
             
         }
     }
     [RelayCommand]
     private async Task GenerateScheduleAsync()
     {
-        if (!SelectedTreatments.Any())
-        {
-            StatusMessage = "Wybierz przynajmniej jeden zabieg!";
-            return;
-        }
-
+        
         try
         {
             IsLoading = true;
@@ -245,6 +251,7 @@ public partial class TreatmentsViewModel : ViewModelBase
                 else
                 {
                     StatusMessage = $"Błąd: {errorMessage}";
+                    IsMessageDialogVisible = true;
                     return;
                 }
             }
@@ -253,10 +260,12 @@ public partial class TreatmentsViewModel : ViewModelBase
         {
             StatusMessage = "Operacja została anulowana.";
             Console.WriteLine("Operacja została anulowana");
+            IsMessageDialogVisible = true;
         }
         catch (Exception ex)
         {
             StatusMessage = $"Wystąpił nieoczekiwany błąd: {ex.Message}";
+            IsMessageDialogVisible = true;
         }
         finally
         {
@@ -272,4 +281,10 @@ public partial class TreatmentsViewModel : ViewModelBase
         _navigateTo(new PrivateAppointmentsViewModel(_treatmentService, _appointmentService,_genScheduleService,_prescribedTreatmentService,_transactionsService,_navigateTo));
         
     }
+    [RelayCommand]
+    public void CloseMessageDialog()
+    {
+        IsMessageDialogVisible = false;
+    }
+
 }

@@ -161,7 +161,7 @@ public class EmployeeService : IEmployeeService
             if (response.IsSuccessStatusCode) return null;
 
             var body = await response.Content.ReadAsStringAsync(ct);
-            return string.IsNullOrWhiteSpace(body) ? $"Błąd ({(int)response.StatusCode})" : body.Trim('"');
+            return ValidationErrors.ExtractValidationErrors(body);
         }
         catch (HttpRequestException)
         {

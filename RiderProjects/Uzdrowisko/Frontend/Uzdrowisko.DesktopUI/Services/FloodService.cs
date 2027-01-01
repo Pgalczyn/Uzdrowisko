@@ -25,7 +25,7 @@ public class FloodService : IFloodService
         try
         {
             var response = await _httpClient.PostAsJsonAsync($"api/Appointment/reschedule-flood",floodDto, ct);
-            Console.WriteLine(response.StatusCode);
+            // Console.WriteLine(response.StatusCode);
             return response.IsSuccessStatusCode;
         }
         catch (HttpRequestException)

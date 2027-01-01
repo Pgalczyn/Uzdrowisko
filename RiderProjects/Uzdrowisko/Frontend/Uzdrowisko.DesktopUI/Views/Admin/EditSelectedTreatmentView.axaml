@@ -17,7 +17,7 @@
                 Content="Wyjdź"
                 Foreground="White"
                 Command="{Binding GoBackCommand}"></Button>
-            <TextBlock Text="Dodaj nowy zabieg" 
+            <TextBlock Text="Edytuj zabieg" 
                        Classes="pageHeader"
                        HorizontalAlignment="Center"
                        Grid.Row="0"
@@ -48,11 +48,22 @@
                     <TextBox Watermark="Czas trwania (minuty)" Text="{Binding DurationMinutes}" Classes="formElement"/>
                     <TextBox Watermark="Typ (np. Balneoterapia, Masaże)" Text="{Binding Type}" Classes="formElement"/>
                     <TextBox Watermark="Cena" Text="{Binding Price}" Classes="formElement"/>
+                    <ComboBox ItemsSource="{Binding Roles}"
+                              SelectedItem="{Binding RequiredRole, Mode=TwoWay}"
+                              PlaceholderText="Wymagana rola">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:RoleItem">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding RoleName}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                     <Expander Header="Dodaj zależność z innym zabiegiem"
-                          HorizontalAlignment="Stretch"
-                          Background="#4018261E"
-                          Foreground="White"
-                          CornerRadius="8">
+                              HorizontalAlignment="Stretch"
+                              Background="#4018261E"
+                              Foreground="White"
+                              CornerRadius="8">
                     <StackPanel Spacing="8" Margin="0,8,0,0">
                         <TextBox Watermark="Szukaj zabiegu..."
                                  Text="{Binding SearchText, Mode=TwoWay}"
@@ -132,6 +143,35 @@
         
                     
                 </StackPanel>
+            <Grid Grid.RowSpan="2" IsVisible="{Binding IsDialogVisible}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+                <Border Background="#34523F" 
+                        CornerRadius="15"
+                        Padding="25"
+                        Width="500"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center">
+                    <StackPanel Spacing = "15" HorizontalAlignment="Center">
+                        <TextBlock Text="Zmiany zostały zapisane"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"></TextBlock>
+                        <Button Content="Powrót do listy zabiegów"
+                                Command="{Binding CloseDialogCommand}"
+                                Height="46" 
+                                CornerRadius="12" 
+                                Background="#223B2A"
+                                Foreground="#FFFFFF"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Stretch" 
+                                HorizontalContentAlignment="Center" 
+                                VerticalContentAlignment="Center"
+                                FontSize="15" 
+                                Margin="0,8,0,0" 
+                                Cursor="Hand"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
            </Grid>
         </ScrollViewer>
 </UserControl>

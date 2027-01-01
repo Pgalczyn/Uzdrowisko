@@ -13,7 +13,7 @@
         <TextBlock Classes="pageHeader"
                    DockPanel.Dock="Top"
                    Text="Prywatne zabiegi" />
-        <StackPanel Orientation="Vertical">
+        <StackPanel Orientation="Vertical" Spacing="20">
         <Button
             CornerRadius="12" 
             Background="#34523F" 
@@ -53,7 +53,16 @@
                                Foreground="{StaticResource SpaTextMuted}"
                                LetterSpacing="1"
                                Margin="0,0,0,30"/>
-                    <ScrollViewer>
+                    <StackPanel>
+                        
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Text="Brak oczekujących płatności"
+                            Foreground="White"
+                            VerticalAlignment="Center"
+                            LetterSpacing="1"
+                            IsVisible="{Binding IsEmpty}"></TextBlock>
+                    <ScrollViewer MaxHeight="350">
                     <ItemsControl ItemsSource="{Binding PendingTransactions}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:TransactionItem">
@@ -104,8 +113,9 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
+                        </StackPanel>
                     </StackPanel>
-                    </Border>
+                </Border>   
             </Grid>
             </StackPanel>
     </DockPanel>

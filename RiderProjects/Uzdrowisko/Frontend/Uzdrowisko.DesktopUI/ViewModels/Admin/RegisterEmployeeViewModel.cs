@@ -86,8 +86,8 @@ public partial class RegisterEmployeeViewModel : ViewModelBase
 
         if (employeeItem!= null)
         {
-            Console.WriteLine(employeeItem.Active);
-            Console.WriteLine(errorMessage);
+            // Console.WriteLine(employeeItem.Active);
+            // Console.WriteLine(errorMessage);
             GeneratedPasswordDisplay = generatedPassword;
             IsDialogVisible = true;
             SuccessMessage = "Pracownik został pomyślnie zarejestrowany!";

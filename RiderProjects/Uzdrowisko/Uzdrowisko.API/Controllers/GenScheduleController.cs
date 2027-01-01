@@ -162,7 +162,7 @@ public class GenScheduleController: ControllerBase
         }
     }
     [HttpGet("possible")]
-    // [Authorize(Roles = "Pacjent")] przy przekładaniu zabiegów pracownicy też mogą to wylistować
+    [Authorize(Roles = "Pacjent")]
     public async Task<IActionResult> GetPossibleAppointments(
         [FromQuery] int treatmentId,
         [FromQuery] DateOnly date)
@@ -175,6 +175,7 @@ public class GenScheduleController: ControllerBase
         {
             return NotFound("Zabieg nie istnieje");
         }
+        
 
         var patientSchedule = await _dbContext.Schedules
             .Include(s => s.Stay)
@@ -197,6 +198,7 @@ public class GenScheduleController: ControllerBase
         var employees = await _dbContext.Employees
             .Include(r => r.RolesCollection)
             .ToListAsync();
+        
 
         var possibleSlots = _scheduler.PossibleAppointments(
             appointments,
@@ -205,10 +207,26 @@ public class GenScheduleController: ControllerBase
             patientSchedule,
             treatment,
             date,
-            date.AddDays(-1)
+            date
         );
+        var patientBusy = appointments
+            .Where(a => a.Schedule.Stay.PatientId == patientId)
+            .ToList();
 
-        var response = possibleSlots.Select(a => new AppointmentResponseDto
+        var employeeBusy = appointments
+            .Where(a => a.EmployeeId != null)
+            .ToList();
+
+        var roomBusy = appointments;
+
+        var free = possibleSlots
+            .Where(s =>
+                !patientBusy.Any(b => s.TimeFrom <= b.TimeTo && b.TimeFrom <= s.TimeTo) &&
+                !employeeBusy.Any(b => b.EmployeeId == s.EmployeeId && s.TimeFrom <= b.TimeTo && b.TimeFrom <= s.TimeTo) &&
+                !roomBusy.Any(b => b.RoomId == s.RoomId && s.TimeFrom <= b.TimeTo && b.TimeFrom <= s.TimeTo))
+            .ToList();
+
+        var response = free.Select(a => new AppointmentResponseDto
         {
             Id = a.Id,
             ScheduleId = a.ScheduleId,
@@ -231,7 +249,6 @@ public class GenScheduleController: ControllerBase
     public async Task<IActionResult> BookSelectedAppointments( [FromBody] List<CreateAppointmentDto>? selectedAppointments)
     {
         var patientId = GetUserIdFromToken();
-        Console.WriteLine("AAA");
 
         if (selectedAppointments == null || !selectedAppointments.Any())
         {
@@ -256,7 +273,7 @@ public class GenScheduleController: ControllerBase
             Date = slot.Date,
             TimeFrom = slot.TimeFrom,
             TimeTo = slot.TimeTo,
-            Status = "Zaplanowana",
+            Status = "Zaplanowane",
             Notes = slot.Notes
         }).ToList();
         Console.WriteLine(appointmentsToInsert[0].ScheduleId);

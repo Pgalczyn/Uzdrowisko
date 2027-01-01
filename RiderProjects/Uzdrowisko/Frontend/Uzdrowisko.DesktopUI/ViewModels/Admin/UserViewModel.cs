@@ -18,6 +18,8 @@ public partial class UserViewModel : ViewModelBase
     private readonly Action _goBack;
     private readonly Action _goToRegister;
     private CancellationTokenSource? _cts;
+    
+    [ObservableProperty] private bool _isMessageDialogVisible;
 
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _isDialogVisible;
@@ -26,6 +28,9 @@ public partial class UserViewModel : ViewModelBase
     private Action<PatientItem> _goToPendingPayments;
     [ObservableProperty] private string _searchText = string.Empty;
     private List<PatientItem> _allPatients = new();
+    
+    private readonly IGenPdfSchedule _pdfService;
+    [ObservableProperty] private string? _statusMessage;
 
     partial void OnSearchTextChanged(string value) => FilterPatients();
 
@@ -51,15 +56,17 @@ public partial class UserViewModel : ViewModelBase
 
     public ObservableCollection<PatientItem> PatientListItemDtos { get; } = new();
 
-    public UserViewModel(IPatientService service, Action goBack, Action goToRegister, Action<PatientItem> goToPendingPayments,Action<PatientItem> goToEdit)
+    public UserViewModel(IPatientService service,IGenPdfSchedule pdfService, Action goBack, Action goToRegister, Action<PatientItem> goToPendingPayments,Action<PatientItem> goToEdit)
     {
         _patientService = service;
         _goBack = goBack;
         _goToRegister = goToRegister;
         _goToEdit = goToEdit;
         _goToPendingPayments = goToPendingPayments;
+        _pdfService = pdfService;
         _ = LoadAllUsersAsync();
-        
+        IsMessageDialogVisible = false;
+
     }
 
     [RelayCommand]
@@ -92,6 +99,11 @@ public partial class UserViewModel : ViewModelBase
             if (!ct.IsCancellationRequested) IsLoading = false;
         }
     }
+    [RelayCommand]
+    public void CloseMessageDialog()
+    {
+        IsMessageDialogVisible = false;
+    }
 
     [RelayCommand]
     public void OpenRemoveDialog(PatientItem patient)
@@ -118,11 +130,36 @@ public partial class UserViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            
+            IsMessageDialogVisible = true;
+            StatusMessage = "Błąd usuwania pacjenta";
             System.Diagnostics.Debug.WriteLine($"Błąd usuwania pacjenta: {ex.Message}");
         }
         finally
         {
             IsLoading = false;
+        }
+    }
+    [RelayCommand]
+    public async void GeneratePdfScheduleForPatient(PatientItem patientItem)
+    {
+        
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        try
+        {
+            var patientId = patientItem.Id;
+            var (isSuccess, errorMessage) = await _pdfService.GenPdfSchedule(patientId, ct);
+            if (!isSuccess)
+            {
+                StatusMessage = errorMessage;
+                IsMessageDialogVisible = true;
+            }
+        }
+        catch (Exception ex)
+        {
         }
     }
 

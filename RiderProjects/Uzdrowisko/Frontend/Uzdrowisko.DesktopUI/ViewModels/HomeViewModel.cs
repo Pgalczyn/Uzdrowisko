@@ -25,8 +25,10 @@ public partial class HomeViewModel : ViewModelBase
     private ITransactionsService _transactionsService;
     private readonly IFloodService _floodService;
     private IRoleService _roleService;
+    private IRoomService _roomService;
+    private readonly IGenPdfSchedule _pdfService;
 
-    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService, IPrescribedTreatmentService prescribedTreatmentService, ITransactionsService transactionsService, IFloodService floodService,IRoleService roleService)
+    public HomeViewModel(Action logout,IWeatherService weatherService,IMenuService menuService, IAppointmentService appointmentService, ITreatmentService treatmentService, IPatientService patientService, IEmployeeService employeeService, IGenSchedule genScheduleService, IStayService stayService, IPrescribedTreatmentService prescribedTreatmentService, ITransactionsService transactionsService, IFloodService floodService,IRoleService roleService, IRoomService roomService, IGenPdfSchedule pdfService)
     {
         _logout = logout;
         _appointmentService = appointmentService;
@@ -41,7 +43,9 @@ public partial class HomeViewModel : ViewModelBase
         _transactionsService = transactionsService;
         _floodService= floodService;
         _roleService = roleService;
-        CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,_treatmentService,_genScheduleService,targetViewModel => CurrentSubPage = targetViewModel);
+        _roomService = roomService;
+        _pdfService = pdfService;
+        CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,_treatmentService,_genScheduleService,_pdfService,targetViewModel => CurrentSubPage = targetViewModel);
     }
 
     public bool IsEmployee => UserSession.IsEmployee && !IsAdmin;
@@ -51,7 +55,7 @@ public partial class HomeViewModel : ViewModelBase
     [RelayCommand]
     public void NavigateToDashboard()
     {
-        CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,_treatmentService,_genScheduleService,targetViewModel => CurrentSubPage = targetViewModel);
+        CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,_treatmentService,_genScheduleService,_pdfService,targetViewModel => CurrentSubPage = targetViewModel);
     }
     [RelayCommand]
     public void NavigateToPasswordChange()
@@ -63,7 +67,7 @@ public partial class HomeViewModel : ViewModelBase
     [RelayCommand]
     public void NavigateToCalendar()
     {
-        CurrentSubPage = new CalendarViewModel(_appointmentService,_treatmentService,_genScheduleService,targetViewModel => CurrentSubPage = targetViewModel);
+        CurrentSubPage = new CalendarViewModel(_appointmentService,_treatmentService,_genScheduleService,_pdfService,targetViewModel => CurrentSubPage = targetViewModel);
     }
 
     [RelayCommand]
@@ -88,6 +92,8 @@ public partial class HomeViewModel : ViewModelBase
             _prescribedTreatmentService,
             _floodService,
             _roleService,
+            _roomService,
+            _pdfService,
             targetViewModel => CurrentSubPage = targetViewModel
         );
     }
@@ -103,7 +109,8 @@ public partial class HomeViewModel : ViewModelBase
             targetViewModel => CurrentSubPage = targetViewModel ,
             _appointmentService,
             _stayService,
-            _prescribedTreatmentService);
+            _prescribedTreatmentService,
+            _pdfService);
     }
     [RelayCommand]
     public void Logout()

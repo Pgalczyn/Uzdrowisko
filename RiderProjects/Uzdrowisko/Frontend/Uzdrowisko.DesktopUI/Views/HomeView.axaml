@@ -8,12 +8,12 @@
              x:DataType="vm:HomeViewModel">
 
     <Grid>
-        <Image Source="/Assets/uzdrowisko.jpeg" 
+        <Image Source="/Assets/uzdrowisko.jpeg"
                Stretch="UniformToFill">
         </Image>
         
         <Border Background="#75203B2A" />
-
+        <!-- <Border Background="#223B2A"></Border> -->
         <DockPanel>
             <Border DockPanel.Dock="Left" 
                     Width="200"

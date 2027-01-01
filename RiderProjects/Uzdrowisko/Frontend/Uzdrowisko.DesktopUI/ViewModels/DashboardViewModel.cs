@@ -40,13 +40,14 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty] private string _temperatureInTwoDays = "--C";
     [ObservableProperty] private string _weatherDescription = "Pobieranie.";
 
-    public DashboardViewModel(IAppointmentService service, IWeatherService weatherService, IMenuService menuService, ITreatmentService treatmentService,IGenSchedule genScheduleService,
+    public DashboardViewModel(IAppointmentService service, IWeatherService weatherService, IMenuService menuService, ITreatmentService treatmentService,IGenSchedule genScheduleService, IGenPdfSchedule pdfService,
         Action<ViewModelBase> navigateTo)
     {
         _service = service;
         _weatherService = weatherService;
         _navigateTo = navigateTo;
         _menuService = menuService;
+        _pdfService = pdfService;
 
         _treatmentService = treatmentService;
         _genScheduleService = genScheduleService;
@@ -95,6 +96,7 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty] private string _weatherInTwoDaysDetails = "";
     private ITreatmentService _treatmentService;
     private IGenSchedule _genScheduleService;
+    private readonly IGenPdfSchedule _pdfService;
 
     private async Task LoadWeatherAsync()
     {
@@ -220,6 +222,7 @@ public partial class DashboardViewModel : ViewModelBase
             _service,
             _treatmentService,
             _genScheduleService,
+            _pdfService,
             _navigateTo
         ));
     }

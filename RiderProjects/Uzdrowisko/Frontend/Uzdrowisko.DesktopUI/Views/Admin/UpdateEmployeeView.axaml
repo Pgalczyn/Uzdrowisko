@@ -9,6 +9,7 @@
              x:DataType="vm:UpdateEmployeeViewModel">
     
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        
         <Grid RowSpacing="15" RowDefinitions="Auto, *" Margin="30" HorizontalAlignment="Stretch">
             <Button
                 CornerRadius="12" 
@@ -64,10 +65,14 @@
                              VerticalContentAlignment="Center" />
 
 
-                    <TextBox Classes="formElement"
-                             Watermark="Data urodzenia" 
-                             Text="{Binding DateOfBirth}"
-                             VerticalContentAlignment="Center" />
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Data urodzenia"
+                                   FontSize="12"
+                                   Foreground="#D0E3D7" />
+                        <CalendarDatePicker SelectedDate="{Binding DateOfBirth, Mode=TwoWay}"
+                                            HorizontalAlignment="Stretch"
+                                            Classes="formElement"/>
+                    </StackPanel>
 
                     <TextBox Classes="formElement"
                              Watermark="Numer telefonu" 
@@ -118,12 +123,12 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="models:RoleItem">
                                 
-                                <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="0,2">
+                                <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="2,2">
                                     <Grid ColumnDefinitions="*,*">
                                         <TextBlock Text="{Binding RoleName}" Foreground="White" VerticalAlignment="Center" FontSize="12"
                                                    FontWeight="SemiBold"/>
                                         <Button Grid.Column="1" Content="x" Foreground="#FFB4A2" HorizontalAlignment="Right"
-                                                Command="{Binding $parent[UserControl].((vm:RegisterEmployeeViewModel)DataContext).RemoveSelectedRoleCommand}"
+                                                Command="{Binding $parent[UserControl].((vm:UpdateEmployeeViewModel)DataContext).RemoveSelectedRoleCommand}"
                                                 CommandParameter="{Binding}"  ></Button>
                                             
                                     </Grid>
@@ -131,10 +136,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="Dane zostały zapisane"
-                               IsVisible="{Binding IsDialogVisible}"
-                               Foreground="#FFB4A2"
-                               HorizontalAlignment="Center"></TextBlock>
+                    
                     <Button Content="Uaktualnij dane Pracownika" 
                             Command="{Binding UpdateActionCommand}" 
                             Height="46" 
@@ -151,6 +153,35 @@
                     
                     
                 </StackPanel>
+            <Grid Grid.RowSpan="2" IsVisible="{Binding IsDialogVisible}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+                <Border Background="#34523F" 
+                        CornerRadius="15"
+                        Padding="25"
+                        Width="500"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center">
+                    <StackPanel Spacing = "15" HorizontalAlignment="Center">
+                        <TextBlock Text="Dane zostały zmienione"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"></TextBlock>
+                        <Button Content="Zamknij okno"
+                                Command="{Binding CloseDialogCommand}"
+                                Height="46" 
+                                CornerRadius="12" 
+                                Background="#223B2A"
+                                Foreground="#FFFFFF"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Stretch" 
+                                HorizontalContentAlignment="Center" 
+                                VerticalContentAlignment="Center"
+                                FontSize="15" 
+                                Margin="0,8,0,0" 
+                                Cursor="Hand"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
         </ScrollViewer>
 </UserControl>

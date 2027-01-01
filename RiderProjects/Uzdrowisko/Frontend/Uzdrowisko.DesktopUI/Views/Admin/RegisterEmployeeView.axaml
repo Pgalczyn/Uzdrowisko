@@ -60,10 +60,14 @@
                              VerticalContentAlignment="Center" />
 
 
-                    <TextBox Classes="formElement"
-                             Watermark="Data urodzenia" 
-                             Text="{Binding DateOfBirth}"
-                             VerticalContentAlignment="Center" />
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Data urodzenia"
+                                   FontSize="12"
+                                   Foreground="#D0E3D7" />
+                        <CalendarDatePicker SelectedDate="{Binding DateOfBirth, Mode=TwoWay}"
+                                            HorizontalAlignment="Stretch"
+                                            Classes="formElement"/>
+                    </StackPanel>
 
                     <TextBox Classes="formElement"
                              Watermark="Numer telefonu" 
@@ -114,7 +118,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="models:RoleItem">
                                 
-                                <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="0,2">
+                                <Border Background="#25382D" CornerRadius="6" Padding="8,6" Margin="2,2">
                                     <Grid ColumnDefinitions="*,*">
                                         <TextBlock Text="{Binding RoleName}" Foreground="White" VerticalAlignment="Center" FontSize="12"
                                                    FontWeight="SemiBold"/>
@@ -151,7 +155,9 @@
 
                     
                 </StackPanel>
-        <Grid IsVisible="{Binding IsDialogVisible}">
+        <Grid Grid.RowSpan="2" IsVisible="{Binding IsDialogVisible}"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
             <Border Background="#34523F" 
                     CornerRadius="15"
                     Padding="25"

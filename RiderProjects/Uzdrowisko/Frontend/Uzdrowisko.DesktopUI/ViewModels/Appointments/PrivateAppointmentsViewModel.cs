@@ -25,6 +25,7 @@ public partial class PrivateAppointmentsViewModel : ViewModelBase
     [ObservableProperty] private string? _pendingPayments;
     [ObservableProperty] private bool _isEmpty = true;
     [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private bool _isPaymentEmpty = true;
 
     public ObservableCollection<AppointmentItem> PrivateTreatments { get; } = new();
     public ObservableCollection<TransactionItem> PendingTransactions { get; } = new();
@@ -90,12 +91,11 @@ public partial class PrivateAppointmentsViewModel : ViewModelBase
                 foreach (var appointment in appointments)
                 {
                     PrivateTreatments.Add(appointment);
-                    Console.WriteLine(appointments);
-                    
                 }
             }
             Console.WriteLine(string.Join(", ", PendingTransactions));
             IsEmpty =PrivateTreatments.Count == 0;
+            IsPaymentEmpty =PendingTransactions.Count == 0;
         }
         catch (OperationCanceledException)
         {

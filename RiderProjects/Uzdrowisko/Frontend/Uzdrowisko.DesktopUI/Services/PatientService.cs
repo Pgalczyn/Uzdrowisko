@@ -127,7 +127,7 @@ public class PatientService : IPatientService
                 return null;
 
             var body = await response.Content.ReadAsStringAsync(ct);
-            Console.WriteLine($"{(int)response.StatusCode} {body}");
+            // Console.WriteLine($"{(int)response.StatusCode} {body}");
 
             return string.IsNullOrWhiteSpace(body)
                 ? $"Błąd serwera ({(int)response.StatusCode})."
@@ -163,11 +163,12 @@ public class PatientService : IPatientService
         _httpClient.EnsureAuthHeader();
         try
         {
-            var response = await _httpClient.PatchAsJsonAsync($"api/patient/{userId}/password", dto, ct);
+            var response = await _httpClient.PatchAsJsonAsync($"api/patients/{userId}/password", dto, ct);
             if (response.IsSuccessStatusCode) return null;
+            
 
             var body = await response.Content.ReadAsStringAsync(ct);
-            return string.IsNullOrWhiteSpace(body) ? $"Błąd ({(int)response.StatusCode})" : body.Trim('"');
+            return ValidationErrors.ExtractValidationErrors(body);
         }
         catch (HttpRequestException)
         {

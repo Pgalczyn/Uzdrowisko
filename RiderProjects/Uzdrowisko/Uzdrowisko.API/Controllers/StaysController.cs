@@ -46,6 +46,32 @@ public class StaysController : ControllerBase
         return Ok(stay);
 
     }
+    [HttpGet("patient/{id:int}")]
+    public async Task<ActionResult<StayResponseDto>> GetStayByPatientId(int id)
+    {
+        var stay = await _dbContext.Stays
+            .AsNoTracking()
+            .Where(t => t.PatientId == id && t.Active)
+            .Select(t => new StayResponseDto
+            {
+                Id = t.Id,
+                PatientId = t.PatientId,
+                PatientFullName = t.Patient.Name +  " " + t.Patient.Surname,
+                PatientPesel = t.Patient.Pesel,
+                DateFrom = t.DateFrom,
+                DateTo = t.DateTo,
+                Status = t.Status,
+                Active = t.Active,
+                
+            })
+            .FirstOrDefaultAsync();
+        if (stay == null)
+        {
+            return NotFound($"Brak pobytu dla pacjenta");
+        }
+        return Ok(stay);
+
+    }
     
     
     [HttpGet]

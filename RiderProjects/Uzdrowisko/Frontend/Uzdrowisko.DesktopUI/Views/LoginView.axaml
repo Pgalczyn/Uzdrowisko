@@ -80,10 +80,8 @@
                              Foreground="#FFFFFF"
                              VerticalContentAlignment="Center" 
                              Padding="16,0"/>
-
-                    <TextBox Watermark="Hasło" 
+                    <TextBox  Watermark="Hasło" 
                              PasswordChar="*" 
-                             Text="{Binding Password}" 
                              Height="46" 
                              CornerRadius="12" 
                              Background="#4018261E" 
@@ -91,7 +89,24 @@
                              BorderThickness="1" 
                              Foreground="#FFFFFF"
                              VerticalContentAlignment="Center" 
-                             Padding="16,0"/>
+                             Padding="16,0"
+                             Text="{Binding Password}" 
+                             RevealPassword="{Binding #ShowPassword.IsChecked}"
+                             />
+                    <ToggleButton x:Name="ShowPassword"
+                                  Content="Pokaż hasło"
+                                  Margin="4,0,0,0" 
+                                  CornerRadius="12" 
+                                  Background="#4018261E" 
+                                  HorizontalAlignment="Right"
+                                  ><ToggleButton.Styles>
+                        <Style Selector="ToggleButton:checked /template/ ContentPresenter">
+                            <Setter Property="Background" Value="#34523F" />
+                        </Style>
+                        <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="#34523F" />
+                        </Style>
+                    </ToggleButton.Styles></ToggleButton>
                     <Button Content="Zaloguj się" 
                             Command="{Binding LoginActionCommand}" 
                             Height="46" 

@@ -45,7 +45,7 @@ public class TransactionService : ITransactionsService
         try
         {
             var response = await _httpClient.PostAsJsonAsync("api/Transaction", createTransactionDto, ct);
-            Console.WriteLine(response);
+            // Console.WriteLine(response);
             if (!response.IsSuccessStatusCode)
             {
                 return (null,"Transakcja nie mogła zostać zrealizowana");

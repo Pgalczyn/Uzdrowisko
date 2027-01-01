@@ -28,7 +28,7 @@ public class Appointment
 
     [Required]
     [MaxLength(30)]
-    public required string Status { get; set; } = "Zaplanowana";
+    public required string Status { get; set; } = "Zaplanowane";
 
     public string? Notes { get; set; }
 }

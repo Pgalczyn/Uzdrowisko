@@ -43,7 +43,25 @@ public class StayService : IStayService
         _httpClient.EnsureAuthHeader();
         
         try{       
-            var dto = await _httpClient.GetFromJsonAsync<StayResponseDto>($"api/stay/{id}", ct);
+            var dto = await _httpClient.GetFromJsonAsync<StayResponseDto>($"api/Stays/{id}", ct);
+            return dto is not null ? StayItem.FromDto(dto) : null;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+    }
+
+    public async Task<StayItem?> GetStayByPatient(int id, CancellationToken ct)
+    {
+        _httpClient.EnsureAuthHeader();
+        
+        try{       
+            var dto = await _httpClient.GetFromJsonAsync<StayResponseDto>($"api/Stays/patient/{id}", ct);
             return dto is not null ? StayItem.FromDto(dto) : null;
         }
         catch (OperationCanceledException)
@@ -62,7 +80,7 @@ public class StayService : IStayService
         
         try
         {
-            var response = await _httpClient.PatchAsJsonAsync($"api/stay/{id}", dto, ct);
+            var response = await _httpClient.PatchAsJsonAsync($"api/Stays/{id}", dto, ct);
             return response.IsSuccessStatusCode;
         }
         catch (OperationCanceledException)
