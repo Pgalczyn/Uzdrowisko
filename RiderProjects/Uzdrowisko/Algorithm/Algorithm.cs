@@ -351,6 +351,54 @@ public class Scheduler {
         return true;
     }
 
+    private sealed class PlacementOption {
+        public Appointment Appointment { get; init; } = null!;
+        public int TreatmentIndex { get; init; }
+        public int Priority { get; init; }
+        public int[]? RoomUsage { get; init; }
+    }
+
+    private sealed class PlacementDayGroup {
+        public DateOnly Date { get; init; }
+        public List<PlacementOption> Options { get; init; } = null!;
+    }
+
+    private static int CompareFlatPlacementOptions(PlacementOption a, PlacementOption b) {
+        int comparison = a.Priority.CompareTo(b.Priority);
+        if (comparison != 0)
+            return comparison;
+
+        comparison = a.Appointment.Date.CompareTo(b.Appointment.Date);
+        if (comparison != 0)
+            return comparison;
+
+        return ComparePlacementOptions(a, b);
+    }
+
+    private static int ComparePlacementOptions(PlacementOption a, PlacementOption b) {
+        int comparison = a.Priority.CompareTo(b.Priority);
+        if (comparison != 0)
+            return comparison;
+
+        Appointment first = a.Appointment;
+        Appointment second = b.Appointment;
+
+        comparison = first.BlockFrom.CompareTo(second.BlockFrom);
+        if (comparison != 0)
+            return comparison;
+
+        comparison = first.BlockTo.CompareTo(second.BlockTo);
+        if (comparison != 0)
+            return comparison;
+
+        comparison = (first.RoomId ?? 0).CompareTo(second.RoomId ?? 0);
+        if (comparison != 0)
+            return comparison;
+
+        comparison = (first.EmployeeId ?? 0).CompareTo(second.EmployeeId ?? 0);
+        return comparison;
+    }
+
     // ------------------------------------------------------------
     // Main scheduling method
     // ------------------------------------------------------------
@@ -417,24 +465,135 @@ public class Scheduler {
         DependencyGraph dependencyGraph = new DependencyGraph(allCustomerTreatments); // moved to here!
         
         // --------------------------------------------------------
-        // 3. Generate all possible placements
+        // 3. Cache treatment conflicts and index fixed appointments
         // --------------------------------------------------------
 
-        Dictionary<int, List<Appointment>> options = new();
+        var relevantTreatments = new List<Treatment>();
+        var treatmentIndex = new Dictionary<Treatment, int>();
+
+        void RegisterTreatment(Treatment treatment) {
+            if (!treatmentIndex.ContainsKey(treatment)) {
+                treatmentIndex[treatment] = relevantTreatments.Count;
+                relevantTreatments.Add(treatment);
+            }
+        }
+
+        foreach (var treatment in treatments)
+            RegisterTreatment(treatment);
+        foreach (var appointment in customerAppointments)
+            RegisterTreatment(appointment.Treatment);
+
+        int relevantCount = relevantTreatments.Count;
+        bool[,] conflicts = new bool[relevantCount, relevantCount];
+        for (int i = 0; i < relevantCount; i++) {
+            for (int j = 0; j < relevantCount; j++) {
+                conflicts[i, j] = TreatmentDependencyUtils.TreatmentsConflict(
+                    relevantTreatments[i],
+                    relevantTreatments[j],
+                    dependencyGraph,
+                    TreatmentGroups);
+            }
+        }
+
+        var dayIndex = new Dictionary<DateOnly, int>();
+        for (int i = 0; i < days.Count; i++)
+            dayIndex[days[i]] = i;
+
+        // Blocks unavailable because of blocked times.
+        var blockedBlocks = new bool[days.Count][];
+        foreach (var block in blocksTaken) {
+            if (!dayIndex.TryGetValue(block.Date, out int dayIdx))
+                continue;
+
+            var occupancy = blockedBlocks[dayIdx];
+            if (occupancy == null) {
+                occupancy = new bool[BlocksPerDay];
+                blockedBlocks[dayIdx] = occupancy;
+            }
+
+            int from = Math.Max(0, block.Start);
+            int to = Math.Min(BlocksPerDay, block.End);
+            for (int b = from; b < to; b++)
+                occupancy[b] = true;
+        }
+
+        // Existing appointments of this customer (used for availability and constraints).
+        var customerOccupied = new bool[days.Count][];
+        var customerByDay = new List<Appointment>?[days.Count];
+        foreach (var appointment in customerAppointments) {
+            if (!dayIndex.TryGetValue(appointment.Date, out int dayIdx))
+                continue;
+
+            var occupancy = customerOccupied[dayIdx];
+            if (occupancy == null) {
+                occupancy = new bool[BlocksPerDay];
+                customerOccupied[dayIdx] = occupancy;
+            }
+
+            int from = Math.Max(0, appointment.BlockFrom);
+            int to = Math.Min(BlocksPerDay, appointment.BlockTo);
+            for (int b = from; b < to; b++)
+                occupancy[b] = true;
+
+            (customerByDay[dayIdx] ??= new List<Appointment>()).Add(appointment);
+        }
+
+        // Existing room usage (mutated while searching for capacity checks).
+        var roomUsage = new Dictionary<(DateOnly, int), int[]>();
+        // Existing employee appointments, indexed by day and employee.
+        var existingEmployeeDay = new Dictionary<(DateOnly, int), List<Appointment>>();
+
+        foreach (var appointment in appointments) {
+            if (!dayIndex.ContainsKey(appointment.Date))
+                continue;
+
+            if (appointment.RoomId is int roomId) {
+                var key = (appointment.Date, roomId);
+                if (!roomUsage.TryGetValue(key, out var usage)) {
+                    usage = new int[BlocksPerDay];
+                    roomUsage[key] = usage;
+                }
+
+                int from = Math.Max(0, appointment.BlockFrom);
+                int to = Math.Min(BlocksPerDay, appointment.BlockTo);
+                for (int b = from; b < to; b++)
+                    usage[b]++;
+            }
+
+            if (appointment.EmployeeId is int employeeId) {
+                var key = (appointment.Date, employeeId);
+                if (!existingEmployeeDay.TryGetValue(key, out var list)) {
+                    list = new List<Appointment>();
+                    existingEmployeeDay[key] = list;
+                }
+
+                list.Add(appointment);
+            }
+        }
+
+        // --------------------------------------------------------
+        // 4. Generate all possible placements (pre-filtered by fixed data)
+        // --------------------------------------------------------
+
+        var options = new Dictionary<Treatment, List<PlacementDayGroup>>();
+        var flatOptions = new Dictionary<Treatment, List<PlacementOption>>();
+        var optionCounts = new Dictionary<Treatment, int>();
+        bool dynamicDayOrdering = evaluator?.HasDynamicDayOrdering ?? false;
 
         foreach (var treatment in treatments) {
-            int length = (treatment.DurationMinutes + TimeBlockLength -1)/TimeBlockLength; // It's the same as Top(duration/timeBlockLenth)
+            int length = (treatment.DurationMinutes + TimeBlockLength - 1) / TimeBlockLength;
             if (length <= 0 ||
                 length > BlocksPerDay) {
-                failureReason = "Can't allocate enough time for user ("+length.ToString()+" blocks)!";
+                failureReason = "Can't allocate enough time for user (" + length.ToString() + " blocks)!";
                 return;
             }
 
-            List<Room> availableRooms =
-                CompatibleRooms(treatment, rooms);
+            // Repeated treatments share the same placement options.
+            if (options.ContainsKey(treatment))
+                continue;
 
-            List<Employee> availablePersonnel =
-                CompatiblePersonnel(treatment, personnel);
+            List<Room> availableRooms = CompatibleRooms(treatment, rooms);
+            List<Employee> availablePersonnel = CompatiblePersonnel(treatment, personnel);
 
             if (availableRooms.Count == 0 ||
                 availablePersonnel.Count == 0) {
@@ -442,108 +601,356 @@ public class Scheduler {
                 return;
             }
 
-            List<Appointment> possible = new();
+            int tIdx = treatmentIndex[treatment];
+            var groups = new List<PlacementDayGroup>();
+            var flat = new List<PlacementOption>();
+            int totalOptions = 0;
 
-            foreach (DateOnly day in days) {
-                for (int start = 0; start <= BlocksPerDay - length; start++)
-                {
+            for (int dayIdx = 0; dayIdx < days.Count; dayIdx++) {
+                DateOnly day = days[dayIdx];
+                PlacementDayGroup? group = null;
+                bool[]? blockedDay = blockedBlocks[dayIdx];
+                bool[]? customerDay = customerOccupied[dayIdx];
+                List<Appointment>? existingCustomerDay = customerByDay[dayIdx];
+
+                for (int start = 0; start <= BlocksPerDay - length; start++) {
                     int end = start + length;
+                    bool unavailable = false;
 
-                    if (IsBlocked(day, start, end, blocksTaken))
+                    if (blockedDay != null) {
+                        for (int b = start; b < end; b++) {
+                            if (blockedDay[b]) {
+                                unavailable = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (unavailable)
+                        continue;
+
+                    if (customerDay != null) {
+                        for (int b = start; b < end; b++) {
+                            if (customerDay[b]) {
+                                unavailable = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (unavailable)
+                        continue;
+
+                    if (existingCustomerDay != null) {
+                        foreach (var other in existingCustomerDay) {
+                            if (!conflicts[tIdx, treatmentIndex[other.Treatment]])
+                                continue;
+
+                            int gap = start >= other.BlockTo
+                                ? start - other.BlockTo
+                                : (other.BlockFrom >= end
+                                    ? other.BlockFrom - end
+                                    : 0);
+
+                            if (gap < BufferTime) {
+                                unavailable = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (unavailable)
                         continue;
 
                     foreach (var room in availableRooms) {
+                        var roomKey = (day, room.Id);
+                        roomUsage.TryGetValue(roomKey, out var usage);
+
+                        if (room.Capacity != null) {
+                            int capacity = room.Capacity.Value;
+                            bool roomOk = true;
+                            if (usage != null) {
+                                for (int b = start; b < end; b++) {
+                                    if (usage[b] >= capacity) {
+                                        roomOk = false;
+                                        break;
+                                    }
+                                }
+                            }
+
+                            if (!roomOk)
+                                continue;
+                        }
+
                         foreach (var employee in availablePersonnel) {
-                            possible.Add(new Appointment() {
-                                //Id = 0,
+                            if (existingEmployeeDay.TryGetValue((day, employee.Id), out var employeeAppointments)) {
+                                bool employeeOk = true;
+                                foreach (var other in employeeAppointments) {
+                                    if (Overlaps(start, end, other.BlockFrom, other.BlockTo) &&
+                                        other.RoomId != room.Id) {
+                                        employeeOk = false;
+                                        break;
+                                    }
+                                }
+
+                                if (!employeeOk)
+                                    continue;
+                            }
+
+                            if (room.Capacity != null && usage == null) {
+                                usage = new int[BlocksPerDay];
+                                roomUsage[roomKey] = usage;
+                            }
+
+                            var appointment = new Appointment() {
                                 Treatment = treatment,
                                 TreatmentId = treatment.Id,
                                 Date = day,
                                 BlockFrom = start,
-                                BlockTo  = end,
-                                RoomId=room.Id,
-                                Room=room,
+                                BlockTo = end,
+                                TimeFrom = GetTime(start),
+                                TimeTo = GetTime(end),
+                                RoomId = room.Id,
+                                Room = room,
                                 Employee = employee,
                                 EmployeeId = employee.Id,
                                 Status = "Temprorary"
-                            });
+                            };
+
+                            var option = new PlacementOption {
+                                Appointment = appointment,
+                                TreatmentIndex = tIdx,
+                                Priority = evaluator?.GetPlacementPriority(appointment) ?? appointment.BlockFrom,
+                                RoomUsage = room.Capacity != null ? usage : null
+                            };
+
+                            if (dynamicDayOrdering) {
+                                if (group == null) {
+                                    group = new PlacementDayGroup {
+                                        Date = day,
+                                        Options = new List<PlacementOption>()
+                                    };
+                                }
+
+                                group.Options.Add(option);
+                            } else {
+                                flat.Add(option);
+                            }
+
+                            totalOptions++;
                         }
                     }
                 }
+
+                if (dynamicDayOrdering && group != null) {
+                    group.Options.Sort(ComparePlacementOptions);
+                    groups.Add(group);
+                }
             }
 
-            options[treatment.Id] = possible;
+            if (dynamicDayOrdering) {
+                options[treatment] = groups;
+            } else {
+                flat.Sort(CompareFlatPlacementOptions);
+                flatOptions[treatment] = flat;
+            }
 
-            if (possible.Count == 0) {
+            optionCounts[treatment] = totalOptions;
+
+            if (totalOptions == 0) {
                 failureReason = "No possible placement combinations!";
                 return;
             }
         }
 
         // --------------------------------------------------------
-        // 4. Order treatments by number of possible placements
+        // 5. Order treatments by number of possible placements
         // --------------------------------------------------------
 
         List<Treatment> orderedTreatments = treatments
-            .OrderBy(t => options[t.Id].Count)
+            .OrderBy(t => optionCounts[t])
             .ToList();
 
         // --------------------------------------------------------
-        // 5. Backtracking search
+        // 6. Backtracking search
         // --------------------------------------------------------
 
         List<Appointment> placed = new();
+        List<int> placedTreatmentIndices = new();
+        List<Appointment> currentPlan = new(customerAppointments);
 
-        List<Appointment> bestPlacements = new();
-        double bestScore = double.PositiveInfinity;
+        List<Appointment>? bestPlacements = null;
+        long bestScore = long.MaxValue;
         int validPlansFound = 0;
         const int maxPlansToEvaluate = 2000; // time limit for planning
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
+        int totalBlockLength = 0;
+        foreach (var appointment in customerAppointments)
+            totalBlockLength += appointment.BlockTo - appointment.BlockFrom;
+        foreach (var treatment in treatments)
+            totalBlockLength += (treatment.DurationMinutes + TimeBlockLength - 1) / TimeBlockLength;
+
+        PlanSearchState? state = evaluator?.CreateSearchState(customerAppointments, totalBlockLength, BlocksPerDay);
+        var dayOrderBuffers = dynamicDayOrdering
+            ? new PlacementDayGroup[orderedTreatments.Count][]
+            : Array.Empty<PlacementDayGroup[]>();
+        var dayPriorityBuffers = dynamicDayOrdering
+            ? new int[orderedTreatments.Count][]
+            : Array.Empty<int[]>();
+
+        if (dynamicDayOrdering) {
+            for (int i = 0; i < orderedTreatments.Count; i++) {
+                int count = options[orderedTreatments[i]].Count;
+                dayOrderBuffers[i] = new PlacementDayGroup[count];
+                dayPriorityBuffers[i] = new int[count];
+            }
+        }
+
+        bool IsCompatibleWithPlaced(Appointment appointment, int treatmentIdx) {
+            int start = appointment.BlockFrom;
+            int end = appointment.BlockTo;
+            int count = placed.Count;
+
+            for (int i = 0; i < count; i++) {
+                var other = placed[i];
+                if (other.Date != appointment.Date)
+                    continue;
+
+                // Customer availability: the customer cannot be in two places at once.
+                if (start < other.BlockTo && other.BlockFrom < end)
+                    return false;
+
+                if (!conflicts[treatmentIdx, placedTreatmentIndices[i]])
+                    continue;
+
+                int gap;
+                if (start >= other.BlockTo)
+                    gap = start - other.BlockTo;
+                else if (other.BlockFrom >= end)
+                    gap = other.BlockFrom - end;
+                else
+                    gap = 0;
+
+                if (gap < BufferTime)
+                    return false;
+            }
+
+            return true;
+        }
+
+        long iterations = 0;
+
+        bool TryPlaceOption(PlacementOption option, int index, int treatmentIdx) {
+            if ((++iterations & 1023) == 0 &&
+                (validPlansFound >= maxPlansToEvaluate || stopwatch.ElapsedMilliseconds > 2000))
+                return false;
+
+            if (evaluator == null && bestScore <= 0)
+                return false;
+
+            Appointment appointment = option.Appointment;
+
+            if (!IsCompatibleWithPlaced(appointment, treatmentIdx))
+                return true;
+
+            if (option.RoomUsage != null) {
+                int capacity = appointment.Room!.Capacity!.Value;
+                bool hasCapacity = true;
+                for (int b = appointment.BlockFrom; b < appointment.BlockTo; b++) {
+                    if (option.RoomUsage[b] >= capacity) {
+                        hasCapacity = false;
+                        break;
+                    }
+                }
+                if (!hasCapacity)
+                    return true;
+            }
+
+            placed.Add(appointment);
+            placedTreatmentIndices.Add(treatmentIdx);
+            currentPlan.Add(appointment);
+            state?.Add(appointment);
+
+            if (option.RoomUsage != null) {
+                for (int b = appointment.BlockFrom; b < appointment.BlockTo; b++)
+                    option.RoomUsage[b]++;
+            }
+
+            Search(index + 1);
+
+            if (option.RoomUsage != null) {
+                for (int b = appointment.BlockFrom; b < appointment.BlockTo; b++)
+                    option.RoomUsage[b]--;
+            }
+
+            state?.Remove(appointment);
+            currentPlan.RemoveAt(currentPlan.Count - 1);
+            placedTreatmentIndices.RemoveAt(placedTreatmentIndices.Count - 1);
+            placed.RemoveAt(placed.Count - 1);
+            return true;
+        }
+
         void Search(int index) {
             if (validPlansFound >= maxPlansToEvaluate || stopwatch.ElapsedMilliseconds > 2000)
                 return;
-            
-            double score = (evaluator == null) ? (0) : (evaluator.Evaluate(customerAppointments.Concat(placed).ToList()));
-            
-            if (score > bestScore) // early stop, will not work properly for all metrics
-                return;
-            
+
+            int lowerBound = evaluator == null ? 0 : state!.LowerBound;
+
             // All treatments have been assigned.
             if (index == orderedTreatments.Count) {
-                bestScore = score;
-                bestPlacements = new List<Appointment>(placed);
+                validPlansFound++;
+                if (bestScore != long.MaxValue && lowerBound >= bestScore)
+                    return;
+
+                int score = evaluator == null ? 0 : evaluator.Evaluate(currentPlan);
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestPlacements = new List<Appointment>(placed);
+                }
                 return;
             }
 
+            if (bestScore != long.MaxValue && lowerBound >= bestScore)
+                return;
+
             Treatment treatment = orderedTreatments[index];
+            int treatmentIdx = treatmentIndex[treatment];
 
-            foreach (var p in options[treatment.Id]) {
-                if (!CustomerIsAvailable(
-                    p.Date, p.BlockFrom, p.BlockTo,
-                    customerAppointments, placed))
-                    continue;
+            if (!dynamicDayOrdering) {
+                foreach (var option in flatOptions[treatment]) {
+                    if (!TryPlaceOption(option, index, treatmentIdx))
+                        return;
+                }
+                return;
+            }
 
-                if (!RoomHasCapacity(
-                    p.Room, p.Date, p.BlockFrom, p.BlockTo,
-                    appointments, placed))
-                    continue;
+            List<PlacementDayGroup> groups = options[treatment];
+            int groupCount = groups.Count;
+            var order = dayOrderBuffers[index];
+            var priorities = dayPriorityBuffers[index];
 
-                if (!EmployeeIsAvailable(
-                    p.Employee, p.Room, p.Date,
-                    p.BlockFrom, p.BlockTo, appointments, placed))
-                    continue;
+            for (int i = 0; i < groupCount; i++) {
+                order[i] = groups[i];
+                priorities[i] = evaluator!.GetDayPriority(groups[i].Date, state!);
+            }
 
-                if (!RespectsTreatmentConstraints(treatment, p.Date, p.BlockFrom, p.BlockTo, customerAppointments.Concat(placed).ToList(), dependencyGraph))
-                    continue;
+            // Small insertion sort avoids allocations at every search node.
+            for (int i = 1; i < groupCount; i++) {
+                var groupToMove = order[i];
+                int priorityToMove = priorities[i];
+                int j = i - 1;
+                while (j >= 0 && priorities[j] > priorityToMove) {
+                    order[j + 1] = order[j];
+                    priorities[j + 1] = priorities[j];
+                    j--;
+                }
+                order[j + 1] = groupToMove;
+                priorities[j + 1] = priorityToMove;
+            }
 
-                placed.Add(p);
-                p.TimeFrom = GetTime(p.BlockFrom);
-                p.TimeTo = GetTime(p.BlockTo);
-
-                Search(index + 1);
-
-                placed.RemoveAt(placed.Count - 1);
+            for (int groupIdx = 0; groupIdx < groupCount; groupIdx++) {
+                foreach (var option in order[groupIdx].Options) {
+                    if (!TryPlaceOption(option, index, treatmentIdx))
+                        return;
+                }
             }
         }
 
