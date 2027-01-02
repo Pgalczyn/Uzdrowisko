@@ -29,15 +29,8 @@ public partial class LoginViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void GoToRegister()
-    {
-        _register?.Invoke();
-    }
-
-    [RelayCommand]
     public async Task LoginAction()
     {
-        // _home?.Invoke();
     ErrorMessage = string.Empty;
     
     if (string.IsNullOrWhiteSpace(Login) || string.IsNullOrWhiteSpace(Password))

@@ -13,7 +13,6 @@
         </Image>
         
         <Border Background="#75203B2A" />
-        <!-- <Border Background="#223B2A"></Border> -->
         <DockPanel>
             <Border DockPanel.Dock="Left" 
                     Width="200"

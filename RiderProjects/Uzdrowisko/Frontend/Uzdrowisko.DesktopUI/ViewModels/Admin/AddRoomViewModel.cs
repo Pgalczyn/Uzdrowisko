@@ -52,7 +52,7 @@ public partial class AddRoomViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _errorMessage = "Nie udało się załadować zabiegów!";
+            ErrorMessage = "Nie udało się załadować zabiegów!";
         }
     }
     [RelayCommand]
@@ -60,33 +60,45 @@ public partial class AddRoomViewModel : ViewModelBase
     {
         ErrorMessage = string.Empty;
         SuccessMessage = string.Empty;
-
-        
-
-        _cts?.Cancel();
-        _cts = new CancellationTokenSource();
-        var ct = _cts.Token;
-        TreatmentId = _selectedTreatment.Id;
-        
-        var dto = new CreateRoomDto()
+        if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Number))
         {
-            Name = Name,
-            Capacity = _capacity,
-            Location = _location,
-            Number = _number,
-            TreatmentId = _treatmentId
-        };
-
-        var roomItem = await _roomService.CreateRoomItemAsync(dto, ct);
-
-        if (roomItem == null)
-        {
-            ErrorMessage = "Dodanie pokoju nie powiodło się. Sprawdź wpisane dane.";
+            ErrorMessage = "Nazwa i numer pokoju są wymagane.";
             return;
         }
-        else
+        try
         {
-            IsDialogVisible = true;
+
+
+
+            _cts?.Cancel();
+            _cts = new CancellationTokenSource();
+            var ct = _cts.Token;
+            TreatmentId = SelectedTreatment.Id;
+
+            var dto = new CreateRoomDto()
+            {
+                Name = Name,
+                Capacity = Capacity,
+                Location = Location,
+                Number = Number,
+                TreatmentId = TreatmentId
+            };
+
+            var roomItem = await _roomService.CreateRoomItemAsync(dto, ct);
+
+            if (roomItem == null)
+            {
+                ErrorMessage = "Dodanie pokoju nie powiodło się. Sprawdź wpisane dane.";
+                return;
+            }
+            else
+            {
+                IsDialogVisible = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = "Dodanie pokoju nie powiodło się. Sprawdź wpisane dane.";
         }
     }
 

@@ -48,7 +48,7 @@ public partial class HomeViewModel : ViewModelBase
         CurrentSubPage = new DashboardViewModel(_appointmentService,_weatherService,_menuService,_treatmentService,_genScheduleService,_pdfService,targetViewModel => CurrentSubPage = targetViewModel);
     }
 
-    public bool IsEmployee => UserSession.IsEmployee && !IsAdmin;
+    public bool IsEmployee => UserSession.IsEmployee;
     public bool IsAdmin => UserSession.IsAdmin; // adminem jest Pracownik SPA / Obsługa
     public bool IsPatient => !UserSession.IsEmployee;
 

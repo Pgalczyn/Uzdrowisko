@@ -33,17 +33,11 @@
                         <SolidColorBrush x:Key="TextControlBackground" Color="#4018261E" />
                         <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#5518261E" />
                         <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#5018261E" />
-
+                    
                         <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFFF" />
                         <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFFFFF" />
                         <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFFF" />
                     </StackPanel.Resources>
-                    
-
-            
-                    
-                    
-
                     
                     <TextBox Classes="formElement"
                              Watermark="Nazwa pokoju" 
@@ -72,7 +66,7 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
 
-                    <Button Content="Dodaj pokój" 
+                    <Button Content="Zapisz zmiany" 
                             Command="{Binding SaveChangesCommand}" 
                             Height="46" 
                             CornerRadius="12" 

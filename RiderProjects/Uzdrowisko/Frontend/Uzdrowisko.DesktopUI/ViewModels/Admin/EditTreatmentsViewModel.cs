@@ -138,8 +138,15 @@ public partial class EditTreatmentsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void GoToEditSelectedTreatment()
+    private void GoToEditSelectedTreatment(TreatmentItem? treatment)
     {
-        _navigateTo(new EditSelectedTreatmentViewModel(_treatmentService,_roleService, _navigateTo, _selectedTreatment, _goBack));
+        if (treatment is null) return;
+
+        _navigateTo(new EditSelectedTreatmentViewModel(
+            _treatmentService,
+            _roleService,
+            _navigateTo,
+            treatment,
+            _goBack));
     }
 }

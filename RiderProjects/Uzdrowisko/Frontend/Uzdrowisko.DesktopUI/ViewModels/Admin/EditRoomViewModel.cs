@@ -80,12 +80,11 @@ public partial class EditRoomViewModel : ViewModelBase
     [RelayCommand]
     public async Task SaveChangesAsync()
     {
-        if (string.IsNullOrWhiteSpace(Name))
+        if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Number))
         {
-            StatusMessage = "Podaj nazwę pokoju.";
+            StatusMessage = "Nazwa i numer pokoju są wymagane.";
             return;
         }
-
         try
         {
             IsLoading = true;
